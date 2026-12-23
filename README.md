@@ -1,5 +1,21 @@
 # Rill • Unreal Engine 5.9
 
+## Local AirSkyBoat training
+
+Double-click **Play-Local.cmd**. On first use, enter a new local account name, answer Y and use a unique test password. Create a male Hume such as Rowan and type the number shown beside his name. For later logins, answer N to use your existing account. Wait for the map server to finish loading before signing in. The terminal displays the motion changes acknowledged by the map server. Close Unreal before running **Stop-Local.cmd**, which terminates the four local training processes and requests a clean MariaDB shutdown.
+
+The console launcher authenticates over loopback TLS with xi_connect. It reads the selected account's Hume roster from the local database and issues a two-hour training ticket. Only one session is supported. BP_Hume reports its transform and locomotion state when started with -RillLocal. The launcher sends snapshots through local files at up to 20 Hz. The modified xi_map maintains a separate CCharEntity and stores the current motion ID in RillMotion. It returns the accepted sequence, position in meters, rotation and motion to the launcher. Rendering and blending stay in Unreal. The test entity does not join an online zone or save training coordinates to the world. Other players cannot see it. The launcher is trusted with local database access. Keep this setup on a single-user test PC.
+
+To set up a fresh checkout, install Git, UE 5.9, PowerShell 7 and VS 2022 Build Tools with the C++ workload, Windows SDK and CMake. Run `pwsh -File .\Server\Setup.ps1` once. It uses AirSkyBoat commit 6aaefe352ad86e5b876b839a498bb78873709152 and MariaDB 11.4.14 in %LOCALAPPDATA%\RillASB. Keep that directory private. The local certificate lasts one year. With services stopped, run Server/Certificate.ps1 in PowerShell 7 to renew it. Server logs live alongside the server directory. The optional navigation and visibility mesh submodules are unused in training.
+
+To run the automated test in PowerShell with no active session, use
+
+    . .\Engine.ps1
+    & .\Server\Start.ps1
+    & $python Server/check.py $editor $project
+
+The test creates a temporary account, checks that an incorrect password fails, selects the second of two Humes and checks the map's replies during scripted Unreal input. It removes the temporary records on exit.
+
 ## Play the Hume
 
 Double-click **Play.cmd** or open Rill.uproject and press Play on the TrainingGround map. Click inside the game window for mouse capture. WASD moves relative to the camera, mouse movement orbits, holding Left Shift runs and Space jumps. Alt+F4 closes the standalone game. In the editor, Escape stops play.
@@ -73,7 +89,7 @@ Tools/HumeFrames.json stores the boundaries and speed fields for this archive. T
 
 ## Private backup and restore
 
-The main branch includes the playable Unreal project, its maps, Blueprints, character assets, source archive, processed character files, tools, and observer. To run, clone the private repository into a new folder and use Play.cmd with Unreal Engine 5.9 installed. The private server itself has not been provisioned.
+The main branch includes the playable Unreal project, its maps, Blueprints, character assets, source archive, processed character files, tools, and observer. To run, clone the private repository into a new folder and use Play.cmd with Unreal Engine 5.9 installed. The server setup scripts are in Server. The local database, service credentials and private key stay on this PC.
 
 The companion workspace snapshot is organized as independent ZIPs under Releases. To restore the extra files, verify each checksum against SHA256SUMS.txt and extract every part into the same fresh checkout, retaining relative paths. The extras include the copy of the original installation, per-user files, test artifacts and local tool dependencies. Keep this backup private. Credentials and Git authentication data are excluded. Subsequent changes in ignored folders are not picked up by ordinary Git commits.
 

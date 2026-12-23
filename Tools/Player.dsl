@@ -15,6 +15,9 @@
   (:`Pressed` (set `CharacterMovementComponent.MaxWalkSpeed` (`self.CharacterMovement`) 440.0))
   (:`Released` (set `CharacterMovementComponent.MaxWalkSpeed` (`self.CharacterMovement`) 160.0)))
 (event `self.ReceiveTick`
+  (if (`KismetSystemLibrary.ParseParam` (`KismetSystemLibrary.GetCommandLine`) "RillLocal")
+    (`KismetSystemLibrary.PrintString` (`KismetStringLibrary.Concat_StrStr` "RillPos " (`KismetStringLibrary.Conv_VectorToString` (`self.K2_GetActorLocation`))) false true)
+    (`KismetSystemLibrary.PrintString` (`KismetStringLibrary.Concat_StrStr` "RillRot " (`KismetStringLibrary.Conv_RotatorToString` (`self.K2_GetActorRotation`))) false true))
   (bind speed (`KismetMathLibrary.VSizeXY` (`self.GetVelocity`)))
   (bind air (`NavMovementComponent.IsFalling` (`self.CharacterMovement`)))
   (if air

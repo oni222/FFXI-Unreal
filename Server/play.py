@@ -1,0 +1,145 @@
+"""Local-only UE launcher for the isolated training ground."""
+import getpass, re, socket, ssl, subprocess, sys, time, secrets
+
+from local import server, query
+
+def auth(name,password,create=False):
+    if not re.fullmatch(r"[A-Za-z0-9_]{3,15}",name) or not re.fullmatch(r"[!-~]{8,31}", password):
+        raise ValueError("Use 3-15 letters, digits or underscores and an 8-31 character ASCII password without spaces.")
+    packet=bytearray(102)
+    packet[0]=255
+    packet[9:9+len(name)]=name.encode()
+    packet[25:25+len(password)]=password.encode()
+    packet[57]=32 if create else 16
+    packet[97:]=b"1.0.0"
+    ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.load_verify_locations(cafile=str(server/"login.cert"))
+    with socket.create_connection(("127.0.0.1",54231),timeout=6) as raw:
+        with ctx.wrap_socket(raw,server_hostname="127.0.0.1") as conn:
+            conn.sendall(packet)
+            with conn.makefile("rb") as f:
+                status=f.read(1)
+                if create and status==b"\x03": return
+                if status!=b"\x01": raise ValueError("AirSkyBoat rejected the request (status "+status.hex()+")")
+                body=f.read(20)
+                if len(body)!=20: raise IOError("Incomplete login reply")
+                return int.from_bytes(body[:4],"little")
+
+def sql(cmd):
+    return query(cmd,"xidb","rill")
+
+def roster(account):
+    rows=sql(f"SELECT c.charid,c.charname FROM chars c JOIN char_look l USING(charid) WHERE c.accid={account} AND l.race=1 ORDER BY c.charid")
+    return {int(k):n for k,n in (line.split("\t") for line in rows.splitlines())}
+
+def character(account,name):
+    if not re.fullmatch("[A-Z][a-z]{2,13}",name): raise ValueError("Use a capital letter then 2-13 lowercase letters")
+    if sql(f"SELECT charid FROM chars WHERE charname='{name}'"): raise ValueError("Name taken")
+    cmd=f"""START TRANSACTION;
+    SET @id=(SELECT COALESCE(MAX(charid),0)+1 FROM chars);
+    INSERT INTO chars(charid,accid,charname,pos_zone,nation) VALUES(@id,{account},'{name}',230,0);
+    INSERT INTO char_look(charid,race) VALUES(@id,1);
+    INSERT INTO char_stats(charid,mjob) VALUES(@id,1);
+    """
+    sql(cmd+"COMMIT;")
+
+def admit(account,char):
+    if char not in roster(account): raise ValueError("Choose a Hume from this account")
+    token=secrets.token_hex(16)
+    sql(f"""CREATE TABLE IF NOT EXISTS rill_training(ticket CHAR(32) PRIMARY KEY, accid INT UNSIGNED, charid INT UNSIGNED, expires DATETIME);
+    DELETE FROM rill_training WHERE expires<NOW();
+    INSERT INTO rill_training VALUES('{token}',{account},{char},DATE_ADD(NOW(),INTERVAL 2 HOUR));""")
+    return token
+
+motions=("","Idle","Walk","Run","Jump")
+class Link:
+    def __init__(self,account,char):
+        self.char=char
+        self.token=admit(account,char)
+        self.frame=secrets.randbelow(100000000)+1
+        self.acked=self.frame
+        self.last=time.monotonic()
+        self.actions=[]
+        self.x=self.y=self.z=self.yaw=0.
+        self.motion=1
+        self.sent=0.
+
+    def update(self,line):
+        if "LogBlueprintUserMessages:" not in line: return
+        if "Hume: " in line:
+            self.motion=motions.index(line.split("Hume: ")[-1].strip())
+        elif "RillPos " in line:
+            self.x,self.y,self.z=[float(i[2:]) for i in line.split("RillPos ")[-1].split()]
+        elif "RillRot " in line:
+            self.yaw=float(line.split("RillRot ")[-1].split()[1][2:])
+            if time.monotonic()-self.sent>=.05: self.send()
+
+    def send(self):
+        if not self.sent: self.last=time.monotonic()
+        self.sent=time.monotonic()
+        self.frame+=1
+        tmp=server/"rill.tmp"
+        tmp.write_text(f"{self.token} {self.char} {self.frame} {self.x} {self.y} {self.z} {self.yaw} {self.motion}\n")
+        try: tmp.replace(server/"rill.in")
+        except PermissionError: return
+        try:
+            cid,frame,x,y,z,yaw,state=(server/"rill.out").read_text().split()
+            if int(cid)==self.char and self.acked<int(frame)<=self.frame:
+                self.acked=int(frame)
+                self.last=self.sent
+                action=motions[int(state)]
+                if not self.actions or self.actions[-1]!=action:
+                    print(f"Map confirmed {action} at {x}, {y}, {z}",flush=True)
+                    self.actions.append(action)
+        except (OSError,ValueError): pass
+        if self.sent-self.last>10: raise TimeoutError("No response from xi_map. Check the server log.")
+
+    def close(self):
+        for name in ("rill.in","rill.tmp"):
+            (server/name).unlink(missing_ok=True)
+        sql(f"DELETE FROM rill_training WHERE ticket='{self.token}'")
+
+def play(editor,project,account,char,test=False):
+    link=Link(account,char)
+    args=[editor,project,"-game","-windowed","-ResX=1280","-ResY=720","-nop4","-stdout","-FullStdOutLogOutput","-RillLocal"]
+    if test: args+=["-HumeTest","-unattended","-nosound","-benchmark","-fps=30","-benchmarkseconds=6"]
+    try:
+        with subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace") as game:
+            try:
+                for line in game.stdout:
+                    link.update(line)
+                    if test and "RillRot " in line: time.sleep(.032)
+            except BaseException:
+                game.terminate()
+                raise
+        if game.returncode or not link.actions: raise RuntimeError("Unreal session did not complete normally")
+        return link.actions
+    finally: link.close()
+
+def main():
+    print("AirSkyBoat | local training ground")
+    print("Use 3-15 letters, digits or underscores for accounts. Use 8-31 printable ASCII characters without spaces for passwords.")
+    name=input("Local account name: ").strip()
+    create=input("Create new account? [y/N] ").lower()=="y"
+    password=getpass.getpass("Local test password (never reuse a real password): ")
+    if create: auth(name,password,True)
+    account=auth(name,password)
+    del password
+    choices=roster(account)
+    if not choices or input("Add another Hume? [y/N] ").lower()=="y":
+        character(account,input("New male Hume name (e.g. Rowan): ").strip())
+        choices=roster(account)
+    for k,n in choices.items(): print(f"  {k}   {n}")
+    char=int(input("Character number: "))
+    if char not in choices: raise ValueError("Unknown character")
+    print("Launching",choices[char])
+    play(sys.argv[1],sys.argv[2],account,char)
+
+if __name__=="__main__":
+    import msvcrt
+    with (server/"rill.lock").open("a+b") as lock:
+        lock.seek(0)
+        try: msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError: sys.exit("A local session is already active.")
+        try: main()
+        except (ValueError,RuntimeError,OSError) as err: sys.exit(str(err))
