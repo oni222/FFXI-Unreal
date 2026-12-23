@@ -1,0 +1,160 @@
+{
+  "key": "Hume01_ba41f696120c",
+  "dest": "/Game/Exports/Hume01_ba41f696120c",
+  "model": "C:\\Users\\ONI\\OneDrive\\Documents\\ChatGPT\\FFXI Unreal\\Saved\\Prepared\\Hume01_ba41f696120c\\Hume01.fbx",
+  "textures": {
+    "hm_ba1_1.png": [
+      512,
+      1024
+    ],
+    "hm_fa1_1.png": [
+      512,
+      256
+    ],
+    "hm_ga1_1.png": [
+      256,
+      256
+    ],
+    "hm_hed11.png": [
+      2048,
+      2048
+    ],
+    "hm_la1_1.png": [
+      512,
+      512
+    ]
+  },
+  "clips": 1,
+  "skins": true,
+  "processing": {
+    "hm_ba1_1.png": {
+      "method": "realesrgan-x4plus",
+      "alpha": true,
+      "detail": 45
+    },
+    "hm_fa1_1.png": {
+      "method": "realesrgan-x4plus",
+      "alpha": true,
+      "detail": 45
+    },
+    "hm_ga1_1.png": {
+      "method": "realesrgan-x4plus",
+      "alpha": true,
+      "detail": 45
+    },
+    "hm_hed11.png": {
+      "method": "realesrgan-x4plus",
+      "alpha": true,
+      "detail": 45
+    },
+    "hm_la1_1.png": {
+      "method": "realesrgan-x4plus",
+      "alpha": true,
+      "detail": 45
+    }
+  },
+  "assets": [
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/hm_ba1_1.hm_ba1_1",
+      "class": "Texture2D",
+      "size": [
+        512,
+        1024
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/hm_fa1_1.hm_fa1_1",
+      "class": "Texture2D",
+      "size": [
+        512,
+        256
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/hm_ga1_1.hm_ga1_1",
+      "class": "Texture2D",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/hm_hed11.hm_hed11",
+      "class": "Texture2D",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/hm_la1_1.hm_la1_1",
+      "class": "Texture2D",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/Hume01.Hume01",
+      "class": "SkeletalMesh",
+      "rig": "/Game/Exports/Hume01_ba41f696120c/Hume01_Skeleton.Hume01_Skeleton",
+      "materials": [
+        "/Game/Exports/Hume01_ba41f696120c/tim_____hm_ba1_1.tim_____hm_ba1_1",
+        "/Game/Exports/Hume01_ba41f696120c/tim_____hm_fa1_1.tim_____hm_fa1_1",
+        "/Game/Exports/Hume01_ba41f696120c/tim_____hm_ga1_1.tim_____hm_ga1_1",
+        "/Game/Exports/Hume01_ba41f696120c/tim_____hm_hed11.tim_____hm_hed11",
+        "/Game/Exports/Hume01_ba41f696120c/tim_____hm_la1_1.tim_____hm_la1_1"
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/Hume01_Anim.Hume01_Anim",
+      "class": "AnimSequence",
+      "seconds": 87.76667022705078,
+      "skeleton": "/Game/Exports/Hume01_ba41f696120c/Hume01_Skeleton.Hume01_Skeleton"
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/Hume01_PhysicsAsset.Hume01_PhysicsAsset",
+      "class": "PhysicsAsset"
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/Hume01_Skeleton.Hume01_Skeleton",
+      "class": "Skeleton"
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/tim_____hm_ba1_1.tim_____hm_ba1_1",
+      "class": "MaterialInstanceConstant",
+      "textures": [
+        "/Game/Exports/Hume01_ba41f696120c/hm_ba1_1.hm_ba1_1"
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/tim_____hm_fa1_1.tim_____hm_fa1_1",
+      "class": "MaterialInstanceConstant",
+      "textures": [
+        "/Game/Exports/Hume01_ba41f696120c/hm_fa1_1.hm_fa1_1"
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/tim_____hm_ga1_1.tim_____hm_ga1_1",
+      "class": "MaterialInstanceConstant",
+      "textures": [
+        "/Game/Exports/Hume01_ba41f696120c/hm_ga1_1.hm_ga1_1"
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/tim_____hm_hed11.tim_____hm_hed11",
+      "class": "MaterialInstanceConstant",
+      "textures": [
+        "/Game/Exports/Hume01_ba41f696120c/hm_hed11.hm_hed11"
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Hume01_ba41f696120c/tim_____hm_la1_1.tim_____hm_la1_1",
+      "class": "MaterialInstanceConstant",
+      "textures": [
+        "/Game/Exports/Hume01_ba41f696120c/hm_la1_1.hm_la1_1"
+      ]
+    }
+  ],
+  "issues": []
+}

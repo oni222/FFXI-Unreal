@@ -1,0 +1,60 @@
+{
+  "key": "Signal_bae091ef0bd7",
+  "dest": "/Game/Exports/Signal_bae091ef0bd7",
+  "model": "C:\\Users\\ONI\\OneDrive\\Documents\\ChatGPT\\FFXI Unreal\\Saved\\Prepared\\Signal_bae091ef0bd7\\Flag.fbx",
+  "textures": {
+    "Signal.png": [
+      128,
+      64
+    ]
+  },
+  "clips": 1,
+  "skins": true,
+  "processing": {
+    "Signal.png": {
+      "method": "realesrgan-x4plus",
+      "alpha": true,
+      "detail": 45
+    }
+  },
+  "assets": [
+    {
+      "asset": "/Game/Exports/Signal_bae091ef0bd7/Enamel.Enamel",
+      "class": "MaterialInstanceConstant",
+      "textures": [
+        "/Game/Exports/Signal_bae091ef0bd7/Signal.Signal"
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Signal_bae091ef0bd7/Flag.Flag",
+      "class": "SkeletalMesh",
+      "rig": "/Game/Exports/Signal_bae091ef0bd7/Flag_Skeleton.Flag_Skeleton",
+      "materials": [
+        "/Game/Exports/Signal_bae091ef0bd7/Enamel.Enamel"
+      ]
+    },
+    {
+      "asset": "/Game/Exports/Signal_bae091ef0bd7/Flag_Anim.Flag_Anim",
+      "class": "AnimSequence",
+      "seconds": 1.0,
+      "skeleton": "/Game/Exports/Signal_bae091ef0bd7/Flag_Skeleton.Flag_Skeleton"
+    },
+    {
+      "asset": "/Game/Exports/Signal_bae091ef0bd7/Flag_PhysicsAsset.Flag_PhysicsAsset",
+      "class": "PhysicsAsset"
+    },
+    {
+      "asset": "/Game/Exports/Signal_bae091ef0bd7/Flag_Skeleton.Flag_Skeleton",
+      "class": "Skeleton"
+    },
+    {
+      "asset": "/Game/Exports/Signal_bae091ef0bd7/Signal.Signal",
+      "class": "Texture2D",
+      "size": [
+        128,
+        64
+      ]
+    }
+  ],
+  "issues": []
+}

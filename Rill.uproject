@@ -1,0 +1,6 @@
+{
+ "FileVersion": 3,
+ "EngineAssociation": "5.9",
+ "Plugins": [{"Name":"SequencerScripting","Enabled":true,"TargetAllowList":["Editor"]},{"Name":"PythonScriptPlugin","Enabled":true,"TargetAllowList":["Editor"]}]
+}
+

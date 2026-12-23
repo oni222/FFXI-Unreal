@@ -1,0 +1,782 @@
+[
+  {
+    "code": "cm00",
+    "start": 0,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "cm01",
+    "start": 16,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "cm10",
+    "start": 32,
+    "count": 16,
+    "speed": 0.25
+  },
+  {
+    "code": "cm11",
+    "start": 48,
+    "count": 16,
+    "speed": 0.25
+  },
+  {
+    "code": "mb00",
+    "start": 64,
+    "count": 15,
+    "speed": 1.0
+  },
+  {
+    "code": "mb01",
+    "start": 79,
+    "count": 15,
+    "speed": 1.0
+  },
+  {
+    "code": "mb10",
+    "start": 94,
+    "count": 31,
+    "speed": 1.0
+  },
+  {
+    "code": "mb11",
+    "start": 125,
+    "count": 31,
+    "speed": 1.0
+  },
+  {
+    "code": "mb20",
+    "start": 156,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "mb21",
+    "start": 172,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "mi00",
+    "start": 188,
+    "count": 8,
+    "speed": 0.5
+  },
+  {
+    "code": "mi01",
+    "start": 196,
+    "count": 8,
+    "speed": 0.5
+  },
+  {
+    "code": "mi10",
+    "start": 204,
+    "count": 16,
+    "speed": 0.30000001192092896
+  },
+  {
+    "code": "mi11",
+    "start": 220,
+    "count": 16,
+    "speed": 0.25
+  },
+  {
+    "code": "mi20",
+    "start": 236,
+    "count": 11,
+    "speed": 0.5
+  },
+  {
+    "code": "mi21",
+    "start": 247,
+    "count": 11,
+    "speed": 0.5
+  },
+  {
+    "code": "mi30",
+    "start": 258,
+    "count": 16,
+    "speed": 0.30000001192092896
+  },
+  {
+    "code": "mi31",
+    "start": 274,
+    "count": 16,
+    "speed": 0.25
+  },
+  {
+    "code": "mw00",
+    "start": 290,
+    "count": 15,
+    "speed": 0.30000001192092896
+  },
+  {
+    "code": "mw01",
+    "start": 305,
+    "count": 15,
+    "speed": 0.30000001192092896
+  },
+  {
+    "code": "mw10",
+    "start": 320,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "mw11",
+    "start": 336,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "mw20",
+    "start": 352,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "mw21",
+    "start": 368,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "wlk0",
+    "start": 384,
+    "count": 19,
+    "speed": 0.5
+  },
+  {
+    "code": "ded0",
+    "start": 403,
+    "count": 30,
+    "speed": 0.5
+  },
+  {
+    "code": "idl0",
+    "start": 433,
+    "count": 15,
+    "speed": 0.25
+  },
+  {
+    "code": "mvb0",
+    "start": 448,
+    "count": 21,
+    "speed": 0.5
+  },
+  {
+    "code": "mvl0",
+    "start": 469,
+    "count": 13,
+    "speed": 0.5
+  },
+  {
+    "code": "mvr0",
+    "start": 482,
+    "count": 13,
+    "speed": 0.5
+  },
+  {
+    "code": "run0",
+    "start": 495,
+    "count": 11,
+    "speed": 0.5
+  },
+  {
+    "code": "rx00",
+    "start": 506,
+    "count": 14,
+    "speed": 0.5
+  },
+  {
+    "code": "rx10",
+    "start": 520,
+    "count": 15,
+    "speed": 0.25
+  },
+  {
+    "code": "rx20",
+    "start": 535,
+    "count": 15,
+    "speed": 0.5
+  },
+  {
+    "code": "std0",
+    "start": 550,
+    "count": 51,
+    "speed": 0.5
+  },
+  {
+    "code": "cor0",
+    "start": 601,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "mou4",
+    "start": 603,
+    "count": 31,
+    "speed": 0.5
+  },
+  {
+    "code": "eye3",
+    "start": 634,
+    "count": 10,
+    "speed": 1.0
+  },
+  {
+    "code": "bb00",
+    "start": 644,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "bb10",
+    "start": 646,
+    "count": 10,
+    "speed": 0.5
+  },
+  {
+    "code": "bf00",
+    "start": 656,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "bf10",
+    "start": 658,
+    "count": 10,
+    "speed": 0.5
+  },
+  {
+    "code": "bb01",
+    "start": 668,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "bb11",
+    "start": 670,
+    "count": 10,
+    "speed": 0.5
+  },
+  {
+    "code": "bf01",
+    "start": 680,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "bf11",
+    "start": 682,
+    "count": 10,
+    "speed": 0.5
+  },
+  {
+    "code": "cor1",
+    "start": 692,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "dbm1",
+    "start": 694,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "ded1",
+    "start": 696,
+    "count": 30,
+    "speed": 0.5
+  },
+  {
+    "code": "dfm1",
+    "start": 726,
+    "count": 2,
+    "speed": 1.0
+  },
+  {
+    "code": "ri01",
+    "start": 728,
+    "count": 15,
+    "speed": 1.0
+  },
+  {
+    "code": "rx01",
+    "start": 743,
+    "count": 14,
+    "speed": 0.5
+  },
+  {
+    "code": "rx11",
+    "start": 757,
+    "count": 15,
+    "speed": 0.25
+  },
+  {
+    "code": "rx21",
+    "start": 772,
+    "count": 14,
+    "speed": 0.5
+  },
+  {
+    "code": "std1",
+    "start": 786,
+    "count": 51,
+    "speed": 0.5
+  },
+  {
+    "code": "ri00",
+    "start": 837,
+    "count": 15,
+    "speed": 1.0
+  },
+  {
+    "code": "yu20",
+    "start": 852,
+    "count": 44,
+    "speed": 1.0
+  },
+  {
+    "code": "gu01",
+    "start": 896,
+    "count": 15,
+    "speed": 0.5
+  },
+  {
+    "code": "gu10",
+    "start": 911,
+    "count": 16,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "gu11",
+    "start": 927,
+    "count": 16,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "gu20",
+    "start": 943,
+    "count": 43,
+    "speed": 1.0
+  },
+  {
+    "code": "gu21",
+    "start": 986,
+    "count": 43,
+    "speed": 1.0
+  },
+  {
+    "code": "na00",
+    "start": 1029,
+    "count": 15,
+    "speed": 0.5
+  },
+  {
+    "code": "na01",
+    "start": 1044,
+    "count": 15,
+    "speed": 0.5
+  },
+  {
+    "code": "na10",
+    "start": 1059,
+    "count": 16,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "na11",
+    "start": 1075,
+    "count": 16,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "na20",
+    "start": 1091,
+    "count": 81,
+    "speed": 1.0
+  },
+  {
+    "code": "na21",
+    "start": 1172,
+    "count": 81,
+    "speed": 1.0
+  },
+  {
+    "code": "yu00",
+    "start": 1253,
+    "count": 30,
+    "speed": 0.5
+  },
+  {
+    "code": "yu01",
+    "start": 1283,
+    "count": 30,
+    "speed": 0.5
+  },
+  {
+    "code": "yu10",
+    "start": 1313,
+    "count": 16,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "yu11",
+    "start": 1329,
+    "count": 16,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "gu00",
+    "start": 1345,
+    "count": 15,
+    "speed": 0.5
+  },
+  {
+    "code": "yu21",
+    "start": 1360,
+    "count": 44,
+    "speed": 1.0
+  },
+  {
+    "code": "sh00",
+    "start": 1404,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "sf11",
+    "start": 1420,
+    "count": 21,
+    "speed": 0.5
+  },
+  {
+    "code": "sh20",
+    "start": 1441,
+    "count": 16,
+    "speed": 0.3061220049858093
+  },
+  {
+    "code": "sh21",
+    "start": 1457,
+    "count": 16,
+    "speed": 0.3061220049858093
+  },
+  {
+    "code": "sf20",
+    "start": 1473,
+    "count": 20,
+    "speed": 0.38775500655174255
+  },
+  {
+    "code": "sf21",
+    "start": 1493,
+    "count": 20,
+    "speed": 0.38775500655174255
+  },
+  {
+    "code": "sf10",
+    "start": 1513,
+    "count": 21,
+    "speed": 0.5
+  },
+  {
+    "code": "sh01",
+    "start": 1534,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "sf00",
+    "start": 1550,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "sf01",
+    "start": 1566,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "sh10",
+    "start": 1582,
+    "count": 21,
+    "speed": 0.5
+  },
+  {
+    "code": "sh11",
+    "start": 1603,
+    "count": 21,
+    "speed": 0.5
+  },
+  {
+    "code": "sk10",
+    "start": 1624,
+    "count": 21,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "sk11",
+    "start": 1645,
+    "count": 21,
+    "speed": 0.3499999940395355
+  },
+  {
+    "code": "sk20",
+    "start": 1666,
+    "count": 53,
+    "speed": 1.0
+  },
+  {
+    "code": "sk21",
+    "start": 1719,
+    "count": 53,
+    "speed": 1.0
+  },
+  {
+    "code": "na31",
+    "start": 1772,
+    "count": 31,
+    "speed": 1.0
+  },
+  {
+    "code": "na30",
+    "start": 1803,
+    "count": 31,
+    "speed": 1.0
+  },
+  {
+    "code": "mn10",
+    "start": 1834,
+    "count": 31,
+    "speed": 1.0
+  },
+  {
+    "code": "mn01",
+    "start": 1865,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "mn00",
+    "start": 1881,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "mn11",
+    "start": 1897,
+    "count": 31,
+    "speed": 1.0
+  },
+  {
+    "code": "mn20",
+    "start": 1928,
+    "count": 16,
+    "speed": 0.30000001192092896
+  },
+  {
+    "code": "mn21",
+    "start": 1944,
+    "count": 16,
+    "speed": 0.30000001192092896
+  },
+  {
+    "code": "ms20",
+    "start": 1960,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "ms01",
+    "start": 1976,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "ms10",
+    "start": 1992,
+    "count": 31,
+    "speed": 0.5
+  },
+  {
+    "code": "ms11",
+    "start": 2023,
+    "count": 31,
+    "speed": 0.5
+  },
+  {
+    "code": "ms00",
+    "start": 2054,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "ms21",
+    "start": 2070,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "si11",
+    "start": 2086,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "si01",
+    "start": 2102,
+    "count": 31,
+    "speed": 0.5
+  },
+  {
+    "code": "si21",
+    "start": 2133,
+    "count": 31,
+    "speed": 0.5
+  },
+  {
+    "code": "si10",
+    "start": 2164,
+    "count": 16,
+    "speed": 0.20000000298023224
+  },
+  {
+    "code": "si00",
+    "start": 2180,
+    "count": 31,
+    "speed": 0.5
+  },
+  {
+    "code": "si20",
+    "start": 2211,
+    "count": 31,
+    "speed": 0.5
+  },
+  {
+    "code": "ma11",
+    "start": 2242,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "ma01",
+    "start": 2258,
+    "count": 17,
+    "speed": 0.4000000059604645
+  },
+  {
+    "code": "ma10",
+    "start": 2275,
+    "count": 16,
+    "speed": 0.5
+  },
+  {
+    "code": "ma00",
+    "start": 2291,
+    "count": 17,
+    "speed": 0.4000000059604645
+  },
+  {
+    "code": "ma20",
+    "start": 2308,
+    "count": 17,
+    "speed": 0.5
+  },
+  {
+    "code": "ma21",
+    "start": 2325,
+    "count": 17,
+    "speed": 0.5
+  },
+  {
+    "code": "gc20",
+    "start": 2342,
+    "count": 38,
+    "speed": 0.5
+  },
+  {
+    "code": "gc21",
+    "start": 2380,
+    "count": 38,
+    "speed": 0.5
+  },
+  {
+    "code": "gc00",
+    "start": 2418,
+    "count": 11,
+    "speed": 0.5
+  },
+  {
+    "code": "gc01",
+    "start": 2429,
+    "count": 11,
+    "speed": 0.5
+  },
+  {
+    "code": "gc10",
+    "start": 2440,
+    "count": 18,
+    "speed": 0.5
+  },
+  {
+    "code": "gc11",
+    "start": 2458,
+    "count": 18,
+    "speed": 0.5
+  },
+  {
+    "code": "gh00",
+    "start": 2476,
+    "count": 11,
+    "speed": 0.5
+  },
+  {
+    "code": "gh01",
+    "start": 2487,
+    "count": 11,
+    "speed": 0.5
+  },
+  {
+    "code": "gh10",
+    "start": 2498,
+    "count": 18,
+    "speed": 0.5
+  },
+  {
+    "code": "gh11",
+    "start": 2516,
+    "count": 18,
+    "speed": 0.5
+  },
+  {
+    "code": "gh20",
+    "start": 2534,
+    "count": 38,
+    "speed": 0.5
+  },
+  {
+    "code": "gh21",
+    "start": 2572,
+    "count": 38,
+    "speed": 0.5
+  },
+  {
+    "code": "jmp0",
+    "start": 2610,
+    "count": 12,
+    "speed": 0.5
+  },
+  {
+    "code": "jmp1",
+    "start": 2622,
+    "count": 12,
+    "speed": 0.5
+  }
+]

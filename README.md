@@ -1,0 +1,83 @@
+# Rill • Unreal Engine 5.9
+
+## Play the Hume
+
+Double-click **Play.cmd** or open Rill.uproject and press Play on the TrainingGround map. Click inside the game window for mouse capture. WASD moves relative to the camera, mouse movement orbits, holding Left Shift runs and Space jumps. Alt+F4 closes the standalone game. In the editor, Escape stops play.
+
+![Running in the training ground](Playable.png)
+
+This offline level uses the character Blueprint at Content/Player/BP_Hume. The spring arm follows the player and shortens around obstacles. Movement speed selects idle, walk or run, and falling selects jump until landing. ABP_Hume crossfades with cubic easing. Starting takes 0.16 s and stopping takes 0.22 s. Walk and run share the FootCycle sync group, with 0.22 s into running and 0.24 s back to walking. Jump resets on takeoff and fades in over 0.10 s, then fades out over 0.17 s on landing. Walk and run add arm swing to the lower-body tracks. Jump combines both source tracks with vertical movement controlled by Unreal physics. The original sequences are unchanged.
+
+Test-Player.ps1 runs an automated input sequence in Unreal and checks the transitions in Saved/PlayerTest.log. Build-Player.ps1 regenerates the gameplay assets and level from Tools/build_player.py, Tools/player_poses.py and Tools/Player.dsl. Tools/build_blends.py reads Tools/Locomotion.dsl and Tools/LocomotionUpdate.dsl to regenerate ABP_Hume. The build uses the editor-only BlueprintToolsets and AnimBlueprintToolset plugins. Rebuilding overwrites generated content and is unnecessary for play.
+
+**Replay.cmd** opens the earlier looping 24-second offline demo. Engine.ps1 detects the registered engine or uses UE59_ROOT.
+
+![Offline scene](Preview.png)
+
+## Private AirSkyBoat observer
+
+The observer displays players already logged in through an existing client. It reads a local file and never sends commands. It does not implement authentication, character selection, movement input, zone geometry, inventory or combat. No HorizonXI services or installed game files are used.
+
+The integration targets [AirSkyBoat staging at 6aaefe3](https://github.com/AirSkyBoat/AirSkyBoat/tree/6aaefe352ad86e5b876b839a498bb78873709152). Use one map process hosting the selected zone on the same PC. Run the following from the project folder in PowerShell, substituting your actual AirSkyBoat source directory.
+
+    .\InstallObserver.ps1 -ServerRoot C:\AirSkyBoat -Zone 230
+
+This adds modules/rill.lua and registers it in modules/init.txt. Restart the map server with the server root as its working directory. Enter the selected zone using a test account. Look for rill-state.tsv in that working directory. Then run
+
+    .\Observe.ps1 -ServerRoot C:\AirSkyBoat
+
+Stay in the editor viewport on Entry. Do not press Play or save Entry. The camera starts near the first player. Hold right mouse and use WASD to navigate. Look for Rill in the Output Log. The display clears after 15 seconds without updates. The TSV contains player IDs, positions and stats. Keep it private. To remove the integration, remove the rill.lua line from modules/init.txt, restart the map server and remove the module and snapshot.
+
+## Models
+
+Import a supplied GLB or FBX and its textures in the Unreal Content Browser. Put the mesh object path in Config/Models.json and restart Observe.ps1. Example for an asset you import as /Game/Models/Scout, with an optional override by character ID
+
+    {
+      "default": {"asset": "/Game/Models/Scout", "scale": 1, "lift_cm": 0, "yaw_degrees": 0},
+      "41": {"asset": "/Game/Models/Guide", "scale": 1}
+    }
+
+Use centimeters, with the pivot at the feet. Skeletal meshes use their reference pose. No original game models or upscaled textures are included. Model selection only affects the observer. The offline scene uses generated markers.
+
+## Verification
+
+Run .\Test.ps1 for LuaJIT mock server tests, binary record tests and a headless Unreal actor check. The Lua tests use lupa in .testdeps. To install on another machine run
+
+    . .\Engine.ps1
+    & $python -m pip install --target .testdeps --only-binary=:all: lupa
+
+Smoke.ps1 runs the offline scene and captures a screenshot under Saved/Screenshots. Generate.ps1 rebuilds the generated map, materials and sequence, overwriting changes to those assets. Tools/records.py decodes individual 0x05B position and 0x0DF health records. The demo pairs synthetic records by sample index. Its sequence numbering, world scale and axis mapping are assumptions for visualization. It does not process network datagrams. The live observer uses the Lua snapshot directly.
+
+The Lua harness substitutes the server API. A real map process, real character models and end-to-end gameplay have not been tested.
+
+## Automated asset import
+
+See [Export importer](Exports/README.md) for the watched folder, 4× texture processing, Unreal import and audit reports.
+
+
+## Hume sample from the supplied archive
+
+Run Preview-Hume.cmd for the standalone preview. The map /Game/HumePreview uses a 100x actor scale and a 180 degree pitch correction for the Noesis FBX. The raw asset retains its source transform. Animation playback uses one combined 87.77 second sequence. Use WASD and mouse to fly. Alt+F4 closes it.
+
+The Noesis sample scene used only 27/82, 27/87, 27/103, 28/7, 28/52, 28/84, 28/116 and 29/20 from 27 28 29.zip. Five skinned parts and five diffuse textures were present. No separate weapon or helmet mesh appeared. The preview now uses /Game/HumePolished/HumeSmooth with preserved vertex normals, two-sided masked face/hair and tunic, and separate roughness and specular settings for all five parts. The preview does not replace the server observer or the offline causeway demo.
+
+Exports/Hume01 holds the repaired FBX and original-resolution PNGs. Saved/Prepared/Hume01_ba41f696120c holds the 4x versions. The Unreal packages are in Content/Exports/Hume01_ba41f696120c.
+
+## Individual Hume actions
+
+Open Rill.uproject and navigate to Content > HumePolished > Actions. Double-click a sequence such as A_Walk_wlk0 or A_Run_run0. Select HumeSmooth as the preview mesh if the editor offers the original. The standalone preview retains the combined sequence and the placement corrections described above.
+
+[HumeActions.csv](HumeActions.csv) catalogs the 130 source records in order. Start is the zero-based first sample, count includes both endpoints, speed is the sequence Rate Scale, and seconds is duration after that adjustment. The 30 Hz source samples are kept intact. Descriptive names are inferred from the source codes. Short poses, facial animation and partial motions may require layering. The playable Blueprint uses four movement states. Other actions remain available for editing.
+
+Tools/HumeFrames.json stores the boundaries and speed fields for this archive. Tools/hume_materials.py updates the separate smooth mesh and materials. Tools/hume_actions.py builds missing clips and checks them. Tools/check_hume.py compares the individual samples to the original in Unreal. These scripts are for the Unreal Python commandlet with this specific imported character.
+
+## Private backup and restore
+
+The main branch includes the playable Unreal project, its maps, Blueprints, character assets, source archive, processed character files, tools, and observer. To run, clone the private repository into a new folder and use Play.cmd with Unreal Engine 5.9 installed. The private server itself has not been provisioned.
+
+The companion workspace snapshot is organized as independent ZIPs under Releases. To restore the extra files, verify each checksum against SHA256SUMS.txt and extract every part into the same fresh checkout, retaining relative paths. The extras include the copy of the original installation, per-user files, test artifacts and local tool dependencies. Keep this backup private. Credentials and Git authentication data are excluded. Subsequent changes in ignored folders are not picked up by ordinary Git commits.
+
+Before committing on a new clone, configure the local Git filter for the generated Unreal Android security token using Git for Windows in PowerShell.
+
+    git config --local filter.strip-ue-token.clean "sed '/^SecurityToken=/d'"
+    git config --local filter.strip-ue-token.required true

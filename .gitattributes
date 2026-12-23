@@ -1,0 +1,10 @@
+*.uasset binary
+*.umap binary
+*.dat binary
+*.DAT binary
+*.png binary
+*.zip binary
+*.fbx binary
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+Config/DefaultEngine.ini filter=strip-ue-token
