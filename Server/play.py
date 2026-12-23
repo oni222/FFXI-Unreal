@@ -32,7 +32,7 @@ def roster(account):
     rows=sql(f"SELECT c.charid,c.charname FROM chars c JOIN char_look l USING(charid) WHERE c.accid={account} AND l.race=1 ORDER BY c.charid")
     return {int(k):n for k,n in (line.split("\t") for line in rows.splitlines())}
 
-def character(account,name):
+def character(account,name,materials=False):
     if not re.fullmatch("[A-Z][a-z]{2,13}",name): raise ValueError("Use a capital letter then 2-13 lowercase letters")
     if sql(f"SELECT charid FROM chars WHERE charname='{name}'"): raise ValueError("Name taken")
     cmd=f"""START TRANSACTION;
@@ -41,6 +41,9 @@ def character(account,name):
     INSERT INTO char_look(charid,race) VALUES(@id,1);
     INSERT INTO char_stats(charid,mjob) VALUES(@id,1);
     """
+    if materials:
+        cmd+="""INSERT INTO char_inventory (charid,location,slot,itemid,quantity)
+                VALUES (@id,0,1,768,4),(@id,0,2,505,1),(@id,0,3,505,1),(@id,0,4,505,1);"""
     sql(cmd+"COMMIT;")
 
 def admit(account,char):
@@ -87,6 +90,12 @@ class Link:
         self.frame+=1
         tmp=server/"rill.tmp"
         if self.sent>self.deadline: self.request=""
+        if self.request:
+            try:
+                reply=(server/"rill.reply").read_text().strip().split("\t")
+                if reply[:2]==self.request.split()[:2] and reply[-1]=='END':
+                    self.request=""
+            except OSError: pass
         tmp.write_text(f"{self.token} {self.char} {self.frame} {self.x} {self.y} {self.z} {self.yaw} {self.motion} {self.request}\n")
         try: tmp.replace(server/"rill.in")
         except PermissionError: return
@@ -144,7 +153,9 @@ def main():
     del password
     choices=roster(account)
     if not choices or input("Add another Hume? [y/N] ").lower()=="y":
-        character(account,input("New male Hume name (e.g. Rowan): ").strip())
+        new_name=input("New male Hume name (e.g. Rowan): ").strip()
+        materials=input("Start this new test Hume with 4 flint stones and 3 sheepskins? [y/N] ").strip().lower()=="y"
+        character(account,new_name,materials)
         choices=roster(account)
     for k,n in choices.items(): print(f"  {k}   {n}")
     char=int(input("Character number: "))

@@ -3,6 +3,8 @@
 #include <cmath>
 #include "entities/charentity.h"
 #include "item_container.h"
+#include "items/item.h"
+extern std::unique_ptr<SqlConnection> sql;
 #include "utils/charutils.h"
 #include "lua/luautils.h"
 #include "lua/lua_baseentity.h"
@@ -38,7 +40,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
     if (session != key || now - checked > 10s || action)
     {
         auto rill_db = std::make_unique<SqlConnection>();
-        if (rill_db->Query("SELECT c.accid,c.charname,c.nation,c.quests,c.keyitems,p.fame_sandoria,s.inventory FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid JOIN char_profile p ON p.charid=c.charid JOIN char_storage s ON s.charid=c.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid)", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
+        if (rill_db->Query("SELECT c.accid,c.charname,c.nation,c.quests,c.keyitems,p.fame_sandoria,s.inventory,c.titles,p.fame_bastok,p.fame_windurst,p.fame_norg,p.fame_jeuno,p.fame_aby_konschtat,p.fame_aby_tahrongi,p.fame_aby_latheine,p.fame_aby_misareaux,p.fame_aby_vunkerl,p.fame_aby_attohwa,p.fame_aby_altepa,p.fame_aby_grauberg,p.fame_aby_uleguerand,p.fame_adoulin,p.fame_holiday FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid JOIN char_profile p ON p.charid=c.charid JOIN char_storage s ON s.charid=c.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid)", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
             return 0;
         checked = now;
         if (session != key)
@@ -58,8 +60,10 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
                 return true;
             };
             if (!restore(3,player->m_questLog,sizeof(player->m_questLog)) ||
+                !restore(7,player->m_TitleList,sizeof(player->m_TitleList)) ||
                 !restore(4,&player->keys,sizeof(player->keys))) { session.clear(); return 0; }
             player->getStorage(LOC_INVENTORY)->AddBuff((uint8)rill_db->GetIntData(6));
+            for (int i=1;i<16;++i) player->profile.fame[i]=(uint16)rill_db->GetIntData(7+i);
             charutils::LoadInventory(player.get());
             handled=0;
             session = key;
@@ -83,9 +87,32 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         std::string reply="Server interaction unavailable";
         if (interact.valid())
         {
-            auto result=interact(CLuaBaseEntity(player.get()),npc,op,choice,pose.x,pose.y,pose.z,key);
+            auto counts=lua.create_table();
+            auto bag=player->getStorage(LOC_INVENTORY);
+            for (int i=1;i<=bag->GetSize();++i)
+            {
+                if (auto item=bag->GetItem(static_cast<uint8>(i)))
+                {
+                    unsigned type=item->getID();
+                    counts[type]=counts.get_or(type,0u)+item->getQuantity();
+                }
+            }
+            bool transaction=op==2 && choice>0;
+            if (transaction && sql->Query("START TRANSACTION")==SQL_ERROR) return 0;
+            auto result=interact(CLuaBaseEntity(player.get()),npc,op,choice,pose.x,pose.y,pose.z,key,counts);
             if (result.valid()) reply=result.get<std::string>();
             else { sol::error error=result; ShowError("Rill: %s",error.what()); }
+            if (transaction)
+            {
+                bool success=reply.rfind("reward",0)==0;
+                if (sql->Query(success ? "COMMIT" : "ROLLBACK")==SQL_ERROR)
+                {
+                    sql->Query("ROLLBACK");
+                    success=false;
+                    reply="Database failure. Verify your inventory.";
+                }
+                if (!success) session.clear(); // Reload rolled-back in-memory player before next frame.
+            }
         }
         player->clearPacketList();
         std::ofstream("rill.reply",std::ios::trunc) << seq << '\t' << npc << '\t' << reply << "\tEND\n";

@@ -25,9 +25,10 @@ class Talk:
         self.index=0
         self.confirm=False
         self.quest=None
+        self.turn=None
 
     def send(self,op=0):
-        choice=self.index+1 if op==1 else 0
+        choice=self.index+1 if op==1 or self.turn else 0
         self.close()
         self.seq+=1
         self.wait=time.monotonic()+4
@@ -51,7 +52,14 @@ class Talk:
             self.greeting=self.data['text'].get(str(self.data['direct'].get(row[4])),'')
             self.menu=[f'{self.item(item)}    {price} gil' for item,price in (s.split(':') for s in row[5:-1])]
             return
-        if kind=='Bought':
+        if kind=='turn':
+            self.quest=row[3]
+            self.lines=textwrap.wrap(row[4],64)
+            self.turn=row[5]
+        elif kind=='reward':
+            rewards=[self.item(v[5:]) if v.startswith('item:') else v for v in row[4:-1] if v]
+            self.lines=[row[3],*textwrap.wrap('  /  '.join(rewards),64)]
+        elif kind=='Bought':
             self.lines=[f'Purchased {self.item(row[3])}.   Balance: {row[4]} gil']
         elif kind in ('quest','event','text'):
             if kind=='quest': self.quest=row[4]
@@ -89,6 +97,10 @@ class Talk:
                 if 'Enter' in keys: self.send(1)
             elif 'E' in keys: self.confirm=True
             else: self.index=(self.index+int('Down' in keys)-int('Up' in keys))%len(self.menu)
+        elif self.turn:
+            if self.turn=='prince' and keys.intersection({'Up','Down'}):
+                self.index=1-self.index
+            elif 'Enter' in keys: self.send(2)
         elif self.lines:
             if 'E' in keys:
                 if self.index+4<len(self.lines): self.index+=4
@@ -106,6 +118,13 @@ class Talk:
             if self.greeting: body.insert(0,self.greeting)
             hint='[Up/Down] Select    [E] Buy one    [Q] Close'
             if self.confirm: hint='[Enter] Confirm purchase    [Q] Cancel'
+        elif self.turn:
+            title+='     |     '+self.quest
+            body=self.lines.copy()
+            hint='[Enter] Confirm handoff    [Q] Cancel'
+            if self.turn=='prince':
+                body.append('> Pieuje     Trion' if not self.index else '  Pieuje   > Trion')
+                hint='[Up/Down] Choose    [Enter] Deliver    [Q] Cancel'
         elif self.lines:
             body=self.lines[self.index:self.index+4]
             hint='[E] Next    [Q] Close' if self.index+4<len(self.lines) else '[Q] Close'

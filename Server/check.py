@@ -41,7 +41,7 @@ def interactions(account,char):
         link.close()
         link=Link(account,char)
         for n in quests:
-            assert ask(n)[0].startswith('Active quest')
+            assert ask(n)[0].startswith(('Active quest','turn'))
         assert ask(17719389)[1]=='8550'
         assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=12432")=='1'
         assert sql(f"SELECT LENGTH(keyitems)>0 FROM chars WHERE charid={char}")=='1'
@@ -50,6 +50,45 @@ def interactions(account,char):
         link=Link(account,char)
         assert ask(17719389)[1]=='0'
         assert ask(17719389,1,1)==['Insufficient gil']
+        link.close()
+        sql(f"""INSERT INTO char_inventory (charid,location,slot,itemid,quantity) VALUES
+            ({char},0,10,768,2),({char},0,11,768,2),({char},0,12,505,1),
+            ({char},0,13,505,1),({char},0,14,505,1)""")
+        link=Link(account,char)
+        wrong='--wrong-prince' in sys.argv
+        for n in quests:
+            offer=ask(n)
+            assert offer[0]=='turn'
+            pick=2 if 'Prince Trion' in offer[2] else 1
+            if wrong and n==quests[3]: pick=3-pick
+            assert ask(n,2,pick)[0]=='reward'
+            assert ask(n,2,pick)[0].startswith('Offer expired')
+            if n in quests[2:]:
+                link.close()
+                link=Link(account,char)
+                assert ask(n)[0]=='turn'
+                assert ask(n,2,1)[0]=='reward'
+        link.close()
+        link=Link(account,char)
+        for n in quests:
+            assert ask(n)[0].startswith(('Completed','Repeat'))
+        print(sql(f"SELECT itemid,quantity FROM char_inventory WHERE charid={char}"))
+        def fame():
+            return int(sql(f"SELECT fame_sandoria FROM char_profile WHERE charid={char}"))
+        def gil():
+            return int(sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=65535"))
+        assert fame()==90
+        assert gil()==(200 if wrong else 300)
+        assert sql(f"SELECT count(*) FROM char_inventory WHERE charid={char} AND itemid IN (768,505,600,601)")=='0'
+        assert sql(f"SELECT count(*) FROM char_inventory WHERE charid={char} AND itemid IN (12696,12832)")=='2'
+        link.close()
+        sql(f"""INSERT INTO char_inventory (charid,location,slot,itemid,quantity) VALUES
+            ({char},0,15,768,4),({char},0,16,505,1),({char},0,17,505,1),({char},0,18,505,1)""")
+        link=Link(account,char)
+        for n in quests[:2]:
+            assert ask(n)[0]=='turn'
+            assert '5 fame' in ask(n,2,1)
+        assert fame()==100 and gil()==(300 if wrong else 400)
     finally: link.close()
 
 def check():
@@ -63,7 +102,7 @@ def check():
         except ValueError: pass
         else: raise RuntimeError("Invalid password accepted")
         for initial in ("A","B"):
-            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)))
+            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A")
         choices=roster(account)
         assert len(choices)==2
         char=max(choices)

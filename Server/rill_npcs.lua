@@ -35,7 +35,114 @@ local starts = {
     Glenne = { "A_Sentrys_Peril", [510]=0 },
     Rosel = { "Rosel_the_Armorer", [523]=0, [524]=0 },
 }
-local function interact(real,id,op,choice,x,y,z,ticket)
+-- The local client only renders zone 230. Remote steps are explicit menu choices
+-- at the giver. The destination section still controls the event and eligibility.
+local function turnIn(real,player,q,status,name,npc,counts,menu,prior,op,choice)
+    local done=status==QUEST_COMPLETED
+    local title=starts[name][1]:gsub("_"," ")
+    local area,actor,item,qty,label=230,name,nil,1,nil
+    local prince=false
+    if name=="Legata" then
+        item,qty,label=xi.items.FLINT_STONE,4,"Flint Stone"
+    elseif name=="Hanaa_Punaa" then
+        item,qty,label=xi.items.SHEEPSKIN,3,"Sheepskin"
+    elseif done then
+        return "Completed: "..title
+    elseif name=="Glenne" then
+        if q:getVar(player,"TradedAaveleon")==0 then
+            area,actor,item,label=xi.zone.WEST_RONFAURE,"Aaveleon",xi.items.DOSE_OF_OINTMENT,"Dose of Ointment"
+        else
+            item,label=xi.items.OINTMENT_CASE,"Ointment Case"
+        end
+    elseif name=="Rosel" and real:hasKeyItem(xi.ki.RECEIPT_FOR_THE_PRINCE) then
+        area,actor,prince=xi.zone.NORTHERN_SAN_DORIA,"Guilerme",true
+    end
+    local prompt="Report delivery to Rosel"
+    if item then
+        local have=counts[item] or 0
+        prompt=string.format("Trade %d x %s (carrying %d)",qty,label,have)
+        if actor=="Aaveleon" then prompt="Remote handoff to Aaveleon in West Ronfaure. "..prompt end
+        if have<qty then return (done and "Repeat: " or "Active quest: ")..title..". "..prompt end
+        if actor~="Legata" and real:getFreeSlotsCount()<1 then return "Free an inventory slot before trading." end
+    elseif prince then
+        prompt="Remote handoff to Guilerme in Northern San d'Oria. Deliver the receipt for Prince "..
+            (q:getVar(player,"Stage")==1 and "Pieuje" or "Trion")..". Choose the recipient."
+    end
+    function player:getZoneID() return area end
+    local trade={confirmed=false}
+    function trade:getSlotCount() return 1 end
+    function trade:getItemId(slot) if slot==0 then return item end end
+    function trade:getItemQty(id) return id==item and qty or 0 end
+    function trade:confirmItem(id,n) self.confirmed=id==item and n==qty end
+    local finish,cs
+    for _,section in ipairs(q.sections) do
+        local zone=section[area]
+        local entry=zone and zone[actor]
+        local handler=type(entry)=="table" and entry[item and "onTrade" or "onTrigger"]
+        if handler and section.check(player,status,{}) then
+            local action=handler(player,area==230 and npc or nil,trade)
+            if action and zone.onEventFinish and zone.onEventFinish[action.id] then
+                cs=action.id
+                finish=zone.onEventFinish[cs]
+                break
+            end
+        end
+    end
+    if not finish or (item and not trade.confirmed) then return "The quest script declined this trade." end
+    if op==0 then
+        menu.turn=cs
+        pending=menu
+        return table.concat({"turn",done and ("Repeat: "..title) or title,prompt,prince and "prince" or "confirm"},"\t")
+    end
+    if op~=2 or prior.turn~=cs or (choice~=1 and not (prince and choice==2)) then return "Talk again to confirm." end
+    local consumed=false
+    local rewards={}
+    local function record(s) table.insert(rewards,s) end
+    function player:confirmTrade()
+        assert(item and trade.confirmed and not consumed)
+        for i=1,qty do assert(real:delItem(item,1,0)) end
+        consumed=true
+    end
+    for _,method in ipairs({"completeQuest","hasCompletedQuest","clearVarsWithPrefix","setVar","delKeyItem"}) do
+        player[method]=function(_,...) return real[method](real,...) end
+    end
+    function player:addItem(id,n,silent)
+        if not real:addItem(id,n,silent) then return false end
+        record("item:"..id)
+        return true
+    end
+    function player:addGil(n)
+        local before=real:getGil()
+        real:addGil(n)
+        assert(real:getGil()==before+n)
+        record(n.." gil")
+    end
+    function player:addFame(a,n)
+        real:addFame(a,n)
+        record(n.." fame")
+    end
+    function player:addTitle(id)
+        real:addTitle(id)
+        for k,v in pairs(xi.title) do
+            if v==id then record("Title: "..k:gsub("_"," ")) break end
+        end
+    end
+    local option=0
+    if prince then option=choice==q:getVar(player,"Stage") and 0 or 1
+    elseif name=="Rosel" then option=q:getVar(player,"Option") end
+    finish(player,cs,option,area==230 and npc or nil)
+    if item and not consumed then return "Trade declined. Check inventory space." end
+    if area==230 then
+        assert(real:getQuestStatus(q.areaId,q.questId)==QUEST_COMPLETED)
+    elseif prince then
+        assert(not real:hasKeyItem(xi.ki.RECEIPT_FOR_THE_PRINCE))
+    else
+        assert(q:getVar(player,"TradedAaveleon")==1)
+    end
+    return "reward\t"..(area==230 and ("Completed: "..title) or ("Delivered. Talk to "..name.." again.")).."\t"..table.concat(rewards,"\t")
+end
+
+local function interact(real,id,op,choice,x,y,z,ticket,counts)
     local prior = pending
     pending = nil
     local npc = GetNPCByID(id)
@@ -68,7 +175,9 @@ local function interact(real,id,op,choice,x,y,z,ticket)
     if spec then
         local q=require("scripts/quests/sandoria/"..spec[1])
         local status=player:getQuestStatus(q.areaId,q.questId)
-        if status==QUEST_ACCEPTED then return "Active quest: "..spec[1]:gsub("_"," ") end
+        if status==QUEST_ACCEPTED or status==QUEST_COMPLETED then
+            return turnIn(real,player,q,status,name,npc,counts,menu,prior,op,choice)
+        end
         if status==QUEST_AVAILABLE then
             local section=q.sections[1]
             local zone=section[230]
@@ -78,7 +187,7 @@ local function interact(real,id,op,choice,x,y,z,ticket)
                 local event=entry.onTrigger and entry.onTrigger(player,npc) or entry
                 local cs=event.id
                 if spec[cs] and zone.onEventFinish[cs] then
-                    if op==2 and prior.quest==cs then
+                    if op==2 and choice==0 and prior.quest==cs then
                         function player:addQuest(...) return real:addQuest(...) end
                         function player:addItem(...) return real:addItem(...) end
                         function player:addKeyItem(...) return real:addKeyItem(...) end
