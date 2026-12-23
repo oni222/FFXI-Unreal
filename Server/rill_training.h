@@ -25,7 +25,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
     float x, y, z, yaw;
     if (!(input >> key >> id >> frame >> x >> y >> z >> yaw >> motion) ||
         key.size() != 32 || key.find_first_not_of("0123456789abcdef") != std::string::npos ||
-        !(std::abs(x) < 20000 && std::abs(y) < 20000 && std::abs(z) < 20000 &&
+        !(std::abs(x) < 40000 && std::abs(y) < 40000 && std::abs(z) < 40000 &&
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     if (session != key || now - checked > 10s)

@@ -1,5 +1,5 @@
-"""Local-only UE launcher for the isolated training ground."""
-import getpass, re, socket, ssl, subprocess, sys, time, secrets
+"""Local-only UE launcher for the isolated city."""
+import os, getpass, re, socket, ssl, subprocess, sys, time, secrets
 
 from local import server, query
 
@@ -101,10 +101,10 @@ class Link:
 
 def play(editor,project,account,char,test=False):
     link=Link(account,char)
-    args=[editor,project,"-game","-windowed","-ResX=1280","-ResY=720","-nop4","-stdout","-FullStdOutLogOutput","-RillLocal"]
+    args=[editor,project,"/Game/Sandy/SouthernSanDoria","-game","-windowed","-ResX=1280","-ResY=720","-nop4","-stdout","-FullStdOutLogOutput","-RillLocal"]
     if test: args+=["-HumeTest","-unattended","-nosound","-benchmark","-fps=30","-benchmarkseconds=6"]
     try:
-        with subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace") as game:
+        with subprocess.Popen(args,env=dict(os.environ,RILL_CITY=str(server/"rill-npcs.tsv")),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace") as game:
             try:
                 for line in game.stdout:
                     link.update(line)
@@ -117,7 +117,7 @@ def play(editor,project,account,char,test=False):
     finally: link.close()
 
 def main():
-    print("AirSkyBoat | local training ground")
+    print("AirSkyBoat | Southern San d'Oria (local)")
     print("Use 3-15 letters, digits or underscores for accounts. Use 8-31 printable ASCII characters without spaces for passwords.")
     name=input("Local account name: ").strip()
     create=input("Create new account? [y/N] ").lower()=="y"

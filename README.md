@@ -1,6 +1,12 @@
 # Rill • Unreal Engine 5.9
 
-## Local AirSkyBoat training
+## Southern San d'Oria on local AirSkyBoat
+
+Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Play.cmd continues to run the offline training ground. Every Hume starts at the same gate approach (X 0, Z 42 in server coordinates). The movement bridge uses a separate test character inside xi_map. It does not update the saved world location or create a normal multiplayer session.
+
+The server module publishes zone 230 NPCs on the AirSkyBoat time tick. Unreal displays up to 32 nearby named entities within 35 meters using the sample Hume and idle clip as stand-ins. Names, visibility, position and facing use the local snapshot. Stale data expires after 12 seconds. NPC conversations, shops, doors, interiors, combat and zone transfers are not implemented. Collision uses the rendered triangles and may catch on decorative surfaces.
+
+To regenerate the exterior with Noesis, run Tools/Build-City.ps1 with -Archive pointing to the supplied ZIP and -Noesis pointing to Noesis64.exe. The source is ROM/1/31.DAT. The importer splits the textured geometry into 44 static meshes and skips an untextured group. Keep the original archive outside the repository. The imported level is already included.
 
 Double-click **Play-Local.cmd**. On first use, enter a new local account name, answer Y and use a unique test password. Create a male Hume such as Rowan and type the number shown beside his name. For later logins, answer N to use your existing account. Wait for the map server to finish loading before signing in. The terminal displays the motion changes acknowledged by the map server. Close Unreal before running **Stop-Local.cmd**, which terminates the four local training processes and requests a clean MariaDB shutdown.
 

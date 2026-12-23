@@ -1,0 +1,77 @@
+import unreal as u
+V,R=u.Vector,u.Rotator
+levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
+actors=u.get_editor_subsystem(u.EditorActorSubsystem)
+lib=u.EditorAssetLibrary
+level='/Game/Sandy/SouthernSanDoria'
+if lib.does_asset_exist(level):
+    assert levels.load_level(level)
+    for a in actors.get_all_level_actors():
+        if a.get_actor_label().startswith('Zone230_'): actors.destroy_actor(a)
+else: assert levels.new_level(level)
+def spawn(cls,name,pos=(0,0,0),rot=R()):
+    a=actors.spawn_actor_from_class(cls,V(*pos),rot)
+    a.set_actor_label('Zone230_'+name)
+    return a
+pawn=spawn(lib.load_blueprint_class('/Game/Player/BP_Hume'),'Hume',(0,4200,305),R(yaw=-90))
+pawn.set_editor_property('auto_possess_player',u.AutoReceiveInput.PLAYER0)
+for i,(yaw,pitch,power) in enumerate([(32,-42,5.5),(-90,-26,3.8),(-80,-50,1.7)]):
+    sun=spawn(u.DirectionalLight,str(i),(0,0,600),R(yaw=yaw,pitch=pitch))
+    light=sun.get_component_by_class(u.DirectionalLightComponent)
+    light.set_mobility(u.ComponentMobility.MOVABLE)
+    light.set_editor_property('forward_shading_priority',int(power))
+    light.set_intensity(power)
+    if not i: light.set_editor_property('atmosphere_sun_light',True)
+spawn(u.SkyAtmosphere,'Sky')
+sky=spawn(u.SkyLight,'Ambient',(0,0,800))
+ambient=sky.get_component_by_class(u.SkyLightComponent)
+ambient.set_mobility(u.ComponentMobility.MOVABLE)
+ambient.set_editor_property('real_time_capture',True)
+ambient.set_intensity(1.3)
+mel=u.MaterialEditingLibrary
+for part in range(44):
+    city=spawn(u.StaticMeshActor,'City'+str(part))
+    mesh=u.load_asset('/Game/Sandy/District/StaticMeshes/Part_'+str(part))
+    city.static_mesh_component.set_static_mesh(mesh)
+    city.set_actor_scale3d(V(1,-1,1))
+    slot=mesh.static_materials[0]
+    i=0
+    key=slot.material_interface.get_name()[2:]
+    asset='/Game/Sandy/Surface_'+key
+    mat=lib.load_asset(asset) if lib.does_asset_exist(asset) else u.AssetToolsHelpers.get_asset_tools().create_asset('Surface_'+key,'/Game/Sandy',u.Material,u.MaterialFactoryNew())
+    mel.delete_all_material_expressions(mat)
+    mat.set_editor_property('two_sided',True)
+    tex=mel.create_material_expression(mat,u.MaterialExpressionTextureSample,-450,0)
+    tex.set_editor_property('texture',u.load_asset('/Game/Sandy/District/Textures/T_'+key))
+    mp=u.MaterialProperty
+    mel.connect_material_property(tex,'RGB',mp.MP_BASE_COLOR)
+    mul=mel.create_material_expression(mat,u.MaterialExpressionMultiply,-220,200)
+    mul.set_editor_property('const_b',.32)
+    mel.connect_material_expressions(tex,'RGB',mul,'A')
+    mel.connect_material_property(mul,'',mp.MP_EMISSIVE_COLOR)
+    mat.set_editor_property('blend_mode',u.BlendMode.BLEND_OPAQUE)
+    if key in ('hata','mark_01','ron_w01c','san_w01c'):
+        mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED)
+        mel.connect_material_property(tex,'A',mp.MP_OPACITY_MASK)
+    lib.save_loaded_asset(mat,False)
+    city.static_mesh_component.set_material(i,mat)
+for i in range(32):
+    for prefix,typ in [('Body',u.SkeletalMeshActor),('Name',u.TextRenderActor)]:
+        a=spawn(typ,prefix+str(i),(0,0,-5000))
+        a.set_editor_property('tags',[prefix+str(i)])
+        a.set_actor_enable_collision(False)
+        c=a.get_component_by_class(u.SkeletalMeshComponent if prefix=="Body" else u.TextRenderComponent)
+        c.set_mobility(u.ComponentMobility.MOVABLE)
+        if prefix=='Body':
+            c.set_skeletal_mesh_asset(u.load_asset('/Game/HumePolished/HumeSmooth'))
+            c.set_animation_mode(u.AnimationMode.ANIMATION_SINGLE_NODE)
+            data=c.get_editor_property('animation_data')
+            data.set_editor_property('anim_to_play',u.load_asset('/Game/HumePolished/Actions/A_Idle_idl0'))
+            data.set_editor_property('saved_looping',True)
+            data.set_editor_property('saved_playing',True)
+            c.set_editor_property('animation_data',data)
+            a.set_actor_scale3d(V(100,100,100))
+        else:
+            c.set_world_size(22)
+
+assert levels.save_current_level()
