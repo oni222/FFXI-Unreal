@@ -4,7 +4,7 @@
 
 Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Play.cmd continues to run the offline training ground. Every Hume starts at the same gate approach (X 0, Z 42 in server coordinates). The movement bridge uses a separate test character inside xi_map. It does not update the saved world location or create a normal multiplayer session.
 
-The server module publishes zone 230 NPCs on the AirSkyBoat time tick. Unreal displays up to 32 nearby named entities within 35 meters using the sample Hume and idle clip as stand-ins. Names, visibility, position and facing use the local snapshot. Stale data expires after 12 seconds. NPC conversations, shops, doors, interiors, combat and zone transfers are not implemented. Collision uses the rendered triangles and may catch on decorative surfaces.
+The server module publishes zone 230 NPCs on the AirSkyBoat time tick. Unreal displays up to 32 nearby named entities within 35 meters using the imported zone 230 resident models. Names, visibility, position and facing use the local snapshot. Stale data expires after 12 seconds. NPC conversations, shops, doors, interiors, combat and zone transfers are not implemented. Collision uses the rendered triangles and may catch on decorative surfaces.
 
 To regenerate the exterior with Noesis, run Tools/Build-City.ps1 with -Archive pointing to the supplied ZIP and -Noesis pointing to Noesis64.exe. The source is ROM/1/31.DAT. The importer splits the textured geometry into 44 static meshes and skips an untextured group. Keep the original archive outside the repository. The imported level is already included.
 
@@ -21,6 +21,16 @@ To run the automated test in PowerShell with no active session, use
     & $python Server/check.py $editor $project
 
 The test creates a temporary account, checks that an incorrect password fails, selects the second of two Humes and checks the map's replies during scripted Unreal input. It removes the temporary records on exit.
+
+## Southern San d'Oria residents
+
+![Ephauge and Aubejart in Unreal](Residents.png)
+
+Tools/NPC230.json maps 140 server IDs to the appearance records and DATs used for this build. Identical looks share the first mesh for that look in manifest order. Preserve the order when editing. The original archive remains outside Git. The client uses the local AirSkyBoat snapshot for names, visibility, position and facing. Appearance changes in SQL require a new export. Locations update on the server time tick. Movement selects a walk clip when available. The other four models have only idle clips. The three special animation 34 records (Gizel, Melledanne and Moozo-Koozo) fall back to their model-specific idle. The six younger residents use the child equipment lists with inferred variants. Unmapped IDs, invisible triggers, doors and fireworks are omitted.
+
+To rebuild in a clean checkout with Noesis64 in .pipeline/noesis and Pillow in .pipeline, use the UE Python interpreter from Engine.ps1 to run Tools/export_npcs.py with the path to all files.zip. Run Tools/import_npcs.py through the Unreal Python commandlet, then Tools/npc_sources.py in the external interpreter. Run Tools/bind_npcs.py and Tools/check_npcs.py through the commandlet. Check the logs for BIND_FAIL and RESIDENT_AUDIT. The export and import steps reuse existing outputs.
+
+Reference data came from [xi-tools appearance and gear tables](https://github.com/vekien/xi-tools/tree/main/src/xi/gear) and [AltanaViewer character lists](https://github.com/CAProjects/AltanaViewer/tree/main/List/PC).
 
 ## Play the Hume
 
