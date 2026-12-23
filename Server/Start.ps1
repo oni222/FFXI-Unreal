@@ -21,7 +21,7 @@ foreach ($name in 'xi_world','xi_connect','xi_search','xi_map') {
         if ($lines -and ($lines | Where-Object {$_ -notmatch '^\s*(TCP|UDP)\s+127\.0\.0\.1:'})) {
             throw "Unexpected bind for $name"
         }
-        if ($name -eq 'xi_map' -and !$lines) { Write-Progress -Activity "Loading AirSkyBoat" -Status (Get-Content "$base\xi_map.log" -Tail 1 | Out-String) }
+        if ($name -eq 'xi_map' -and !$lines) { Write-Progress -Activity "Loading AirSkyBoat" -Status ("Starting... " + (Get-Content "$base\xi_map.log" -Tail 1 | Out-String)) }
         if ($lines -and ($name -ne 'xi_map' -or (Select-String -Quiet 'map-server is ready' "$base\xi_map.log"))) {break}
         Start-Sleep -Milliseconds 600
     } while ($true)

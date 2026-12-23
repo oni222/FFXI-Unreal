@@ -24,3 +24,7 @@ if (!(git -C $server status --porcelain -- login.cert login.key)) {
 if ($LASTEXITCODE) { throw "Database initialization failed" }
 & $python "$PSScriptRoot\local.py" build
 if ($LASTEXITCODE) { throw "AirSkyBoat compilation failed" }
+Copy-Item "$PSScriptRoot\rill_npcs.lua" "$server\modules\rill_npcs.lua"
+if (!(Select-String -Quiet '^rill_npcs\.lua$' "$server\modules\init.txt")) {
+    [IO.File]::AppendAllText("$server\modules\init.txt","`nrill_npcs.lua`n")
+}
