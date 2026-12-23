@@ -2,12 +2,17 @@
 #include <fstream>
 #include <cmath>
 #include "entities/charentity.h"
+#include "item_container.h"
+#include "utils/charutils.h"
+#include "lua/luautils.h"
+#include "lua/lua_baseentity.h"
 
 // One-player development arena. Never write Unreal coordinates into world zones.
 static int32 rill_tick(time_point, CTaskMgr::CTask*)
 {
     static std::string session;
     static unsigned last = 0;
+    static unsigned handled = 0;
     static std::unique_ptr<CCharEntity> player;
     static auto checked = server_clock::now();
     static auto seen = server_clock::now();
@@ -28,10 +33,12 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         !(std::abs(x) < 40000 && std::abs(y) < 40000 && std::abs(z) < 40000 &&
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
-    if (session != key || now - checked > 10s)
+    unsigned seq=0, npc=0, op=0, choice=0;
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && op <= 2 && npc >> 12 == 4326;
+    if (session != key || now - checked > 10s || action)
     {
         auto rill_db = std::make_unique<SqlConnection>();
-        if (rill_db->Query("SELECT c.accid,c.charname FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid)", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
+        if (rill_db->Query("SELECT c.accid,c.charname,c.nation,c.quests,c.keyitems,p.fame_sandoria,s.inventory FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid JOIN char_profile p ON p.charid=c.charid JOIN char_storage s ON s.charid=c.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid)", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
             return 0;
         checked = now;
         if (session != key)
@@ -40,6 +47,21 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             player->id = id;
             player->accid = rill_db->GetUIntData(0);
             player->SetName(rill_db->GetStringData(1));
+            player->profile.nation = (uint8)rill_db->GetIntData(2);
+            player->profile.fame[0] = (uint16)rill_db->GetIntData(5);
+            auto restore = [&](int column, void* dest, size_t capacity) {
+                size_t len=0;
+                char* data=nullptr;
+                rill_db->GetData(column,&data,&len);
+                if (len > capacity || (len && !data)) return false;
+                if (len) memcpy(dest,data,len);
+                return true;
+            };
+            if (!restore(3,player->m_questLog,sizeof(player->m_questLog)) ||
+                !restore(4,&player->keys,sizeof(player->keys))) { session.clear(); return 0; }
+            player->getStorage(LOC_INVENTORY)->AddBuff((uint8)rill_db->GetIntData(6));
+            charutils::LoadInventory(player.get());
+            handled=0;
             session = key;
             last = 0;
         }
@@ -54,6 +76,20 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
     pose.z = y * 0.01f;
     pose.rotation = static_cast<uint8>(static_cast<int>(yaw * 256.0f / 360.0f) & 255);
     player->SetLocalVar("RillMotion", motion);
+    if (action && seq > handled)
+    {
+        handled=seq;
+        sol::protected_function interact = lua["RillInteract"];
+        std::string reply="Server interaction unavailable";
+        if (interact.valid())
+        {
+            auto result=interact(CLuaBaseEntity(player.get()),npc,op,choice,pose.x,pose.y,pose.z,key);
+            if (result.valid()) reply=result.get<std::string>();
+            else { sol::error error=result; ShowError("Rill: %s",error.what()); }
+        }
+        player->clearPacketList();
+        std::ofstream("rill.reply",std::ios::trunc) << seq << '\t' << npc << '\t' << reply << "\tEND\n";
+    }
     std::ofstream out("rill.out", std::ios::trunc);
     out << id << ' ' << frame << ' ' << pose.x << ' ' << pose.y << ' ' << pose.z
         << ' ' << static_cast<unsigned>(pose.rotation) << ' ' << player->GetLocalVar("RillMotion") << '\n';

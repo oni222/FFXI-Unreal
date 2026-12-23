@@ -4,7 +4,17 @@
 
 Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Play.cmd continues to run the offline training ground. Every Hume starts at the same gate approach (X 0, Z 42 in server coordinates). The movement bridge uses a separate test character inside xi_map. It does not update the saved world location or create a normal multiplayer session.
 
-The server module publishes zone 230 NPCs on the AirSkyBoat time tick. Unreal displays up to 32 nearby named entities within 35 meters using the imported zone 230 resident models. Names, visibility, position and facing use the local snapshot. Stale data expires after 12 seconds. NPC conversations, shops, doors, interiors, combat and zone transfers are not implemented. Collision uses the rendered triangles and may catch on decorative surfaces.
+The server module publishes zone 230 NPCs on the AirSkyBoat time tick. Unreal displays up to 32 nearby named entities within 35 meters using the imported zone 230 resident models. Names, visibility, position and facing use the local snapshot. Stale data expires after 12 seconds. Doors, interiors, combat and zone transfers remain unavailable. Some indoor residents may be out of reach. Collision uses the rendered triangles and may catch on decorative surfaces.
+
+### Talking, buying and starting quests
+
+Launch **Play-Local.cmd**. At spawn, press **E** to talk to Aubejart. A marker appears beside the selected name. Walk within six meters and press **T** to cycle nearby residents. **E** advances dialogue. **Q** closes the menu without confirming. Walking away also closes it.
+
+* At a standard merchant, use **Up/Down** to highlight stock, **E** to review one item and **Enter** to pay. The server checks current stock, range, inventory and gil again. Quotes expire after 60 seconds. Fresh characters have zero gil. No selling or guild transactions yet.
+* Speak to Legata (Starting a Flame), Glenne (A Sentry's Peril), Hanaa Punaa (The Seamstress) or Rosel (Rosel the Armorer). Read to the final page and press **Enter** to accept. Talk again to check status. This supports starting these four quests only. Trading, completion and rewards remain unavailable.
+* The local map server runs NPC Lua triggers through a restricted player adapter. For the four quests it runs the first section's check, trigger and event finish. Quest flags, items and gil persist in the local character database. Use a test character. Inventory and payment are separate native operations, so avoid stopping the server during a purchase.
+* Server/dialog.py builds the local rill-dialog.json cache on first play from the supplied all files.zip at C:\HorizonXI\Game\SquareEnix\FINAL FANTASY XI and the running database. This extracts linear text from zone events. Branches, speaker changes, dynamic substitutions and cutscenes are incomplete. Some NPC scripts need unsupported player or mission state.
+* After a server code update, stop the local services and rebuild with Server/Setup.ps1. With the server running, use the Python interpreter from Engine.ps1 and run Server/check.py --talk to test purchases and quest persistence on a disposable character. Close any local game first.
 
 To regenerate the exterior with Noesis, run Tools/Build-City.ps1 with -Archive pointing to the supplied ZIP and -Noesis pointing to Noesis64.exe. The source is ROM/1/31.DAT. The importer splits the textured geometry into 44 static meshes and skips an untextured group. Keep the original archive outside the repository. The imported level is already included.
 

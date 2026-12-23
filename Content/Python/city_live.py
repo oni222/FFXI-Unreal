@@ -6,6 +6,8 @@ from pathlib import Path
 class City:
     def __init__(self,path):
         self.path=Path(path)
+        from city_talk import Talk
+        self.talk=Talk(self.path) if self.path.with_name('rill-dialog.json').exists() else None
         self.slots={}
         self.next=0
         self.previous=None
@@ -47,6 +49,7 @@ class City:
         return True
 
     def tick(self,dt):
+        if self.slots and self.talk: self.talk.tick(self.world)
         self.next-=dt
         if self.next>0: return
         self.next=.15
@@ -72,6 +75,7 @@ class City:
             if dist<3500**2 and key in self.models:
                 nearby.append((dist,key,name,x,y,z,yaw))
         nearby.sort()
+        if self.talk: self.talk.near={r[1]:r[2] for r in nearby[:32] if r[0]<=600**2}
         ids=[r[1] for r in nearby[:32]]
         if self.previous!=ids:
             u.log("City NPCs nearby "+str(len(ids))+" "+str([r[2] for r in nearby[:3]]))
@@ -98,4 +102,4 @@ class City:
             label.set_actor_location_and_rotation(u.Vector(x,y,z+235),u.Rotator(yaw=math.degrees(math.atan2(cam.y-y,cam.x-x))),False,True)
             text=label.get_component_by_class(u.TextRenderComponent)
             text.set_world_size(16)
-            text.set_text(name.replace('_',' '))
+            text.set_text(('> ' if self.talk and key==self.talk.target else '')+name.replace('_',' '))

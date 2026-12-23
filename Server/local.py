@@ -13,6 +13,7 @@ def attach():
     p=server/"src/map/map.cpp"
     raw=p.read_bytes()
     shutil.copyfile(Path(__file__).with_name("rill_training.h"),p.with_name("rill_training.h"))
+    p.touch()  # MSBuild may miss changes to the injected header.
     if b'#include "rill_training.h"' not in raw:
         marker=b'    CTaskMgr::getInstance()->AddTask("time_server"'
         assert marker in raw and b'const char* MAP_CONF_FILENAME' in raw

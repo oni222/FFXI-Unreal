@@ -2,6 +2,56 @@
 import secrets, sys, time
 from play import auth,character,roster,sql,play,Link
 
+def interactions(account,char):
+    from play import server
+    sql(f"UPDATE char_inventory SET quantity=10000 WHERE charid={char} AND location=0 AND slot=0 AND itemid=65535")
+    coords={int(f[0]):list(map(float,f[1:4])) for row in (server/'rill-npcs.tsv').read_text().splitlines()[1:-1] if (f:=row.split('\t'))}
+    seq=secrets.randbelow(1000000)+1
+    def ask(n,op=0,index=0,far=False):
+        nonlocal seq
+        seq+=1
+        x,y,z=coords[n]
+        link.x,link.y,link.z=x*100+(1200 if far else 0),z*100,-y*100
+        link.update(f"LogPython: RillTalk {seq} {n} {op} {index}")
+        for _ in range(24):
+            link.send()
+            time.sleep(.09)
+            try: row=(server/'rill.reply').read_text().strip().split('\t')
+            except OSError: continue
+            if row[:2]==[str(seq),str(n)] and row[-1]=='END':
+                print(n,op,row[2:7],flush=True)
+                return row[2:-1]
+        raise TimeoutError("Interaction")
+    link=Link(account,char)
+    try:
+        assert ask(17719298,far=True)==['Move closer']
+        assert ask(17719298)==['event','582']
+        assert ask(17719299)==['event','581']
+        for merchant in (17719303,17719304,17719305,17719306,17719317,17719318,
+                         17719321,17719337,17719350,17719351,17719352,17719354,
+                         17719355,17719387,17719388,17719488,17719493):
+            assert ask(merchant)[0] in ('shop','text','event')
+        assert ask(17719389)[3]=='12432:1450'
+        assert ask(17719389,1,1)==['Bought','12432','8550']
+        assert ask(17719389,1,1)[0].startswith('Offer expired')
+        quests=(17719496,17719385,17719328,17719386)
+        for n in quests:
+            assert ask(n)[0]=='quest'
+            assert ask(n,2)[0].startswith('Quest accepted')
+        link.close()
+        link=Link(account,char)
+        for n in quests:
+            assert ask(n)[0].startswith('Active quest')
+        assert ask(17719389)[1]=='8550'
+        assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=12432")=='1'
+        assert sql(f"SELECT LENGTH(keyitems)>0 FROM chars WHERE charid={char}")=='1'
+        link.close()
+        sql(f"UPDATE char_inventory SET quantity=0 WHERE charid={char} AND location=0 AND slot=0 AND itemid=65535")
+        link=Link(account,char)
+        assert ask(17719389)[1]=='0'
+        assert ask(17719389,1,1)==['Insufficient gil']
+    finally: link.close()
+
 def check():
     name="qa"+secrets.token_hex(5)
     password=secrets.token_hex(12)
@@ -19,9 +69,12 @@ def check():
         char=max(choices)
         print("Selected second Hume",flush=True)
         assert char not in roster(account+1)
-        if len(sys.argv)>2:
+        if '--talk' in sys.argv: interactions(account,char)
+        elif len(sys.argv)>2:
             states=play(sys.argv[1],sys.argv[2],account,char,True)
-            assert states==["Idle","Walk","Run","Jump","Run","Walk","Idle"],states
+            import os
+            if os.getenv('RILL_TALK_TEST')!='1':
+                assert states==["Idle","Walk","Run","Jump","Run","Walk","Idle"],states
         else:
             link=Link(account,char)
             try:

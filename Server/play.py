@@ -63,8 +63,15 @@ class Link:
         self.x=self.y=self.z=self.yaw=0.
         self.motion=1
         self.sent=0.
+        self.request=""
+        self.deadline=0.
 
     def update(self,line):
+        if "RillTalk " in line:
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} 177[0-9]{5} [012] [0-9]{1,3})$",line.strip())
+            if match:
+                self.request=match[1]
+                self.deadline=time.monotonic()+2
         if "LogBlueprintUserMessages:" not in line: return
         if "Hume: " in line:
             self.motion=motions.index(line.split("Hume: ")[-1].strip())
@@ -79,7 +86,8 @@ class Link:
         self.sent=time.monotonic()
         self.frame+=1
         tmp=server/"rill.tmp"
-        tmp.write_text(f"{self.token} {self.char} {self.frame} {self.x} {self.y} {self.z} {self.yaw} {self.motion}\n")
+        if self.sent>self.deadline: self.request=""
+        tmp.write_text(f"{self.token} {self.char} {self.frame} {self.x} {self.y} {self.z} {self.yaw} {self.motion} {self.request}\n")
         try: tmp.replace(server/"rill.in")
         except PermissionError: return
         try:
@@ -100,19 +108,28 @@ class Link:
         sql(f"DELETE FROM rill_training WHERE ticket='{self.token}'")
 
 def play(editor,project,account,char,test=False):
+    if not (server/"rill-dialog.json").exists():
+        import runpy
+        runpy.run_path(os.path.join(os.path.dirname(__file__),"dialog.py"))
     link=Link(account,char)
     args=[editor,project,"/Game/Sandy/SouthernSanDoria","-game","-windowed","-ResX=1280","-ResY=720","-nop4","-stdout","-FullStdOutLogOutput","-RillLocal"]
     if test: args+=["-HumeTest","-unattended","-nosound","-benchmark","-fps=30","-benchmarkseconds=6"]
+    dialogue_test=test and os.getenv('RILL_TALK_TEST')=='1'
+    if dialogue_test: args.remove('-HumeTest')
+    displayed=False
     try:
         with subprocess.Popen(args,env=dict(os.environ,RILL_CITY=str(server/"rill-npcs.tsv")),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace") as game:
             try:
                 for line in game.stdout:
+                    if dialogue_test and "LogPython: RillDisplayed 17719298 582" in line: displayed=True
+                    if test and ("LogPython: Error" in line or "RillTalk " in line): print(line.strip())
                     link.update(line)
                     if test and "RillRot " in line: time.sleep(.032)
             except BaseException:
                 game.terminate()
                 raise
         if game.returncode or not link.actions: raise RuntimeError("Unreal session did not complete normally")
+        if dialogue_test and not displayed: raise RuntimeError("Missing guard dialogue")
         return link.actions
     finally: link.close()
 
