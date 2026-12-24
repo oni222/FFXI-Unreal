@@ -6,6 +6,7 @@ z=zipfile.ZipFile(sys.argv[1])
 paths={x.upper():x for x in z.namelist()}
 manifest=json.loads((root/'Tools/NPC230.json').read_text())
 manifest.update(json.loads((root/'Tools/TravelNPCs.json').read_text()))
+manifest.update(json.loads((root/'Tools/Population.json').read_text()))
 def export(pair):
     ident,row=pair
     d=out/('N'+ident)
@@ -23,7 +24,7 @@ def export(pair):
                 if not size: raise ValueError(path)
                 code=data[i:i+4]
                 if val&127!=43: parts.append(data[i:i+size])
-                elif code in (b'idl0',b'wlk0'):
+                elif code in (b'idl0',b'wlk0') or (int(ident)<17187467 and code in (b'run0',b'btl0',b'cor0')):
                     parts.append(data[i:i+size])
                     count,speed=struct.unpack_from('<Hf',data,i+20)
                     clips.append([code.decode(),count,speed])

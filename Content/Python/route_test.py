@@ -1,12 +1,13 @@
 """Disposable-character travel smoke test, enabled by Server/check.py only."""
 import unreal as u
 import time
+from npc_preview import read
 
 class RouteTest:
     def __init__(self,city):
         self.city=city
-        self.plan=[(230,17719386),(230,231),(231,17723397),(231,230),(230,17719386),
-                   (230,17719328),(230,100),(100,17187490),(100,230),(230,17719328),(230,0)]
+        self.plan=[(230,17719386),(230,231),(231,'residents'),(231,17723397),(231,230),(230,17719386),
+                   (230,17719328),(230,100),(100,'enemies'),(100,17187490),(100,230),(230,17719328),(230,0)]
         self.step=0
         self.start=time.monotonic()
         self.ready=self.start+1
@@ -29,6 +30,29 @@ class RouteTest:
         pawn=u.GameplayStatics.get_player_pawn(c.world,0)
         if not pawn: return
         loc=pawn.get_actor_location()
+        if isinstance(target,str):
+            if self.step==0:
+                rows=c.enemies if z==100 else read(c.path,z)
+                if not rows: return
+                self.subject=next((key for key,v in rows.items() if v[0] in ('Wild_Rabbit','Fittesegat')),None)
+                if not self.subject: return
+                x,y,h=rows[self.subject][1]
+                rot=u.Rotator(yaw=90)
+                pawn.set_actor_location_and_rotation(u.Vector(x+140,y-450,h+180),rot,False,True)
+                u.GameplayStatics.get_player_controller(c.world,0).set_control_rotation(u.Rotator(yaw=100,pitch=-15))
+                self.step=1
+                self.ready=now+2
+            else:
+                u.log(f'RouteTest {target} {self.subject} visible={c.assigned}')
+                if self.subject not in c.assigned.values():
+                    self.ready=float('inf')
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+                    return
+                u.SystemLibrary.execute_console_command(c.world,'Shot')
+                self.plan.pop(0)
+                self.step=0
+                self.ready=now+1
+            return
         if not target:
             u.log('RouteTest complete')
             self.ready=float('inf')

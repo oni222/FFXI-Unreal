@@ -1,0 +1,8612 @@
+{
+ "17186817": {
+  "name": "Tree_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17186818": {
+  "name": "Limicoline_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17186819": {
+  "name": "Land_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17186820": {
+  "name": "Vermivorous_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17186821": {
+  "name": "Passage_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17186822": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186823": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186824": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186825": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186826": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186827": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186828": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186829": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186830": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186831": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186832": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186833": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186834": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186835": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186836": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186837": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186838": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186839": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186840": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186841": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186842": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186843": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186844": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186845": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186846": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186847": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186848": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186849": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186850": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186851": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186852": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186853": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186854": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186855": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186856": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186857": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186858": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186859": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186860": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186861": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186862": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186863": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186864": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186865": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186866": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186867": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186868": {
+  "name": "Wild_Rabbit",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186869": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186870": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186871": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186872": {
+  "name": "Tunnel_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186873": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186874": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186875": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186876": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186877": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186878": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186879": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186880": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186881": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186882": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186883": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186884": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186885": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17186886": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186887": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186888": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186889": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186890": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186891": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186892": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186893": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186894": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186895": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186896": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186897": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186898": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186899": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186900": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186901": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17186902": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17186903": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186904": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186905": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186906": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186907": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186908": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186909": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186910": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186911": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186912": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186913": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186914": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186915": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186916": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186917": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186918": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186919": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17186920": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17186921": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186922": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186923": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186924": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186925": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186926": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186927": {
+  "name": "Amanita",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17186928": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186929": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186930": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186931": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186932": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186933": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186934": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186935": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186936": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186937": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186938": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186939": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186940": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186941": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186942": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186943": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186944": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186945": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186946": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186947": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186948": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186949": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186950": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186951": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186952": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186953": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186954": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186955": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186956": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186957": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186958": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186959": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186960": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186961": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186962": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186963": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186964": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17186965": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17186966": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186967": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186968": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186969": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186970": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186971": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186972": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186973": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186974": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186975": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186976": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186977": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186978": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186979": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17186980": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17186981": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17186982": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186983": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186984": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17186985": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186986": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17186987": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186988": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186989": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186990": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186991": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17186992": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186993": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17186994": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17186995": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17186996": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17186997": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17186998": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17186999": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187000": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187001": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187002": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187003": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187004": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187005": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187006": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187007": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187008": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187009": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187010": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187011": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187012": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187013": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187014": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187015": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187016": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187017": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187018": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187019": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187020": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187021": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187022": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187023": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187024": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187025": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187026": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187027": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187028": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187029": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187030": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187031": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187032": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187033": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187034": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187035": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187036": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187037": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187038": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187039": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187040": {
+  "name": "Enchanted_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17187041": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187042": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187043": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187044": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187045": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187046": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187047": {
+  "name": "Fungus_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187048": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187049": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187050": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187051": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187052": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187053": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187054": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187055": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187056": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187057": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187058": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187059": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187060": {
+  "name": "Enchanted_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17187061": {
+  "name": "Bomb",
+  "look": "0000180100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/71.DAT"
+  }
+ },
+ "17187062": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187063": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187064": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187065": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187066": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187067": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187068": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187069": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187070": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187071": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187072": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187073": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187074": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187075": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187076": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187077": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187078": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187079": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187080": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187081": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187082": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187083": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187084": {
+  "name": "Enchanted_Bones",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17187085": {
+  "name": "Enchanted_Bones",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17187086": {
+  "name": "Bomb",
+  "look": "0000180100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/71.DAT"
+  }
+ },
+ "17187087": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187088": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187089": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187090": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187091": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187092": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187093": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187094": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187095": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187096": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187097": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187098": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187099": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187100": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187101": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187102": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187103": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187104": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187105": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187106": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187107": {
+  "name": "Enchanted_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17187108": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187109": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187110": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187111": {
+  "name": "Jaggedy-Eared_Jack",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187112": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187113": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187114": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187115": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187116": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187117": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187118": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187119": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187120": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187121": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187122": {
+  "name": "Orcish_Fodder",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187123": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187124": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187125": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187126": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187127": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187128": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187129": {
+  "name": "Enchanted_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17187130": {
+  "name": "Enchanted_Bones",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17187131": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187132": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187133": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187134": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187135": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187136": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187137": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187138": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187139": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187140": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187141": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187142": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187143": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187144": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187145": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187146": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187147": {
+  "name": "Enchanted_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17187148": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187149": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187150": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187151": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187152": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187153": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187154": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187155": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187156": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187157": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187158": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187159": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187160": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187161": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187162": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187163": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187164": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187165": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187166": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187167": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187168": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187169": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187170": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187171": {
+  "name": "Enchanted_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17187172": {
+  "name": "Bomb",
+  "look": "0000180100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/71.DAT"
+  }
+ },
+ "17187173": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187174": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187175": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187176": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187177": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187178": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187179": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187180": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187181": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187182": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187183": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187184": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187185": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187186": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187187": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187188": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187189": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187190": {
+  "name": "Orcish_Mesmerizer",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187191": {
+  "name": "Orcish_Grappler",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187192": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187193": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187194": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187195": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187196": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187197": {
+  "name": "Enchanted_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17187198": {
+  "name": "Enchanted_Bones",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17187199": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187200": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187201": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187202": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187203": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187204": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187205": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187206": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187207": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187208": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187209": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187210": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187211": {
+  "name": "Goblin_Fisher",
+  "look": "0000EC0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/125.DAT"
+  }
+ },
+ "17187212": {
+  "name": "Goblin_Fisher",
+  "look": "0000EC0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/125.DAT"
+  }
+ },
+ "17187213": {
+  "name": "Goblin_Fisher",
+  "look": "0000EC0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/125.DAT"
+  }
+ },
+ "17187214": {
+  "name": "Goblin_Fisher",
+  "look": "0000EC0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/125.DAT"
+  }
+ },
+ "17187215": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187216": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187217": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187218": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187219": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187220": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187221": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187222": {
+  "name": "River_Crab",
+  "look": "0000640100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/27.DAT"
+  }
+ },
+ "17187223": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187224": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187225": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187226": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187227": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187228": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187229": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187230": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187231": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187232": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187233": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187234": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187235": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187236": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187237": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187238": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187239": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187240": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187241": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187242": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187243": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187244": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187245": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187246": {
+  "name": "Scarab_Beetle",
+  "look": "0000980100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/54.DAT"
+  }
+ },
+ "17187247": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187248": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187249": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187250": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187251": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187252": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187253": {
+  "name": "Tainted_Hound",
+  "look": "00006C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/33.DAT"
+  }
+ },
+ "17187254": {
+  "name": "Enchanted_Bones",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17187255": {
+  "name": "Enchanted_Bones",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17187256": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187257": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187258": {
+  "name": "Forest_Hare",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187259": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187260": {
+  "name": "Carrion_Worm",
+  "look": "0000A80100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/64.DAT"
+  }
+ },
+ "17187261": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187262": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187263": {
+  "name": "Forest_Funguar",
+  "look": "0000780100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/40.DAT"
+  }
+ },
+ "17187264": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187265": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187266": {
+  "name": "Wild_Sheep",
+  "look": "0000540100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/19.DAT"
+  }
+ },
+ "17187267": {
+  "name": "Goblin_Thug",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187268": {
+  "name": "Goblin_Weaver",
+  "look": "0000E90100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/122.DAT"
+  }
+ },
+ "17187269": {
+  "name": "Ding_Bats",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187270": {
+  "name": "Mouse_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187271": {
+  "name": "Enchanted_Bones",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17187272": {
+  "name": "Goblin_Digger",
+  "look": "0000E40100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/117.DAT"
+  }
+ },
+ "17187273": {
+  "name": "Marauder_Dvogzog",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187274": {
+  "name": "Orcish_Cursemaker",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187275": {
+  "name": "Orcish_Cursemaker",
+  "look": "00006D0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/103.DAT"
+  }
+ },
+ "17187276": {
+  "name": "Orcish_Serjeant",
+  "look": "0000750200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/111.DAT"
+  }
+ },
+ "17187277": {
+  "name": "Orcish_Serjeant",
+  "look": "0000750200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/111.DAT"
+  }
+ },
+ "17187278": {
+  "name": "Orcish_Fighter",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187279": {
+  "name": "Orcish_Fighter",
+  "look": "0000660200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/96.DAT"
+  }
+ },
+ "17187280": {
+  "name": "Orcish_Chasseur",
+  "look": "0000650200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/95.DAT"
+  }
+ },
+ "17187281": {
+  "name": "Orcish_Chasseur",
+  "look": "0000650200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/95.DAT"
+  }
+ },
+ "17187282": {
+  "name": "Orcish_Fighterchief",
+  "look": "0000700200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/106.DAT"
+  }
+ },
+ "17187283": {
+  "name": "Pixie",
+  "look": "0000EE0700000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/197/76.DAT"
+  }
+ },
+ "17187284": {
+  "name": "Pixie",
+  "look": "0000EE0700000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/197/76.DAT"
+  }
+ },
+ "17187285": {
+  "name": "Pixie",
+  "look": "0000EE0700000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/197/76.DAT"
+  }
+ },
+ "17187286": {
+  "name": "Pixie",
+  "look": "0000EE0700000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/197/76.DAT"
+  }
+ },
+ "17187287": {
+  "name": "Pixie",
+  "look": "0000EE0700000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/197/76.DAT"
+  }
+ },
+ "17187288": {
+  "name": "Gougetooth_Ganzaga",
+  "look": "00000C0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/69.DAT"
+  }
+ },
+ "17187289": {
+  "name": "Lancing_Lamorak",
+  "look": "00009A0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/267/125.DAT"
+  }
+ },
+ "17187290": {
+  "name": "Lancing_Lamorak",
+  "look": "00009A0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/267/125.DAT"
+  }
+ },
+ "17187291": {
+  "name": "Lancing_Lamorak",
+  "look": "00009A0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/267/125.DAT"
+  }
+ },
+ "17187333": {
+  "name": "Bull_[Herd1]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187334": {
+  "name": "Cow_[Herd1]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187335": {
+  "name": "Cow_[Herd1]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187336": {
+  "name": "Cow_[Herd1]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187337": {
+  "name": "Calf_[Herd1]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187338": {
+  "name": "Calf_[Herd1]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187339": {
+  "name": "Calf_[Herd1]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187340": {
+  "name": "Calf_[Herd1]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187341": {
+  "name": "Calf_[Herd1]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187342": {
+  "name": "Calf_[Herd1]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187343": {
+  "name": "Bull_[Herd2]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187344": {
+  "name": "Cow_[Herd2]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187345": {
+  "name": "Cow_[Herd2]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187346": {
+  "name": "Cow_[Herd2]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187347": {
+  "name": "Calf_[Herd2]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187348": {
+  "name": "Calf_[Herd2]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187349": {
+  "name": "Calf_[Herd2]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187350": {
+  "name": "Calf_[Herd2]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187351": {
+  "name": "Calf_[Herd2]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187352": {
+  "name": "Calf_[Herd2]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187353": {
+  "name": "Bull_[Herd3]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187354": {
+  "name": "Cow_[Herd3]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187355": {
+  "name": "Cow_[Herd3]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187356": {
+  "name": "Cow_[Herd3]",
+  "look": "00004D0500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/41.DAT"
+  }
+ },
+ "17187357": {
+  "name": "Calf_[Herd3]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187358": {
+  "name": "Calf_[Herd3]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187359": {
+  "name": "Calf_[Herd3]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187360": {
+  "name": "Calf_[Herd3]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187361": {
+  "name": "Calf_[Herd3]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187362": {
+  "name": "Calf_[Herd3]",
+  "look": "0000680B00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/83.DAT"
+  }
+ },
+ "17187373": {
+  "name": "Pyracmon",
+  "look": "0000080100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/106.DAT"
+  }
+ },
+ "17187374": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187375": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187376": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187377": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187378": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187379": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187380": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187381": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187382": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187383": {
+  "name": "Wraith_Bat",
+  "look": "0000000100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/172/68.DAT"
+  }
+ },
+ "17187490": {
+  "name": "Aaveleon",
+  "look": "010000031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/36.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187491": {
+  "name": "Palcomondau",
+  "look": "01000D031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/49.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187492": {
+  "name": "Zovriace",
+  "look": "010006031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/42.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187493": {
+  "name": "Esca",
+  "look": "010009041B100420083017400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/18.DAT",
+   "head": "ROM/42/48.DAT",
+   "body": "ROM/42/60.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/26.DAT",
+   "legs": "ROM/43/37.DAT"
+  }
+ },
+ "17187494": {
+  "name": "Gachemage",
+  "look": "010003031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187495": {
+  "name": "Adalefont",
+  "look": "010005031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/41.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187496": {
+  "name": "Colmaie",
+  "look": "010001041C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/10.DAT",
+   "head": "ROM/42/49.DAT",
+   "body": "ROM/42/84.DAT",
+   "hands": "ROM/43/0.DAT",
+   "waist": "ROM/43/31.DAT",
+   "legs": "ROM/43/62.DAT"
+  }
+ },
+ "17187497": {
+  "name": "Laillera",
+  "look": "010002041C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/11.DAT",
+   "head": "ROM/42/49.DAT",
+   "body": "ROM/42/84.DAT",
+   "hands": "ROM/43/0.DAT",
+   "waist": "ROM/43/31.DAT",
+   "legs": "ROM/43/62.DAT"
+  }
+ },
+ "17187498": {
+  "name": "Chatarre",
+  "look": "010001031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/37.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187499": {
+  "name": "Ramaufont",
+  "look": "01000C031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/48.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187500": {
+  "name": "Diadonour",
+  "look": "010005031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/41.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17187501": {
+  "name": "Cerite",
+  "look": "0100040400101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/13.DAT",
+   "body": "ROM/42/84.DAT",
+   "hands": "ROM/43/0.DAT",
+   "waist": "ROM/43/31.DAT",
+   "legs": "ROM/43/62.DAT"
+  }
+ },
+ "17187502": {
+  "name": "Laette",
+  "look": "01000F0400101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/24.DAT",
+   "body": "ROM/42/84.DAT",
+   "hands": "ROM/43/0.DAT",
+   "waist": "ROM/43/31.DAT",
+   "legs": "ROM/43/62.DAT"
+  }
+ },
+ "17187503": {
+  "name": "Vilatroire",
+  "look": "010008031A101C201A301C401A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/44.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/87.DAT"
+  }
+ },
+ "17187504": {
+  "name": "Phairet",
+  "look": "010003030F101720083004400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/63.DAT",
+   "body": "ROM/37/106.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/34.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17187525": {
+  "name": "Doladepaiton_RK",
+  "look": "010001030C100C200C300C400C50F9601B700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/37.DAT",
+   "head": "ROM/37/60.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/73.DAT",
+   "weapon": "ROM/40/38.DAT",
+   "sub": "ROM/40/104.DAT"
+  }
+ },
+ "17187526": {
+  "name": "Yoshihiro_IM",
+  "look": "0100010105100520163005400550B660B6700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/88.DAT",
+   "head": "ROM/27/107.DAT",
+   "body": "ROM/28/12.DAT",
+   "hands": "ROM/28/74.DAT",
+   "waist": "ROM/28/89.DAT",
+   "legs": "ROM/28/121.DAT",
+   "weapon": "ROM/30/27.DAT",
+   "sub": "ROM/109/55.DAT"
+  }
+ },
+ "17187527": {
+  "name": "Kyanta-Pakyanta_WW",
+  "look": "01000105121013200530054005504E601E700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/99.DAT",
+   "head": "ROM/47/0.DAT",
+   "body": "ROM/47/36.DAT",
+   "hands": "ROM/47/66.DAT",
+   "waist": "ROM/47/97.DAT",
+   "legs": "ROM/48/0.DAT",
+   "weapon": "ROM/48/57.DAT",
+   "sub": "ROM/50/41.DAT"
+  }
+ },
+ "17187528": {
+  "name": "Conquest_Banner",
+  "look": "00002E0300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/95.DAT"
+  }
+ },
+ "17187532": {
+  "name": "Ballie_RK",
+  "look": "010001040610062006300C400650086124700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/10.DAT",
+   "head": "ROM/42/30.DAT",
+   "body": "ROM/42/62.DAT",
+   "hands": "ROM/42/106.DAT",
+   "waist": "ROM/43/15.DAT",
+   "legs": "ROM/43/40.DAT",
+   "weapon": "ROM/45/26.DAT",
+   "sub": "ROM/45/86.DAT"
+  }
+ },
+ "17187533": {
+  "name": "Molting_Moth_IM",
+  "look": "01000108021002201630024002504E601E700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/56/59.DAT",
+   "face": "ROM/56/65.DAT",
+   "head": "ROM/56/82.DAT",
+   "body": "ROM/56/113.DAT",
+   "hands": "ROM/57/49.DAT",
+   "waist": "ROM/57/60.DAT",
+   "legs": "ROM/57/91.DAT",
+   "weapon": "ROM/58/23.DAT",
+   "sub": "ROM/60/7.DAT"
+  }
+ },
+ "17187534": {
+  "name": "Tottoto_WW",
+  "look": "010001060E1018200630054005505E6000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/51/56.DAT",
+   "head": "ROM/46/124.DAT",
+   "body": "ROM/47/41.DAT",
+   "hands": "ROM/47/67.DAT",
+   "waist": "ROM/47/97.DAT",
+   "legs": "ROM/48/0.DAT",
+   "weapon": "ROM/48/73.DAT"
+  }
+ },
+ "17187535": {
+  "name": "Harvetour",
+  "look": "01000B03121018200F3007401150006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/47.DAT",
+   "head": "ROM/37/66.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/38/14.DAT",
+   "waist": "ROM/38/37.DAT",
+   "legs": "ROM/38/78.DAT"
+  }
+ },
+ "17187536": {
+  "name": "Conquest_Banner",
+  "look": "00002E0300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/95.DAT"
+  }
+ },
+ "17187547": {
+  "name": "Camereine",
+  "look": "01000504151008200A3015401850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/14.DAT",
+   "head": "ROM/42/42.DAT",
+   "body": "ROM/42/64.DAT",
+   "hands": "ROM/42/110.DAT",
+   "waist": "ROM/43/24.DAT",
+   "legs": "ROM/43/58.DAT"
+  }
+ },
+ "17187549": {
+  "name": "Field_Manual",
+  "look": "0000F20800000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/217/32.DAT"
+  }
+ },
+ "17187550": {
+  "name": "Field_Manual",
+  "look": "0000F20800000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/217/32.DAT"
+  }
+ },
+ "17187554": {
+  "name": "Planar_Rift",
+  "look": "00006F0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/263/55.DAT"
+  }
+ },
+ "17187555": {
+  "name": "Planar_Rift",
+  "look": "00006F0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/263/55.DAT"
+  }
+ },
+ "17187556": {
+  "name": "Planar_Rift",
+  "look": "00006F0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/263/55.DAT"
+  }
+ },
+ "17187561": {
+  "name": "Survival_Guide",
+  "look": "0000810900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/308/91.DAT"
+  }
+ },
+ "17187570": {
+  "name": "Saradorial",
+  "look": "01000E0379107E20003000400050006000700000",
+  "animation": 47,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "head": "ROM/137/51.DAT",
+   "body": "ROM/143/18.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/30.DAT",
+   "legs": "ROM/38/61.DAT"
+  }
+ },
+ "17723393": {
+  "name": "Nonterene",
+  "look": "010004030C100C200C300C400C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/40.DAT",
+   "head": "ROM/37/60.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/73.DAT"
+  }
+ },
+ "17723397": {
+  "name": "Guilerme",
+  "look": "010007031A101C201A301C401A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/43.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/87.DAT"
+  }
+ },
+ "17723398": {
+  "name": "Bacherume",
+  "look": "010008031A101C201A301C401A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/44.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/87.DAT"
+  }
+ },
+ "17723399": {
+  "name": "Phaviane",
+  "look": "010008041A101C201A301C401A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/17.DAT",
+   "head": "ROM/42/47.DAT",
+   "body": "ROM/42/84.DAT",
+   "hands": "ROM/42/126.DAT",
+   "waist": "ROM/43/31.DAT",
+   "legs": "ROM/43/60.DAT"
+  }
+ },
+ "17723400": {
+  "name": "Sochiene",
+  "look": "01000B041A101C201A301C401A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/20.DAT",
+   "head": "ROM/42/47.DAT",
+   "body": "ROM/42/84.DAT",
+   "hands": "ROM/42/126.DAT",
+   "waist": "ROM/43/31.DAT",
+   "legs": "ROM/43/60.DAT"
+  }
+ },
+ "17723401": {
+  "name": "Ailbeche",
+  "look": "00009B0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/1.DAT"
+  }
+ },
+ "17723402": {
+  "name": "Exoroche",
+  "look": "0100090300100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/45.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723403": {
+  "name": "Elesca",
+  "look": "00008E0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/116.DAT"
+  }
+ },
+ "17723404": {
+  "name": "Miageau",
+  "look": "0000820000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/104.DAT"
+  }
+ },
+ "17723405": {
+  "name": "Nouveil",
+  "look": "0000490300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/122.DAT"
+  }
+ },
+ "17723406": {
+  "name": "Arnau",
+  "look": "0000830000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/105.DAT"
+  }
+ },
+ "17723409": {
+  "name": "Abioleget",
+  "look": "0000820000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/104.DAT"
+  }
+ },
+ "17723410": {
+  "name": "Fittesegat",
+  "look": "01000C0300100B2008300B400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/48.DAT",
+   "body": "ROM/37/94.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/41.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723411": {
+  "name": "Prerivon",
+  "look": "01000F030010032008300A400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/51.DAT",
+   "body": "ROM/37/86.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/40.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723412": {
+  "name": "Maurine",
+  "look": "0100050400100A20083003400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/14.DAT",
+   "body": "ROM/42/66.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/6.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723413": {
+  "name": "Malfine",
+  "look": "01000C0400100B2008300A400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/21.DAT",
+   "body": "ROM/42/67.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/13.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723414": {
+  "name": "Pellimie",
+  "look": "01000B0400100A2008300B400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/20.DAT",
+   "body": "ROM/42/66.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/14.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723415": {
+  "name": "Coullene",
+  "look": "01000F040010032008300B400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/24.DAT",
+   "body": "ROM/42/59.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/14.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723416": {
+  "name": "Chasalvige",
+  "look": "0000860000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/108.DAT"
+  }
+ },
+ "17723417": {
+  "name": "Halaviabeau",
+  "look": "0000870000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/109.DAT"
+  }
+ },
+ "17723418": {
+  "name": "Olbergieut",
+  "look": "0000860000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/108.DAT"
+  }
+ },
+ "17723419": {
+  "name": "Morjean",
+  "look": "0000230300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/84.DAT"
+  }
+ },
+ "17723420": {
+  "name": "Morjean",
+  "look": "0100040300100820003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/40.DAT",
+   "body": "ROM/37/91.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723421": {
+  "name": "Rahal",
+  "look": "0100060300100C200C300C400C5005601B700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/42.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/73.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/104.DAT"
+  }
+ },
+ "17723423": {
+  "name": "Yachemidot",
+  "look": "0100030300100820083008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "body": "ROM/37/91.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723424": {
+  "name": "Pagisalis",
+  "look": "0000820000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/104.DAT"
+  }
+ },
+ "17723425": {
+  "name": "Daveille",
+  "look": "01000B0317101320123014401550006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/47.DAT",
+   "head": "ROM/37/71.DAT",
+   "body": "ROM/37/102.DAT",
+   "hands": "ROM/38/17.DAT",
+   "waist": "ROM/38/50.DAT",
+   "legs": "ROM/38/82.DAT"
+  }
+ },
+ "17723426": {
+  "name": "Grilau",
+  "look": "010002040C100C200C300C400C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/11.DAT",
+   "head": "ROM/42/33.DAT",
+   "body": "ROM/42/68.DAT",
+   "hands": "ROM/42/112.DAT",
+   "waist": "ROM/43/15.DAT",
+   "legs": "ROM/43/46.DAT"
+  }
+ },
+ "17723427": {
+  "name": "Cheupirudaux",
+  "look": "0100090304107520003008400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/45.DAT",
+   "head": "ROM/37/55.DAT",
+   "body": "ROM/137/57.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/61.DAT"
+  }
+ },
+ "17723428": {
+  "name": "Ulycille",
+  "look": "0000CF0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/53.DAT"
+  }
+ },
+ "17723429": {
+  "name": "Amarefice",
+  "look": "0000C90000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/47.DAT"
+  }
+ },
+ "17723430": {
+  "name": "Ramua",
+  "look": "0000CC0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/50.DAT"
+  }
+ },
+ "17723431": {
+  "name": "Cauzeriste",
+  "look": "0100080311101520083008400150006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/44.DAT",
+   "head": "ROM/37/65.DAT",
+   "body": "ROM/37/104.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/62.DAT"
+  }
+ },
+ "17723432": {
+  "name": "Chaupire",
+  "look": "01000A0311101520083008400150006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/46.DAT",
+   "head": "ROM/37/65.DAT",
+   "body": "ROM/37/104.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/62.DAT"
+  }
+ },
+ "17723433": {
+  "name": "Aurege",
+  "look": "01000A0304100020003008400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/46.DAT",
+   "head": "ROM/37/55.DAT",
+   "body": "ROM/37/83.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/61.DAT"
+  }
+ },
+ "17723434": {
+  "name": "Guilberdrier",
+  "look": "0100070304100020003008400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/43.DAT",
+   "head": "ROM/37/55.DAT",
+   "body": "ROM/37/83.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/61.DAT"
+  }
+ },
+ "17723435": {
+  "name": "Mevreauche",
+  "look": "01000E0300107620763015400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/137/58.DAT",
+   "hands": "ROM/137/67.DAT",
+   "waist": "ROM/38/51.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723436": {
+  "name": "Greubaque",
+  "look": "0000CB0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/49.DAT"
+  }
+ },
+ "17723437": {
+  "name": "Pinok-Morok",
+  "look": "0000D10000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/55.DAT"
+  }
+ },
+ "17723438": {
+  "name": "Beadurinc",
+  "look": "0000400300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/113.DAT"
+  }
+ },
+ "17723439": {
+  "name": "Doggomehr",
+  "look": "01000F0800101720003008401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/56/59.DAT",
+   "face": "ROM/56/79.DAT",
+   "body": "ROM/57/6.DAT",
+   "hands": "ROM/57/27.DAT",
+   "waist": "ROM/57/66.DAT",
+   "legs": "ROM/57/108.DAT"
+  }
+ },
+ "17723440": {
+  "name": "Lucretia",
+  "look": "0100070400101720003008401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/16.DAT",
+   "body": "ROM/42/79.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/53.DAT"
+  }
+ },
+ "17723441": {
+  "name": "Adaggambe",
+  "look": "01000A0800100F20153015400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/56/59.DAT",
+   "face": "ROM/56/74.DAT",
+   "body": "ROM/56/126.DAT",
+   "hands": "ROM/57/48.DAT",
+   "waist": "ROM/57/79.DAT",
+   "legs": "ROM/57/97.DAT"
+  }
+ },
+ "17723442": {
+  "name": "Miaux",
+  "look": "0100000400100F20153015400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/9.DAT",
+   "body": "ROM/42/71.DAT",
+   "hands": "ROM/42/121.DAT",
+   "waist": "ROM/43/24.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723444": {
+  "name": "Brugaire",
+  "look": "01000A030010272012301F401F50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/46.DAT",
+   "body": "ROM/37/121.DAT",
+   "hands": "ROM/38/17.DAT",
+   "waist": "ROM/38/60.DAT",
+   "legs": "ROM/38/91.DAT"
+  }
+ },
+ "17723445": {
+  "name": "qm1",
+  "look": "0100090400100420083017400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/18.DAT",
+   "body": "ROM/42/60.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/26.DAT",
+   "legs": "ROM/43/37.DAT"
+  }
+ },
+ "17723446": {
+  "name": "Arlenne",
+  "look": "0100060400100520003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/15.DAT",
+   "body": "ROM/42/61.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723447": {
+  "name": "Tavourine",
+  "look": "0100030400100520003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/12.DAT",
+   "body": "ROM/42/61.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723448": {
+  "name": "Galahad",
+  "look": "0000630300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/8/20.DAT"
+  }
+ },
+ "17723449": {
+  "name": "Ishwar",
+  "look": "0100030100101320133013401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/90.DAT",
+   "body": "ROM/28/26.DAT",
+   "hands": "ROM/28/71.DAT",
+   "waist": "ROM/28/103.DAT",
+   "legs": "ROM/29/7.DAT"
+  }
+ },
+ "17723450": {
+  "name": "Arienh",
+  "look": "0100010200101320133013401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/64.DAT",
+   "body": "ROM/33/2.DAT",
+   "hands": "ROM/33/47.DAT",
+   "waist": "ROM/33/79.DAT",
+   "legs": "ROM/33/111.DAT"
+  }
+ },
+ "17723451": {
+  "name": "Emilia",
+  "look": "0100040200101320133013401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/67.DAT",
+   "body": "ROM/33/2.DAT",
+   "hands": "ROM/33/47.DAT",
+   "waist": "ROM/33/79.DAT",
+   "legs": "ROM/33/111.DAT"
+  }
+ },
+ "17723452": {
+  "name": "Helaku",
+  "look": "0000650300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/8/22.DAT"
+  }
+ },
+ "17723453": {
+  "name": "Shakir",
+  "look": "0100070100101420143014401450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/94.DAT",
+   "body": "ROM/28/27.DAT",
+   "hands": "ROM/28/72.DAT",
+   "waist": "ROM/28/104.DAT",
+   "legs": "ROM/29/8.DAT"
+  }
+ },
+ "17723454": {
+  "name": "Baraka",
+  "look": "01000F0200101420143014401450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/78.DAT",
+   "body": "ROM/33/3.DAT",
+   "hands": "ROM/33/48.DAT",
+   "waist": "ROM/33/80.DAT",
+   "legs": "ROM/33/112.DAT"
+  }
+ },
+ "17723455": {
+  "name": "Danngogg",
+  "look": "0100050800101420143014401450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/56/59.DAT",
+   "face": "ROM/56/69.DAT",
+   "body": "ROM/57/3.DAT",
+   "hands": "ROM/57/47.DAT",
+   "waist": "ROM/57/78.DAT",
+   "legs": "ROM/57/109.DAT"
+  }
+ },
+ "17723459": {
+  "name": "Kasaroro",
+  "look": "01000F0600101220123012401250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/51/70.DAT",
+   "body": "ROM/47/35.DAT",
+   "hands": "ROM/47/79.DAT",
+   "waist": "ROM/47/110.DAT",
+   "legs": "ROM/48/13.DAT"
+  }
+ },
+ "17723460": {
+  "name": "Pikiki",
+  "look": "0100020600101220123012401250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/51/57.DAT",
+   "body": "ROM/47/35.DAT",
+   "hands": "ROM/47/79.DAT",
+   "waist": "ROM/47/110.DAT",
+   "legs": "ROM/48/13.DAT"
+  }
+ },
+ "17723461": {
+  "name": "Heruze-Moruze",
+  "look": "0100010500101220123012401250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/99.DAT",
+   "body": "ROM/47/35.DAT",
+   "hands": "ROM/47/79.DAT",
+   "waist": "ROM/47/110.DAT",
+   "legs": "ROM/48/13.DAT"
+  }
+ },
+ "17723462": {
+  "name": "Pala_Korin",
+  "look": "0100020700101220123012401250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/51/89.DAT",
+   "face": "ROM/51/96.DAT",
+   "body": "ROM/52/31.DAT",
+   "hands": "ROM/52/75.DAT",
+   "waist": "ROM/52/106.DAT",
+   "legs": "ROM/53/9.DAT"
+  }
+ },
+ "17723464": {
+  "name": "Abeaule",
+  "look": "00008A0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/112.DAT"
+  }
+ },
+ "17723465": {
+  "name": "Boncort",
+  "look": "01000D0300101320083017401150006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/49.DAT",
+   "body": "ROM/37/102.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/53.DAT",
+   "legs": "ROM/38/78.DAT"
+  }
+ },
+ "17723466": {
+  "name": "Montaube",
+  "look": "01000B030010182000300A400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/47.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/40.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723467": {
+  "name": "Madaline",
+  "look": "0100010400100B2008300A400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/10.DAT",
+   "body": "ROM/42/67.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/13.DAT",
+   "legs": "ROM/43/37.DAT"
+  }
+ },
+ "17723468": {
+  "name": "Telmoda",
+  "look": "010009040010032008300A400B50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/18.DAT",
+   "body": "ROM/42/59.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/13.DAT",
+   "legs": "ROM/43/45.DAT"
+  }
+ },
+ "17723469": {
+  "name": "Pepigort",
+  "look": "01000A031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/46.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17723470": {
+  "name": "Rodaillece",
+  "look": "01000E031A101C201A301C401A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/87.DAT"
+  }
+ },
+ "17723471": {
+  "name": "Achantere_TK",
+  "look": "0100020300101A2019301A401950006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/38.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/24.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/86.DAT"
+  }
+ },
+ "17723472": {
+  "name": "Gilipese",
+  "look": "010001031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/37.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17723474": {
+  "name": "Dapraugeant",
+  "look": "010005031C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/41.DAT",
+   "head": "ROM/37/76.DAT",
+   "body": "ROM/37/111.DAT",
+   "hands": "ROM/38/27.DAT",
+   "waist": "ROM/38/58.DAT",
+   "legs": "ROM/38/89.DAT"
+  }
+ },
+ "17723475": {
+  "name": "blank",
+  "look": "01000D030C100C200C300C400C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/49.DAT",
+   "head": "ROM/37/60.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/73.DAT"
+  }
+ },
+ "17723476": {
+  "name": "blank",
+  "look": "010003030D1006200C3006400C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/61.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/73.DAT"
+  }
+ },
+ "17723477": {
+  "name": "blank",
+  "look": "0100060306100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/42.DAT",
+   "head": "ROM/37/57.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723478": {
+  "name": "blank",
+  "look": "01000B0306100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/47.DAT",
+   "head": "ROM/37/57.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723479": {
+  "name": "blank",
+  "look": "0100000306100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/36.DAT",
+   "head": "ROM/37/57.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723480": {
+  "name": "blank",
+  "look": "010003030C100C200C300C400C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/60.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/73.DAT"
+  }
+ },
+ "17723481": {
+  "name": "blank",
+  "look": "01000F030D1006200C3006400C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/51.DAT",
+   "head": "ROM/37/61.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/73.DAT"
+  }
+ },
+ "17723482": {
+  "name": "blank",
+  "look": "0100010306100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/37.DAT",
+   "head": "ROM/37/57.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723483": {
+  "name": "blank",
+  "look": "0100020306100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/38.DAT",
+   "head": "ROM/37/57.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723484": {
+  "name": "blank",
+  "look": "0100070306100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/43.DAT",
+   "head": "ROM/37/57.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723485": {
+  "name": "Justi",
+  "look": "0100090300101220143008401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/45.DAT",
+   "body": "ROM/37/101.DAT",
+   "hands": "ROM/38/19.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/80.DAT"
+  }
+ },
+ "17723486": {
+  "name": "Pirvidiauce",
+  "look": "010005030010112008300B401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/41.DAT",
+   "body": "ROM/37/100.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/41.DAT",
+   "legs": "ROM/38/80.DAT"
+  }
+ },
+ "17723487": {
+  "name": "Vichuel",
+  "look": "01000F0300101720083008400A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/51.DAT",
+   "body": "ROM/37/106.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/71.DAT"
+  }
+ },
+ "17723488": {
+  "name": "Aivedoir",
+  "look": "01000C0300100820083008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/48.DAT",
+   "body": "ROM/37/91.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723489": {
+  "name": "Capiria",
+  "look": "0100070400100820083008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/16.DAT",
+   "body": "ROM/42/64.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723490": {
+  "name": "Bertenont",
+  "look": "0100030312101820083014400450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/66.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/50.DAT",
+   "legs": "ROM/38/65.DAT"
+  }
+ },
+ "17723491": {
+  "name": "Palguevion",
+  "look": "010008030010142008300B400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/44.DAT",
+   "body": "ROM/37/103.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/41.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723492": {
+  "name": "Antonian",
+  "look": "0100060300101520083008401150006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/42.DAT",
+   "body": "ROM/37/104.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/78.DAT"
+  }
+ },
+ "17723493": {
+  "name": "Eugballion",
+  "look": "0100020300101520083008401150006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/38.DAT",
+   "body": "ROM/37/104.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/78.DAT"
+  }
+ },
+ "17723494": {
+  "name": "Anilla",
+  "look": "0100040400100820003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/13.DAT",
+   "body": "ROM/42/64.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723495": {
+  "name": "Matildie",
+  "look": "0100020414101420003014401450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/11.DAT",
+   "head": "ROM/42/41.DAT",
+   "body": "ROM/42/76.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/23.DAT",
+   "legs": "ROM/43/54.DAT"
+  }
+ },
+ "17723496": {
+  "name": "Belgidiveau",
+  "look": "01000D0300100A20083008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/49.DAT",
+   "body": "ROM/37/93.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723497": {
+  "name": "Attarena",
+  "look": "01000A040010132008300B400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/19.DAT",
+   "body": "ROM/42/75.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/14.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723498": {
+  "name": "Millechuca",
+  "look": "010002040010132008300B400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/11.DAT",
+   "body": "ROM/42/75.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/14.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723499": {
+  "name": "Beriphaule",
+  "look": "010004031A101A201A301A401A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/40.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/87.DAT"
+  }
+ },
+ "17723500": {
+  "name": "Gulemont",
+  "look": "0100040300101220003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/40.DAT",
+   "body": "ROM/37/101.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723501": {
+  "name": "Ilgusin",
+  "look": "0100010300101820003003400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/37.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/33.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723502": {
+  "name": "Pulloie",
+  "look": "010003041C101C201C301C401C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/12.DAT",
+   "head": "ROM/42/49.DAT",
+   "body": "ROM/42/84.DAT",
+   "hands": "ROM/43/0.DAT",
+   "waist": "ROM/43/31.DAT",
+   "legs": "ROM/43/62.DAT"
+  }
+ },
+ "17723509": {
+  "name": "Letterare",
+  "look": "01000E0300100720083008400750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/37/90.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/68.DAT"
+  }
+ },
+ "17723510": {
+  "name": "Mevaloud",
+  "look": "0100030306100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/57.DAT",
+   "body": "ROM/37/89.DAT",
+   "hands": "ROM/38/5.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/67.DAT"
+  }
+ },
+ "17723511": {
+  "name": "Phairupegiont",
+  "look": "0100030300101720083008400A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "body": "ROM/37/106.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/71.DAT"
+  }
+ },
+ "17723512": {
+  "name": "Anieuvansand",
+  "look": "01000E0300100320083008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/37/86.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723513": {
+  "name": "Giaunne",
+  "look": "01000E0400100320083003400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/23.DAT",
+   "body": "ROM/42/59.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/6.DAT",
+   "legs": "ROM/43/37.DAT"
+  }
+ },
+ "17723514": {
+  "name": "Narsaude",
+  "look": "00008F0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/117.DAT"
+  }
+ },
+ "17723515": {
+  "name": "Ronpaurege",
+  "look": "00008D0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/115.DAT"
+  }
+ },
+ "17723516": {
+  "name": "Esqualea",
+  "look": "0100060400100B2008300A400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/15.DAT",
+   "body": "ROM/42/67.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/13.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723518": {
+  "name": "Fantarviont",
+  "look": "0100030300101820183018401850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/38/23.DAT",
+   "waist": "ROM/38/54.DAT",
+   "legs": "ROM/38/85.DAT"
+  }
+ },
+ "17723519": {
+  "name": "Machella",
+  "look": "00008F0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/117.DAT"
+  }
+ },
+ "17723520": {
+  "name": "Vavegallet",
+  "look": "0100030300101820083013400450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/49.DAT",
+   "legs": "ROM/38/65.DAT"
+  }
+ },
+ "17723521": {
+  "name": "Icoua",
+  "look": "01000A0406100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/19.DAT",
+   "head": "ROM/42/30.DAT",
+   "body": "ROM/42/62.DAT",
+   "hands": "ROM/42/106.DAT",
+   "waist": "ROM/43/9.DAT",
+   "legs": "ROM/43/40.DAT"
+  }
+ },
+ "17723522": {
+  "name": "Shomo_Pochachilo",
+  "look": "01000A0714101520083008400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/51/89.DAT",
+   "face": "ROM/51/104.DAT",
+   "head": "ROM/51/126.DAT",
+   "body": "ROM/52/34.DAT",
+   "hands": "ROM/52/65.DAT",
+   "waist": "ROM/52/96.DAT",
+   "legs": "ROM/52/125.DAT"
+  }
+ },
+ "17723523": {
+  "name": "Morunaude",
+  "look": "0100010400101820183018401850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/10.DAT",
+   "body": "ROM/42/80.DAT",
+   "hands": "ROM/42/124.DAT",
+   "waist": "ROM/43/27.DAT",
+   "legs": "ROM/43/58.DAT"
+  }
+ },
+ "17723524": {
+  "name": "Calovour",
+  "look": "01000F0300100320083003400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/51.DAT",
+   "body": "ROM/37/86.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/33.DAT",
+   "legs": "ROM/38/64.DAT"
+  }
+ },
+ "17723525": {
+  "name": "Dauperiat",
+  "look": "01000E0300100320033003400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/37/86.DAT",
+   "hands": "ROM/38/2.DAT",
+   "waist": "ROM/38/33.DAT",
+   "legs": "ROM/38/64.DAT"
+  }
+ },
+ "17723526": {
+  "name": "Vamorcote",
+  "look": "01000E0300101720003003400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/37/106.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/33.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723527": {
+  "name": "Commojourt",
+  "look": "0100000300100A20003008400450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/36.DAT",
+   "body": "ROM/37/93.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/65.DAT"
+  }
+ },
+ "17723528": {
+  "name": "Lotine",
+  "look": "0100010400100320003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/10.DAT",
+   "body": "ROM/42/59.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723529": {
+  "name": "Mulaujeant",
+  "look": "01000E0300101B20003000400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/37/110.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/30.DAT",
+   "legs": "ROM/38/61.DAT"
+  }
+ },
+ "17723535": {
+  "name": "Symphonic_Curator",
+  "look": "0000370700000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/24.DAT"
+  }
+ },
+ "17723550": {
+  "name": "Villion",
+  "look": "01000E0414100820003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/23.DAT",
+   "head": "ROM/42/41.DAT",
+   "body": "ROM/42/64.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723551": {
+  "name": "Maloquedil",
+  "look": "01000C0300101520003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/48.DAT",
+   "body": "ROM/37/104.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723552": {
+  "name": "Secodiand",
+  "look": "0100070300100F20073006400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/43.DAT",
+   "body": "ROM/37/98.DAT",
+   "hands": "ROM/38/6.DAT",
+   "waist": "ROM/38/36.DAT",
+   "legs": "ROM/38/64.DAT"
+  }
+ },
+ "17723553": {
+  "name": "Gaudylox",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723554": {
+  "name": "Yevgeny_IM",
+  "look": "0100050205100520163005400750FF6000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/68.DAT",
+   "head": "ROM/32/83.DAT",
+   "body": "ROM/32/116.DAT",
+   "hands": "ROM/33/50.DAT",
+   "waist": "ROM/33/65.DAT",
+   "legs": "ROM/33/99.DAT",
+   "weapon": "ROM/35/76.DAT"
+  }
+ },
+ "17723555": {
+  "name": "Chapal-Afal_WW",
+  "look": "010008051210132005300540075054602D700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/106.DAT",
+   "head": "ROM/47/0.DAT",
+   "body": "ROM/47/36.DAT",
+   "hands": "ROM/47/66.DAT",
+   "waist": "ROM/47/97.DAT",
+   "legs": "ROM/48/2.DAT",
+   "weapon": "ROM/48/63.DAT",
+   "sub": "ROM/50/56.DAT"
+  }
+ },
+ "17723566": {
+  "name": "Eperdur",
+  "look": "0000860000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/108.DAT"
+  }
+ },
+ "17723567": {
+  "name": "Rainemard",
+  "look": "0100090348104820483048404850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/45.DAT",
+   "head": "ROM/93/75.DAT",
+   "body": "ROM/93/86.DAT",
+   "hands": "ROM/93/92.DAT",
+   "waist": "ROM/93/98.DAT",
+   "legs": "ROM/93/104.DAT"
+  }
+ },
+ "17723570": {
+  "name": "csnpc",
+  "look": "01000C0300100B2008300B400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/48.DAT",
+   "body": "ROM/37/94.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/41.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723571": {
+  "name": "csnpc",
+  "look": "01000C0400100B2008300A400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/21.DAT",
+   "body": "ROM/42/67.DAT",
+   "hands": "ROM/42/108.DAT",
+   "waist": "ROM/43/13.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723572": {
+  "name": "Ferdechiond",
+  "look": "010001031A101A201A301A401A5005601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/37.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/87.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723573": {
+  "name": "csnpc",
+  "look": "010006031A101A201A301A401A5005601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/42.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/87.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723574": {
+  "name": "csnpc",
+  "look": "010002031A101A201A301A401A5005601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/38.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/87.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723575": {
+  "name": "csnpc",
+  "look": "010003031A101A201A301A401A5005601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/87.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723576": {
+  "name": "csnpc",
+  "look": "010004031A101A201A301A401A5005601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/40.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/87.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723577": {
+  "name": "csnpc",
+  "look": "010005031A101A201A301A401A5005601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/41.DAT",
+   "head": "ROM/37/74.DAT",
+   "body": "ROM/37/109.DAT",
+   "hands": "ROM/38/25.DAT",
+   "waist": "ROM/38/56.DAT",
+   "legs": "ROM/38/87.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723578": {
+  "name": "csnpc",
+  "look": "01000A030D100C200C300C400C501A601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/46.DAT",
+   "head": "ROM/37/61.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/73.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723579": {
+  "name": "csnpc",
+  "look": "01000F030D100C200C300C400C501A601C700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/51.DAT",
+   "head": "ROM/37/61.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/73.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/105.DAT"
+  }
+ },
+ "17723580": {
+  "name": "Milchupain",
+  "look": "010000030C100C2009300C4002501A601B700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/36.DAT",
+   "head": "ROM/37/60.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/8.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/63.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/104.DAT"
+  }
+ },
+ "17723581": {
+  "name": "Aramaviont",
+  "look": "01000C030C100C2009300C4002501A601B700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/48.DAT",
+   "head": "ROM/37/60.DAT",
+   "body": "ROM/37/95.DAT",
+   "hands": "ROM/38/8.DAT",
+   "waist": "ROM/38/42.DAT",
+   "legs": "ROM/38/63.DAT",
+   "weapon": "ROM/38/96.DAT",
+   "sub": "ROM/40/104.DAT"
+  }
+ },
+ "17723583": {
+  "name": "Vilbert",
+  "look": "0100060100100C200C3016401650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/93.DAT",
+   "body": "ROM/28/19.DAT",
+   "hands": "ROM/28/64.DAT",
+   "waist": "ROM/28/106.DAT",
+   "legs": "ROM/29/10.DAT"
+  }
+ },
+ "17723585": {
+  "name": "Narcheral",
+  "look": "01000F0300104420003011404450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/51.DAT",
+   "body": "ROM/93/84.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/47.DAT",
+   "legs": "ROM/93/102.DAT"
+  }
+ },
+ "17723586": {
+  "name": "Jeronne",
+  "look": "0100000400100320003003400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/9.DAT",
+   "body": "ROM/42/59.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/6.DAT",
+   "legs": "ROM/43/37.DAT"
+  }
+ },
+ "17723587": {
+  "name": "Arachagnon",
+  "look": "0100080308100820083008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/44.DAT",
+   "head": "ROM/37/52.DAT",
+   "body": "ROM/37/91.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723588": {
+  "name": "EVENTER",
+  "look": "01000305001020201F301F401F50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/101.DAT",
+   "body": "ROM/47/48.DAT",
+   "hands": "ROM/47/91.DAT",
+   "waist": "ROM/47/122.DAT",
+   "legs": "ROM/48/25.DAT"
+  }
+ },
+ "17723589": {
+  "name": "Rochefogne",
+  "look": "01000303001020201F301F401F50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "body": "ROM/37/114.DAT",
+   "hands": "ROM/38/29.DAT",
+   "waist": "ROM/38/60.DAT",
+   "legs": "ROM/38/91.DAT"
+  }
+ },
+ "17723591": {
+  "name": "Charlaimagnat",
+  "look": "0000820000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/104.DAT"
+  }
+ },
+ "17723592": {
+  "name": "Gulmama",
+  "look": "0100020600100320033003400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/51/57.DAT",
+   "body": "ROM/47/20.DAT",
+   "hands": "ROM/47/64.DAT",
+   "waist": "ROM/47/95.DAT",
+   "legs": "ROM/47/126.DAT"
+  }
+ },
+ "17723593": {
+  "name": "Castilchat",
+  "look": "01000E0300101920193019401950636000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/37/108.DAT",
+   "hands": "ROM/38/24.DAT",
+   "waist": "ROM/38/55.DAT",
+   "legs": "ROM/38/86.DAT",
+   "weapon": "ROM/39/16.DAT"
+  }
+ },
+ "17723594": {
+  "name": "qm3",
+  "look": "0100020500102E202E302E402E50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/100.DAT",
+   "body": "ROM/94/20.DAT",
+   "hands": "ROM/47/62.DAT",
+   "waist": "ROM/47/93.DAT",
+   "legs": "ROM/47/124.DAT"
+  }
+ },
+ "17723597": {
+  "name": "Jeanvirgaud",
+  "look": "01000B03121018200F3007401150006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/47.DAT",
+   "head": "ROM/37/66.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/38/14.DAT",
+   "waist": "ROM/38/37.DAT",
+   "legs": "ROM/38/78.DAT"
+  }
+ },
+ "17723598": {
+  "name": "Pontaudarme",
+  "look": "01000F0300100B20003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/51.DAT",
+   "body": "ROM/37/94.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723599": {
+  "name": "Rochefogne",
+  "look": "010003030C1023200E300D400E50BB6000700F80",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/60.DAT",
+   "body": "ROM/37/117.DAT",
+   "hands": "ROM/38/13.DAT",
+   "waist": "ROM/38/43.DAT",
+   "legs": "ROM/38/75.DAT",
+   "weapon": "ROM/39/104.DAT",
+   "ranged": "ROM/126/81.DAT"
+  }
+ },
+ "17723601": {
+  "name": "Excenmille",
+  "look": "0100020300103E203E303C403C50D16000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/38.DAT",
+   "body": "ROM/124/45.DAT",
+   "hands": "ROM/124/50.DAT",
+   "waist": "ROM/120/85.DAT",
+   "legs": "ROM/120/93.DAT",
+   "weapon": "ROM/39/126.DAT"
+  }
+ },
+ "17723602": {
+  "name": "Alphollon_C_Meriard",
+  "look": "0000820000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/104.DAT"
+  }
+ },
+ "17723626": {
+  "name": "Rondipur",
+  "look": "01000E03001068200A3005400550006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "body": "ROM/126/49.DAT",
+   "hands": "ROM/38/9.DAT",
+   "waist": "ROM/38/35.DAT",
+   "legs": "ROM/38/66.DAT"
+  }
+ },
+ "17723627": {
+  "name": "Macuillie",
+  "look": "0100060417107620763000400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/15.DAT",
+   "head": "ROM/42/44.DAT",
+   "body": "ROM/137/105.DAT",
+   "hands": "ROM/137/114.DAT",
+   "waist": "ROM/43/3.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723628": {
+  "name": "Andreas",
+  "look": "0100060100107520753000400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/93.DAT",
+   "body": "ROM/136/90.DAT",
+   "hands": "ROM/136/99.DAT",
+   "waist": "ROM/28/84.DAT",
+   "legs": "ROM/28/124.DAT"
+  }
+ },
+ "17723629": {
+  "name": "Emeige_AMAN",
+  "look": "01000E0477106720683066406850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/23.DAT",
+   "head": "ROM/137/97.DAT",
+   "body": "ROM/126/93.DAT",
+   "hands": "ROM/126/101.DAT",
+   "waist": "ROM/126/106.DAT",
+   "legs": "ROM/126/115.DAT"
+  }
+ },
+ "17723630": {
+  "name": "Wolfgang",
+  "look": "0100020114101920193019401950006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/89.DAT",
+   "head": "ROM/27/119.DAT",
+   "body": "ROM/28/32.DAT",
+   "hands": "ROM/28/77.DAT",
+   "waist": "ROM/28/109.DAT",
+   "legs": "ROM/29/13.DAT"
+  }
+ },
+ "17723633": {
+  "name": "Shantotto",
+  "look": "0100060600101320133013401350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/51/61.DAT",
+   "body": "ROM/47/36.DAT",
+   "hands": "ROM/47/80.DAT",
+   "waist": "ROM/47/111.DAT",
+   "legs": "ROM/48/14.DAT"
+  }
+ },
+ "17723636": {
+  "name": "Ayame",
+  "look": "0100030211100920003009400950006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/66.DAT",
+   "head": "ROM/32/92.DAT",
+   "body": "ROM/32/120.DAT",
+   "hands": "ROM/33/28.DAT",
+   "waist": "ROM/33/69.DAT",
+   "legs": "ROM/33/101.DAT"
+  }
+ },
+ "17723637": {
+  "name": "Pursuivant",
+  "look": "0100090360102C203A303A403A50306100700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/45.DAT",
+   "head": "ROM/125/46.DAT",
+   "body": "ROM/37/126.DAT",
+   "hands": "ROM/120/75.DAT",
+   "waist": "ROM/120/83.DAT",
+   "legs": "ROM/120/91.DAT",
+   "weapon": "ROM/40/93.DAT"
+  }
+ },
+ "17723643": {
+  "name": "Shikaree_X",
+  "look": "01000507331036206E3054406E50B460B4700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/51/89.DAT",
+   "face": "ROM/51/99.DAT",
+   "head": "ROM/129/121.DAT",
+   "body": "ROM/121/71.DAT",
+   "hands": "ROM/130/12.DAT",
+   "waist": "ROM/96/103.DAT",
+   "legs": "ROM/130/22.DAT",
+   "weapon": "ROM/54/27.DAT",
+   "sub": "ROM/116/14.DAT"
+  }
+ },
+ "17723644": {
+  "name": "Jufaue",
+  "look": "0000CD0300000000000000000000000000000000",
+  "animation": 34,
+  "files": {
+   "fixed": "ROM/119/80.DAT"
+  }
+ },
+ "17723645": {
+  "name": "qm4",
+  "look": "0100060113101320133013401250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/93.DAT",
+   "head": "ROM/27/118.DAT",
+   "body": "ROM/28/26.DAT",
+   "hands": "ROM/28/71.DAT",
+   "waist": "ROM/28/103.DAT",
+   "legs": "ROM/29/6.DAT"
+  }
+ },
+ "17723646": {
+  "name": "Albanus",
+  "look": "0100070100101320133013401250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/94.DAT",
+   "body": "ROM/28/26.DAT",
+   "hands": "ROM/28/71.DAT",
+   "waist": "ROM/28/103.DAT",
+   "legs": "ROM/29/6.DAT"
+  }
+ },
+ "17723647": {
+  "name": "Ramua",
+  "look": "0100020411100020003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/11.DAT",
+   "head": "ROM/42/38.DAT",
+   "body": "ROM/42/56.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/11.DAT",
+   "legs": "ROM/43/42.DAT"
+  }
+ },
+ "17723648": {
+  "name": "Explorer_Moogle",
+  "look": "0000D50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/142/102.DAT"
+  }
+ },
+ "17723649": {
+  "name": "mgtest",
+  "look": "01000A0500106720673067406750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/108.DAT",
+   "body": "ROM/127/9.DAT",
+   "hands": "ROM/127/16.DAT",
+   "waist": "ROM/127/23.DAT",
+   "legs": "ROM/127/30.DAT"
+  }
+ },
+ "17723651": {
+  "name": "csnpc",
+  "look": "0100000200100020003000400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/63.DAT",
+   "body": "ROM/32/111.DAT",
+   "hands": "ROM/33/28.DAT",
+   "waist": "ROM/33/60.DAT",
+   "legs": "ROM/33/92.DAT"
+  }
+ },
+ "17723655": {
+  "name": "Taulenne",
+  "look": "0100070400108120203081402050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/16.DAT",
+   "body": "ROM/144/60.DAT",
+   "hands": "ROM/42/101.DAT",
+   "waist": "ROM/144/72.DAT",
+   "legs": "ROM/43/35.DAT"
+  }
+ },
+ "17723657": {
+  "name": "Durogg",
+  "look": "0000CE0300000000000000000000000000000000",
+  "animation": 34,
+  "files": {
+   "fixed": "ROM/119/81.DAT"
+  }
+ },
+ "17723658": {
+  "name": "Hunt_Registry",
+  "look": "0000280900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/230/105.DAT"
+  }
+ },
+ "17723659": {
+  "name": "Synergy_Engineer",
+  "look": "01000801771078200A300A400A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/95.DAT",
+   "head": "ROM/136/83.DAT",
+   "body": "ROM/136/93.DAT",
+   "hands": "ROM/28/62.DAT",
+   "waist": "ROM/28/94.DAT",
+   "legs": "ROM/28/126.DAT"
+  }
+ },
+ "17723660": {
+  "name": "Synergy_Engineer",
+  "look": "01000102771078200A300A400A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/64.DAT",
+   "head": "ROM/137/2.DAT",
+   "body": "ROM/137/12.DAT",
+   "hands": "ROM/33/38.DAT",
+   "waist": "ROM/33/70.DAT",
+   "legs": "ROM/33/102.DAT"
+  }
+ },
+ "17723661": {
+  "name": "Synergy_Furnace",
+  "look": "00002C0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/188/70.DAT"
+  }
+ },
+ "17723662": {
+  "name": "Synergy_Furnace",
+  "look": "00002C0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/188/70.DAT"
+  }
+ },
+ "17723663": {
+  "name": "Synergy_Furnace",
+  "look": "00002C0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/188/70.DAT"
+  }
+ },
+ "17723664": {
+  "name": "Synergy_Furnace",
+  "look": "00002C0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/188/70.DAT"
+  }
+ },
+ "17723665": {
+  "name": "Synergy_Enthusiast",
+  "look": "01000504771078200A300A400A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/14.DAT",
+   "head": "ROM/137/97.DAT",
+   "body": "ROM/137/107.DAT",
+   "hands": "ROM/42/110.DAT",
+   "waist": "ROM/43/13.DAT",
+   "legs": "ROM/43/44.DAT"
+  }
+ },
+ "17723667": {
+  "name": "Halver",
+  "look": "0100070300101720003008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/43.DAT",
+   "body": "ROM/37/106.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/38/38.DAT",
+   "legs": "ROM/38/69.DAT"
+  }
+ },
+ "17723669": {
+  "name": "Porter_Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723671": {
+  "name": "Voidwatch_Purveyor",
+  "look": "01000C03141019200C3002400250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/48.DAT",
+   "head": "ROM/37/68.DAT",
+   "body": "ROM/37/108.DAT",
+   "hands": "ROM/38/11.DAT",
+   "waist": "ROM/38/32.DAT",
+   "legs": "ROM/38/63.DAT"
+  }
+ },
+ "17723677": {
+  "name": "Valentione_Single",
+  "look": "01000E0577100820083008400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/112.DAT",
+   "head": "ROM/138/16.DAT",
+   "body": "ROM/47/25.DAT",
+   "hands": "ROM/47/69.DAT",
+   "waist": "ROM/47/100.DAT",
+   "legs": "ROM/48/3.DAT"
+  }
+ },
+ "17723678": {
+  "name": "Valentione_Single",
+  "look": "01000B0800106720353035403550006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/56/59.DAT",
+   "face": "ROM/56/75.DAT",
+   "body": "ROM/127/97.DAT",
+   "hands": "ROM/121/123.DAT",
+   "waist": "ROM/122/3.DAT",
+   "legs": "ROM/122/11.DAT"
+  }
+ },
+ "17723679": {
+  "name": "Valentione_Single",
+  "look": "01000A060010A020653065406550006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/51/65.DAT",
+   "body": "ROM/157/102.DAT",
+   "hands": "ROM/127/14.DAT",
+   "waist": "ROM/127/21.DAT",
+   "legs": "ROM/127/28.DAT"
+  }
+ },
+ "17723680": {
+  "name": "Valentione_Single",
+  "look": "010004070010302000301F404850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/51/89.DAT",
+   "face": "ROM/51/98.DAT",
+   "body": "ROM/94/57.DAT",
+   "hands": "ROM/52/57.DAT",
+   "waist": "ROM/52/118.DAT",
+   "legs": "ROM/94/81.DAT"
+  }
+ },
+ "17723708": {
+  "name": "Eggsperiment_B",
+  "look": "01001E0182116F20173017401750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/143/7.DAT",
+   "head": "ROM/326/119.DAT",
+   "body": "ROM/136/87.DAT",
+   "hands": "ROM/28/75.DAT",
+   "waist": "ROM/28/107.DAT",
+   "legs": "ROM/29/11.DAT"
+  }
+ },
+ "17723709": {
+  "name": "Eggsperiment_U",
+  "look": "01001E0282116F20173017401750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/143/12.DAT",
+   "head": "ROM/327/3.DAT",
+   "body": "ROM/137/6.DAT",
+   "hands": "ROM/33/51.DAT",
+   "waist": "ROM/33/83.DAT",
+   "legs": "ROM/33/115.DAT"
+  }
+ },
+ "17723710": {
+  "name": "Eggsperiment_N",
+  "look": "01001E0382116F20173017401750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/143/17.DAT",
+   "head": "ROM/327/15.DAT",
+   "body": "ROM/137/54.DAT",
+   "hands": "ROM/38/22.DAT",
+   "waist": "ROM/38/53.DAT",
+   "legs": "ROM/38/84.DAT"
+  }
+ },
+ "17723711": {
+  "name": "Eggsperiment_N",
+  "look": "01001E0482116F20173017401750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/143/22.DAT",
+   "head": "ROM/327/27.DAT",
+   "body": "ROM/137/101.DAT",
+   "hands": "ROM/42/123.DAT",
+   "waist": "ROM/43/26.DAT",
+   "legs": "ROM/43/57.DAT"
+  }
+ },
+ "17723712": {
+  "name": "Eggsperiment_Y",
+  "look": "01001E0582116F20173017401750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/143/27.DAT",
+   "head": "ROM/327/39.DAT",
+   "body": "ROM/138/20.DAT",
+   "hands": "ROM/47/84.DAT",
+   "waist": "ROM/47/115.DAT",
+   "legs": "ROM/48/18.DAT"
+  }
+ },
+ "17723713": {
+  "name": "csnpc",
+  "look": "01001E0682116F20173017401750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/143/33.DAT",
+   "head": "ROM/327/39.DAT",
+   "body": "ROM/138/20.DAT",
+   "hands": "ROM/47/84.DAT",
+   "waist": "ROM/47/115.DAT",
+   "legs": "ROM/48/18.DAT"
+  }
+ },
+ "17723721": {
+  "name": "Prince_Yahiko",
+  "look": "0100000300107E20003066400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/36.DAT",
+   "body": "ROM/143/18.DAT",
+   "hands": "ROM/37/127.DAT",
+   "waist": "ROM/126/61.DAT",
+   "legs": "ROM/38/61.DAT"
+  }
+ },
+ "17723722": {
+  "name": "Princess_Amdina",
+  "look": "0100030474107F20003000401750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/12.DAT",
+   "head": "ROM/133/27.DAT",
+   "body": "ROM/143/23.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/3.DAT",
+   "legs": "ROM/43/57.DAT"
+  }
+ },
+ "17723723": {
+  "name": "Loaranne",
+  "look": "0100000482109D209D309D409D50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/9.DAT",
+   "head": "ROM/144/55.DAT",
+   "body": "ROM/157/28.DAT",
+   "hands": "ROM/133/63.DAT",
+   "waist": "ROM/157/30.DAT",
+   "legs": "ROM/157/47.DAT"
+  }
+ },
+ "17723755": {
+  "name": "Mumor",
+  "look": "01000E02D310E120E130E140E150756100700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/77.DAT",
+   "head": "ROM/189/29.DAT",
+   "body": "ROM/204/64.DAT",
+   "hands": "ROM/132/20.DAT",
+   "waist": "ROM/204/65.DAT",
+   "legs": "ROM/157/44.DAT",
+   "weapon": "ROM/159/93.DAT"
+  }
+ },
+ "17723756": {
+  "name": "Uka_Totlihn",
+  "look": "01000C07F5103121A53031411F50676100700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/51/89.DAT",
+   "face": "ROM/51/106.DAT",
+   "head": "ROM/223/65.DAT",
+   "body": "ROM/254/105.DAT",
+   "hands": "ROM/163/70.DAT",
+   "waist": "ROM/254/107.DAT",
+   "legs": "ROM/53/21.DAT",
+   "weapon": "ROM/150/88.DAT"
+  }
+ },
+ "17723760": {
+  "name": "Foudeel",
+  "look": "0100050100108A208A308A408A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/92.DAT",
+   "body": "ROM/148/9.DAT",
+   "hands": "ROM/148/10.DAT",
+   "waist": "ROM/148/11.DAT",
+   "legs": "ROM/148/12.DAT"
+  }
+ },
+ "17723761": {
+  "name": "Bashraf",
+  "look": "0100020100100620063006400650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/89.DAT",
+   "body": "ROM/28/13.DAT",
+   "hands": "ROM/28/58.DAT",
+   "waist": "ROM/28/90.DAT",
+   "legs": "ROM/28/122.DAT"
+  }
+ },
+ "17723762": {
+  "name": "Wahboud",
+  "look": "0100000100101020103010401050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/87.DAT",
+   "body": "ROM/28/23.DAT",
+   "hands": "ROM/28/68.DAT",
+   "waist": "ROM/28/100.DAT",
+   "legs": "ROM/29/4.DAT"
+  }
+ },
+ "17723763": {
+  "name": "Tango",
+  "look": "010006040010E120E13003400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/15.DAT",
+   "body": "ROM/204/68.DAT",
+   "hands": "ROM/133/63.DAT",
+   "waist": "ROM/43/6.DAT",
+   "legs": "ROM/43/37.DAT"
+  }
+ },
+ "17723764": {
+  "name": "Bongo",
+  "look": "010000057710E620E630EB40EB50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/98.DAT",
+   "head": "ROM/138/16.DAT",
+   "body": "ROM/238/127.DAT",
+   "hands": "ROM/134/23.DAT",
+   "waist": "ROM/263/72.DAT",
+   "legs": "ROM/157/48.DAT"
+  }
+ },
+ "17723766": {
+  "name": "Foudeel",
+  "look": "0100050100108A208A308A408A50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/92.DAT",
+   "body": "ROM/148/9.DAT",
+   "hands": "ROM/148/10.DAT",
+   "waist": "ROM/148/11.DAT",
+   "legs": "ROM/148/12.DAT"
+  }
+ },
+ "17723767": {
+  "name": "Mumor",
+  "look": "01000E0231117121003020403051C46200700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/77.DAT",
+   "head": "ROM/254/79.DAT",
+   "body": "ROM/317/48.DAT",
+   "hands": "ROM/33/28.DAT",
+   "waist": "ROM/149/125.DAT",
+   "legs": "ROM/217/119.DAT",
+   "weapon": "ROM/317/50.DAT"
+  }
+ },
+ "17723768": {
+  "name": "Mumor",
+  "look": "01000E02D310E120E130E140E150756100700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/77.DAT",
+   "head": "ROM/189/29.DAT",
+   "body": "ROM/204/64.DAT",
+   "hands": "ROM/132/20.DAT",
+   "waist": "ROM/204/65.DAT",
+   "legs": "ROM/157/44.DAT",
+   "weapon": "ROM/159/93.DAT"
+  }
+ },
+ "17723771": {
+  "name": "Poseaulloie",
+  "look": "01000004B5101220463066403250006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/9.DAT",
+   "head": "ROM/170/110.DAT",
+   "body": "ROM/42/74.DAT",
+   "hands": "ROM/93/126.DAT",
+   "waist": "ROM/126/106.DAT",
+   "legs": "ROM/119/24.DAT"
+  }
+ },
+ "17723772": {
+  "name": "Maryse",
+  "look": "01000D02B5104620113067406750006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/76.DAT",
+   "head": "ROM/170/102.DAT",
+   "body": "ROM/93/49.DAT",
+   "hands": "ROM/33/45.DAT",
+   "waist": "ROM/126/18.DAT",
+   "legs": "ROM/126/25.DAT"
+  }
+ },
+ "17723773": {
+  "name": "Gertrude",
+  "look": "010000028F108F205E305E405E50F16000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/63.DAT",
+   "head": "ROM/151/42.DAT",
+   "body": "ROM/151/43.DAT",
+   "hands": "ROM/124/27.DAT",
+   "waist": "ROM/124/32.DAT",
+   "legs": "ROM/124/37.DAT",
+   "weapon": "ROM/35/62.DAT"
+  }
+ },
+ "17723779": {
+  "name": "Ensemble_Maven",
+  "look": "01000704E510E520003041424152006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/16.DAT",
+   "head": "ROM/42/25.DAT",
+   "body": "ROM/214/102.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/327/105.DAT",
+   "legs": "ROM/327/106.DAT"
+  }
+ },
+ "17723781": {
+  "name": "Fashionista",
+  "look": "01001E0400100020003000400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/143/22.DAT",
+   "body": "ROM/42/56.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/3.DAT",
+   "legs": "ROM/43/34.DAT"
+  }
+ },
+ "17723782": {
+  "name": "Fashionista",
+  "look": "01001E0400100020003000400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/143/22.DAT",
+   "body": "ROM/42/56.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/3.DAT",
+   "legs": "ROM/43/34.DAT"
+  }
+ },
+ "17723783": {
+  "name": "Fashionista",
+  "look": "01001E0400100020003000400050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/143/22.DAT",
+   "body": "ROM/42/56.DAT",
+   "hands": "ROM/42/100.DAT",
+   "waist": "ROM/43/3.DAT",
+   "legs": "ROM/43/34.DAT"
+  }
+ },
+ "17723784": {
+  "name": "Charmealaut",
+  "look": "01000E038C108C207A30F3408C50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/50.DAT",
+   "head": "ROM/149/110.DAT",
+   "body": "ROM/159/87.DAT",
+   "hands": "ROM/287/75.DAT",
+   "waist": "ROM/270/83.DAT",
+   "legs": "ROM/196/121.DAT"
+  }
+ },
+ "17723815": {
+  "name": "Bertenont",
+  "look": "0100030312101820083014400450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/66.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/50.DAT",
+   "legs": "ROM/38/65.DAT"
+  }
+ },
+ "17723816": {
+  "name": "Bertenont",
+  "look": "0100030312101820083014400450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/39.DAT",
+   "head": "ROM/37/66.DAT",
+   "body": "ROM/37/107.DAT",
+   "hands": "ROM/38/7.DAT",
+   "waist": "ROM/38/50.DAT",
+   "legs": "ROM/38/65.DAT"
+  }
+ },
+ "17723817": {
+  "name": "Suspicious_Elvaan",
+  "look": "01001E037D102E202E30C940C950006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/143/17.DAT",
+   "head": "ROM/137/53.DAT",
+   "body": "ROM/93/78.DAT",
+   "hands": "ROM/38/0.DAT",
+   "waist": "ROM/186/4.DAT",
+   "legs": "ROM/186/5.DAT"
+  }
+ },
+ "17723818": {
+  "name": "Odyssean_Passage",
+  "look": "0000750900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/306/52.DAT"
+  }
+ },
+ "17723819": {
+  "name": "Trisvain",
+  "look": "01001E037D1003200330C940C950006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/143/17.DAT",
+   "head": "ROM/137/53.DAT",
+   "body": "ROM/37/86.DAT",
+   "hands": "ROM/38/2.DAT",
+   "waist": "ROM/186/4.DAT",
+   "legs": "ROM/186/5.DAT"
+  }
+ },
+ "17723820": {
+  "name": "Excenmille",
+  "look": "0100020300103E203E303C403C50D16000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/38.DAT",
+   "body": "ROM/124/45.DAT",
+   "hands": "ROM/124/50.DAT",
+   "waist": "ROM/120/85.DAT",
+   "legs": "ROM/120/93.DAT",
+   "weapon": "ROM/39/126.DAT"
+  }
+ },
+ "17723822": {
+  "name": "Survival_Guide",
+  "look": "0000810900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/308/91.DAT"
+  }
+ },
+ "17723836": {
+  "name": "Disjoined_One",
+  "look": "010000018411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/27/82.DAT",
+   "face": "ROM/27/87.DAT",
+   "head": "ROM/328/88.DAT",
+   "body": "ROM/238/107.DAT",
+   "hands": "ROM/157/42.DAT",
+   "waist": "ROM/238/109.DAT",
+   "legs": "ROM/157/43.DAT"
+  }
+ },
+ "17723837": {
+  "name": "Disjoined_One",
+  "look": "010002028411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/65.DAT",
+   "head": "ROM/329/16.DAT",
+   "body": "ROM/238/112.DAT",
+   "hands": "ROM/132/20.DAT",
+   "waist": "ROM/238/114.DAT",
+   "legs": "ROM/157/44.DAT"
+  }
+ },
+ "17723838": {
+  "name": "Disjoined_One",
+  "look": "010002038411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/37/31.DAT",
+   "face": "ROM/37/38.DAT",
+   "head": "ROM/329/72.DAT",
+   "body": "ROM/238/117.DAT",
+   "hands": "ROM/157/45.DAT",
+   "waist": "ROM/238/119.DAT",
+   "legs": "ROM/157/46.DAT"
+  }
+ },
+ "17723839": {
+  "name": "Disjoined_One",
+  "look": "010004048411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/13.DAT",
+   "head": "ROM/330/0.DAT",
+   "body": "ROM/238/122.DAT",
+   "hands": "ROM/133/63.DAT",
+   "waist": "ROM/238/124.DAT",
+   "legs": "ROM/157/47.DAT"
+  }
+ },
+ "17723840": {
+  "name": "Disjoined_One",
+  "look": "010001058411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/46/99.DAT",
+   "head": "ROM/330/56.DAT",
+   "body": "ROM/238/127.DAT",
+   "hands": "ROM/134/23.DAT",
+   "waist": "ROM/239/1.DAT",
+   "legs": "ROM/157/48.DAT"
+  }
+ },
+ "17723841": {
+  "name": "Disjoined_One",
+  "look": "010006068411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/46/93.DAT",
+   "face": "ROM/51/61.DAT",
+   "head": "ROM/330/56.DAT",
+   "body": "ROM/238/127.DAT",
+   "hands": "ROM/134/23.DAT",
+   "waist": "ROM/239/1.DAT",
+   "legs": "ROM/157/48.DAT"
+  }
+ },
+ "17723842": {
+  "name": "Disjoined_One",
+  "look": "010004078411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/51/89.DAT",
+   "face": "ROM/51/98.DAT",
+   "head": "ROM/330/112.DAT",
+   "body": "ROM/239/4.DAT",
+   "hands": "ROM/134/111.DAT",
+   "waist": "ROM/239/6.DAT",
+   "legs": "ROM/157/49.DAT"
+  }
+ },
+ "17723843": {
+  "name": "Disjoined_One",
+  "look": "010006088411E620E630E640E650006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/56/59.DAT",
+   "face": "ROM/56/70.DAT",
+   "head": "ROM/331/40.DAT",
+   "body": "ROM/239/9.DAT",
+   "hands": "ROM/157/50.DAT",
+   "waist": "ROM/239/11.DAT",
+   "legs": "ROM/157/51.DAT"
+  }
+ },
+ "17723846": {
+  "name": "Ephemeral_Moogle_WW",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723847": {
+  "name": "Ephemeral_Moogle_SM",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723848": {
+  "name": "Luren",
+  "look": "0100040200107520753000400850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/67.DAT",
+   "body": "ROM/137/9.DAT",
+   "hands": "ROM/137/18.DAT",
+   "waist": "ROM/33/60.DAT",
+   "legs": "ROM/33/100.DAT"
+  }
+ },
+ "17723849": {
+  "name": "Ore_Guzzler",
+  "look": "0100050800107620763000400F50006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/56/59.DAT",
+   "face": "ROM/56/69.DAT",
+   "body": "ROM/138/127.DAT",
+   "hands": "ROM/139/8.DAT",
+   "waist": "ROM/57/58.DAT",
+   "legs": "ROM/57/104.DAT"
+  }
+ },
+ "17723850": {
+  "name": "AMAN_Liaison",
+  "look": "0100010477106720683066406850006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/42/4.DAT",
+   "face": "ROM/42/10.DAT",
+   "head": "ROM/137/97.DAT",
+   "body": "ROM/126/93.DAT",
+   "hands": "ROM/126/101.DAT",
+   "waist": "ROM/126/106.DAT",
+   "legs": "ROM/126/115.DAT"
+  }
+ },
+ "17723851": {
+  "name": "Linkshell_Concierge",
+  "look": "0100030292102720083066406050006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/32/58.DAT",
+   "face": "ROM/32/66.DAT",
+   "head": "ROM/152/52.DAT",
+   "body": "ROM/33/22.DAT",
+   "hands": "ROM/33/36.DAT",
+   "waist": "ROM/126/17.DAT",
+   "legs": "ROM/125/45.DAT"
+  }
+ },
+ "17187467": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187468": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187469": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187470": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187471": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187472": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187473": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187474": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187475": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187476": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187477": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187478": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187479": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187480": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187481": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187482": {
+  "name": "Treasure_Casket",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187483": {
+  "name": "Treasure_Coffer",
+  "look": "0000C50300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/174/64.DAT"
+  }
+ },
+ "17187517": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187518": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187519": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187520": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187521": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187522": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187523": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187524": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187529": {
+  "name": "Conquest_Banner",
+  "look": "00002F0300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/96.DAT"
+  }
+ },
+ "17187530": {
+  "name": "Conquest_Banner",
+  "look": "0000300300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/97.DAT"
+  }
+ },
+ "17187531": {
+  "name": "Conquest_Banner",
+  "look": "0000310300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/98.DAT"
+  }
+ },
+ "17187537": {
+  "name": "Conquest_Banner",
+  "look": "00002F0300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/96.DAT"
+  }
+ },
+ "17187538": {
+  "name": "Conquest_Banner",
+  "look": "0000300300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/97.DAT"
+  }
+ },
+ "17187539": {
+  "name": "Conquest_Banner",
+  "look": "0000310300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/98.DAT"
+  }
+ },
+ "17187542": {
+  "name": "Carbuncle",
+  "look": "0000170300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/97/86.DAT"
+  }
+ },
+ "17187544": {
+  "name": "Ramblix",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17187552": {
+  "name": "Mogball-Local",
+  "look": "0000310300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/98.DAT"
+  }
+ },
+ "17187557": {
+  "name": "Riftworn_Pyxis",
+  "look": "0000C90300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/241/93.DAT"
+  }
+ },
+ "17187558": {
+  "name": "Riftworn_Pyxis",
+  "look": "0000C90300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/241/93.DAT"
+  }
+ },
+ "17187559": {
+  "name": "Riftworn_Pyxis",
+  "look": "0000C90300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/241/93.DAT"
+  }
+ },
+ "17187564": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187573": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187574": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187575": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187577": {
+  "name": "Magivore_Ternion",
+  "look": "0000040100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/104.DAT"
+  }
+ },
+ "17187579": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17187580": {
+  "name": "Spriggan_Sifter",
+  "look": "0000800900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/309/5.DAT"
+  }
+ },
+ "17187581": {
+  "name": "Spriggan_Crier",
+  "look": "0000880900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/313/67.DAT"
+  }
+ },
+ "17187582": {
+  "name": "Spriggan_Graverobber",
+  "look": "0000890900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/313/68.DAT"
+  }
+ },
+ "17723394": {
+  "name": "Trion",
+  "look": "0000400000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/38.DAT"
+  }
+ },
+ "17723395": {
+  "name": "Pieuje",
+  "look": "0000410000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/39.DAT"
+  }
+ },
+ "17723396": {
+  "name": "Claidie",
+  "look": "0000420000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/40.DAT"
+  }
+ },
+ "17723407": {
+  "name": "Arnau",
+  "look": "0000840000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/106.DAT"
+  }
+ },
+ "17723408": {
+  "name": "Shamonde",
+  "look": "0000440000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/42.DAT"
+  }
+ },
+ "17723422": {
+  "name": "Oiheaurese",
+  "look": "0000870000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/109.DAT"
+  }
+ },
+ "17723443": {
+  "name": "Ranchuriome",
+  "look": "00008C0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/114.DAT"
+  }
+ },
+ "17723456": {
+  "name": "Lion",
+  "look": "00003C0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/34.DAT"
+  }
+ },
+ "17723457": {
+  "name": "Lion1",
+  "look": "00003C0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/34.DAT"
+  }
+ },
+ "17723458": {
+  "name": "Lion2",
+  "look": "00003C0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/34.DAT"
+  }
+ },
+ "17723463": {
+  "name": "Lion",
+  "look": "00003C0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/34.DAT"
+  }
+ },
+ "17723473": {
+  "name": "Maurinne",
+  "look": "0100141E14101420143014401450006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/61/58.DAT",
+   "face": "ROM/61/38.DAT",
+   "head": "ROM/61/48.DAT",
+   "body": "ROM/61/35.DAT",
+   "hands": "ROM/61/47.DAT",
+   "waist": "ROM/61/57.DAT",
+   "legs": "ROM/61/44.DAT"
+  }
+ },
+ "17723503": {
+  "name": "Kuu_Mohzolhi",
+  "look": "0100031D00100420003000400350036003700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/61/110.DAT",
+   "face": "ROM/61/98.DAT",
+   "head": "ROM/61/105.DAT",
+   "body": "ROM/61/90.DAT",
+   "hands": "ROM/61/103.DAT",
+   "waist": "ROM/61/106.DAT",
+   "legs": "ROM/61/102.DAT"
+  }
+ },
+ "17723517": {
+  "name": "Taurette",
+  "look": "0100011E02100520013003400350006000700000",
+  "animation": 0,
+  "files": {
+   "skeleton": "ROM/61/58.DAT",
+   "face": "ROM/61/37.DAT",
+   "head": "ROM/61/50.DAT",
+   "body": "ROM/61/31.DAT",
+   "hands": "ROM/61/46.DAT",
+   "waist": "ROM/61/56.DAT",
+   "legs": "ROM/61/43.DAT"
+  }
+ },
+ "17723530": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723534": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723557": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723558": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723559": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723560": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723561": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723562": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723563": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723564": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723569": {
+  "name": "Curilla",
+  "look": "0000450000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/43.DAT"
+  }
+ },
+ "17723582": {
+  "name": "Destin",
+  "look": "0000430000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/41.DAT"
+  }
+ },
+ "17723584": {
+  "name": "Zarnei-Hamnei",
+  "look": "0000A70000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/13.DAT"
+  }
+ },
+ "17723590": {
+  "name": "Tedimout",
+  "look": "00009A0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/0.DAT"
+  }
+ },
+ "17723595": {
+  "name": "Talking_Doll",
+  "look": "0000CA0300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/92/103.DAT"
+  }
+ },
+ "17723596": {
+  "name": "Carbuncle",
+  "look": "0000170300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/97/86.DAT"
+  }
+ },
+ "17723600": {
+  "name": "csnpc",
+  "look": "0000D10300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/125/77.DAT"
+  }
+ },
+ "17723604": {
+  "name": "Trick_Shadow",
+  "look": "0000130200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/32.DAT"
+  }
+ },
+ "17723605": {
+  "name": "Trick_Specter",
+  "look": "0000130200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/32.DAT"
+  }
+ },
+ "17723606": {
+  "name": "Trick_Shade",
+  "look": "0000130200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/32.DAT"
+  }
+ },
+ "17723607": {
+  "name": "Trick_Ghost",
+  "look": "0000700100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/36.DAT"
+  }
+ },
+ "17723608": {
+  "name": "Trick_Spirit",
+  "look": "0000700100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/36.DAT"
+  }
+ },
+ "17723609": {
+  "name": "Trick_Phantom",
+  "look": "0000700100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/5/36.DAT"
+  }
+ },
+ "17723610": {
+  "name": "Trick_Skeleton",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17723611": {
+  "name": "Trick_Wight",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17723612": {
+  "name": "Trick_Bones",
+  "look": "00003C0200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/62.DAT"
+  }
+ },
+ "17723613": {
+  "name": "Trick_Ghast",
+  "look": "0000340200000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/6/54.DAT"
+  }
+ },
+ "17723615": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723616": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723617": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723618": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723619": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723620": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723621": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723622": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723623": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723624": {
+  "name": "Goblin_Merrymaker",
+  "look": "0000550000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/59.DAT"
+  }
+ },
+ "17723631": {
+  "name": "Arenuel",
+  "look": "00007A0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/96.DAT"
+  }
+ },
+ "17723632": {
+  "name": "Falreze",
+  "look": "00007A0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/96.DAT"
+  }
+ },
+ "17723634": {
+  "name": "Ajido-Marujido",
+  "look": "00004A0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/48.DAT"
+  }
+ },
+ "17723635": {
+  "name": "Volker",
+  "look": "0000510000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/55.DAT"
+  }
+ },
+ "17723639": {
+  "name": "Ulmia",
+  "look": "0000C00500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM3/3/93.DAT"
+  }
+ },
+ "17723641": {
+  "name": "Chasalvige",
+  "look": "0000860000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/108.DAT"
+  }
+ },
+ "17723642": {
+  "name": "Ulmia",
+  "look": "0000C00500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM3/3/93.DAT"
+  }
+ },
+ "17723668": {
+  "name": "Destin",
+  "look": "0000410300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/114.DAT"
+  }
+ },
+ "17723672": {
+  "name": "Jeanparmand",
+  "look": "00009A0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/4/0.DAT"
+  }
+ },
+ "17723673": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723674": {
+  "name": "Ake",
+  "look": "00002E0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/95/68.DAT"
+  }
+ },
+ "17723675": {
+  "name": "Ome",
+  "look": "00002E0100000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/95/68.DAT"
+  }
+ },
+ "17723676": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723701": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723702": {
+  "name": "Egghunt_Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723714": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723715": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723720": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723757": {
+  "name": "Diva",
+  "look": "00003A0900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM7/0/10.DAT"
+  }
+ },
+ "17723758": {
+  "name": "Ullegore",
+  "look": "0000540500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/184/119.DAT"
+  }
+ },
+ "17723765": {
+  "name": "Fandango",
+  "look": "0000990000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/127.DAT"
+  }
+ },
+ "17723806": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723807": {
+  "name": "Token_Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723808": {
+  "name": "Event_Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723809": {
+  "name": "Vendor_Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723810": {
+  "name": "Vendor_Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723811": {
+  "name": "Moogle",
+  "look": "0000520000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/56.DAT"
+  }
+ },
+ "17723812": {
+  "name": "Event_Moogle_Stall",
+  "look": "0000140500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/156/85.DAT"
+  }
+ },
+ "17723814": {
+  "name": "Lilisette",
+  "look": "0000E70800000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM5/8/50.DAT"
+  }
+ },
+ "17723825": {
+  "name": "Iroha",
+  "look": "0000910900000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/328/77.DAT"
+  }
+ },
+ "17723826": {
+  "name": "Lion",
+  "look": "00003C0000000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/3/34.DAT"
+  }
+ },
+ "17723827": {
+  "name": "Zeid",
+  "look": "00003E0300000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/7/111.DAT"
+  }
+ },
+ "17723829": {
+  "name": "Selhteus",
+  "look": "0000B60400000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/152/61.DAT"
+  }
+ },
+ "17723830": {
+  "name": "Selhteus",
+  "look": "0000A70500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM3/3/95.DAT"
+  }
+ },
+ "17723831": {
+  "name": "Selhteus",
+  "look": "0000A70500000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM3/3/95.DAT"
+  }
+ },
+ "17723832": {
+  "name": "Balamor",
+  "look": "0000B60A00000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/335/66.DAT"
+  }
+ },
+ "17723852": {
+  "name": "Chat_Manual",
+  "look": "0000F20800000000000000000000000000000000",
+  "animation": 0,
+  "files": {
+   "fixed": "ROM/217/32.DAT"
+  }
+ }
+}

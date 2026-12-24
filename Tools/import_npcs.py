@@ -14,14 +14,15 @@ for d in sorted((root/'Saved/NPC230').glob('N*')):
     if not f.exists():continue
     dest='/Game/Residents/'+d.name
     if (d/'textures.json').exists() and lib.does_asset_exist(dest+'/'+d.name):continue
-    jobs=[];textures={}
+    jobs=[];textures={};queued=set()
     if not lib.does_asset_exist(dest+'/'+d.name):jobs.append(task(f,dest))
     for png in d.glob('*.png'):
         if png.name.startswith('__'):continue
         stem='Skin_'+hashlib.sha256(png.read_bytes()).hexdigest()[:16]
         path='/Game/Residents/Skins/'+stem
         textures[png.stem.strip()]=path
-        if not lib.does_asset_exist(path):
+        if path not in queued and not lib.does_asset_exist(path):
+            queued.add(path)
             source=cache/(stem+'.png')
             shutil.copyfile(png,source)
             jobs.append(task(source,'/Game/Residents/Skins'))

@@ -2,6 +2,19 @@
 from pathlib import Path
 import time, math
 
+def read_mobs(path,zone):
+    if not path.exists() or time.time()-path.stat().st_mtime>12: return {}
+    lines=path.read_text(encoding="utf8",errors="replace").splitlines()
+    if len(lines)<2 or lines[0]!=f"RILLMOB1\t{zone}" or lines[-1]!=f"END\t{len(lines)-2}":
+        raise ValueError("Incomplete enemy update")
+    result={}
+    for row in lines[1:-1]:
+        key,x,y,z,r,model,hp,animation,name=row.split("\t")
+        pos=(100*float(x),100*float(z),-100*float(y))
+        if int(key)>>12!=4096+zone or not all(map(math.isfinite,pos)) or not any(pos): continue
+        result[int(key)]=(name,pos,int(r)*360/256,int(model),int(hp),int(animation))
+    return result
+
 def read(path,zone=230):
     if time.time()-path.stat().st_mtime > 12:
         return {}

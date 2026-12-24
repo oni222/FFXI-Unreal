@@ -1,6 +1,6 @@
 import unreal as u
 import math,json
-from npc_preview import read
+from npc_preview import read,read_mobs
 from pathlib import Path
 from city_travel import Travel,maps
 
@@ -15,37 +15,71 @@ class City:
         self.next=0
         self.previous=None
         self.assigned={}
+        self.appearance={}
         self.locations={}
         self.assets={}
         self.models={}
+        self.fixed={}
+        self.enemies={}
+        self.blends={}
+        self.ground={}
+        self.clock=0
         shared={}
         manifest=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Tools/NPC230.json'
         records=json.loads(manifest.read_text())
         records.update(json.loads(manifest.with_name('TravelNPCs.json').read_text()))
+        records.update(json.loads(manifest.with_name('Population.json').read_text()))
         for ident,row in records.items():
             self.models[int(ident)]=shared.setdefault(row['look'],'N'+ident)
+            if 'fixed' in row['files']:
+                self.fixed[int.from_bytes(bytes.fromhex(row['look'])[2:4],'little')]=self.models[int(ident)]
         self.used={}
         self.step={}
 
+    def ground_height(self,key,x,y,z,pawn):
+        # The local map can keep a spawn's original altitude while roaming.
+        # Use a short terrain trace, preserving the authoritative horizontal pose.
+        prior=self.ground.get(key)
+        if prior and prior[:3]==(x,y,z): return prior[3]
+        height=z
+        hit=u.SystemLibrary.line_trace_single(self.world,u.Vector(x,y,z+300),u.Vector(x,y,z-550),
+            u.TraceTypeQuery.TRACE_TYPE_QUERY1,True,[pawn],u.DrawDebugTrace.NONE,True)
+        if hit:
+            fields=hit.to_tuple()
+            if fields[0] and fields[6].z>.4:
+                height=fields[5].z
+        self.ground[key]=(x,y,z,height)
+        return height
+
     def switch(self,i,key,body,position,dist):
-        model=self.models[key]
+        enemy=self.enemies.get(key)
+        model=self.fixed.get(enemy[3]) if enemy else self.models[key]
+        if not model: return False
         if model not in self.assets:
             base='/Game/Residents/'+model+'/'+model
             mesh=u.load_asset(base)
             idle=u.load_asset(base+'_idl0')
-            walk=u.load_asset(base+'_wlk0') if (Path(u.Paths.convert_relative_path_to_full(u.Paths.project_content_dir()))/'Residents'/model/(model+'_wlk0.uasset')).exists() else None
-            self.assets[model]=(mesh,idle,walk)
-            u.log(f"Resident {key} -> {model} idle={bool(idle)} walk={bool(walk)}")
-        mesh,idle,walk=self.assets[model]
+            folder=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_content_dir()))/'Residents'/model
+            clips={s:u.load_asset(base+'_'+s) for s in ('wlk0','run0','btl0','cor0') if (folder/(model+'_'+s+'.uasset')).exists()}
+            self.assets[model]=(mesh,idle,clips)
+            u.log(f"Resident {key} -> {model} idle={bool(idle)} clips={list(clips)}")
+        mesh,idle,clips=self.assets[model]
         if not mesh or not idle: return False
         prev=self.locations.get(key,position)
         self.locations[key]=position
-        if math.dist(prev,position)>1: self.step[key]=1.0
-        else: self.step[key]=max(0,self.step.get(key,0)-.15)
-        motion=walk if walk and self.step[key]>0 else idle
+        distance=math.dist(prev,position)
+        if distance>1: self.step[key]=(.38,distance)
+        remaining,speed=self.step.get(key,(0,0))
+        self.step[key]=(max(0,remaining-.1),speed)
+        motion=idle
+        if enemy and enemy[4]==0: motion=clips.get('cor0',idle)
+        elif remaining:
+            motion=(clips.get('run0') if speed>95 else None) or clips.get('wlk0') or clips.get('run0') or idle
+        elif enemy and enemy[5]==1: motion=clips.get('btl0',idle)
         c=body.get_component_by_class(u.SkeletalMeshComponent)
-        if self.assigned.get(i)!=key:
+        if self.assigned.get(i)!=key or self.appearance.get(i)!=model:
             c.set_skeletal_mesh_asset(mesh)
+            self.appearance[i]=model
             self.assigned[i]=key
             self.used.pop(i,None)
         if self.used.get(i)!=motion:
@@ -54,12 +88,22 @@ class City:
         return True
 
     def tick(self,dt):
+        self.clock+=dt
+        if self.slots:
+            for i,(start,origin,end,height) in self.blends.items():
+                t=min(1,(self.clock-start)/.2)
+                if t>=1 and self.clock-dt>=start+.2: continue
+                x,y,z=(a+(b-a)*t for a,b in zip(origin,end))
+                self.slots['Body'+str(i)].set_actor_location(u.Vector(x,y,z),False,True)
+                self.slots['Name'+str(i)].set_actor_location(u.Vector(x,y,z+height),False,True)
+        else:
+            self.blends.clear()
         if self.slots and self.talk:
             if self.travel.tick(self): return
             self.talk.tick(self.world)
         self.next-=dt
         if self.next>0: return
-        self.next=.15
+        self.next=.1
         if not self.slots:
             world=next((w for w in u.ObjectIterator(u.World) if w.get_name()==maps[self.travel.zone].split('/')[-1]),None)
             if not world: return
@@ -77,14 +121,18 @@ class City:
         try: rows=read(self.path,self.travel.zone)
         except FileNotFoundError: rows={}
         except (OSError,ValueError): return
+        try:
+            self.enemies=read_mobs(self.path.with_name(f'rill-mobs-{self.travel.zone}.tsv'),self.travel.zone) if self.travel.zone!=230 else {}
+        except (OSError,ValueError): return
+        rows.update({k:m[:3] for k,m in self.enemies.items() if m[3] in self.fixed})
         nearby=[]
         self.landmarks=[(key,rows[key][0],rows[key][1]) for key in (17719328,17719386,17723397,17187490) if key in rows]
         for key,(name,(x,y,z),yaw) in rows.items():
             dist=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2
-            if dist<3500**2 and key in self.models:
+            if dist<3500**2 and (key in self.models or key in self.enemies):
                 nearby.append((dist,key,name,x,y,z,yaw))
         nearby.sort()
-        if self.talk: self.talk.near={r[1]:r[2] for r in nearby[:32] if r[0]<=600**2}
+        if self.talk: self.talk.near={r[1]:r[2] for r in nearby[:32] if r[0]<=600**2 and (self.travel.zone==230 or r[1] in (17723397,17187490))}
         ids=[r[1] for r in nearby[:32]]
         if self.previous!=ids:
             u.log("City NPCs nearby "+str(len(ids))+" "+str([r[2] for r in nearby[:3]]))
@@ -98,17 +146,37 @@ class City:
             label=self.slots['Name'+str(i)]
             key=occupied.get(i) if i in occupied else next(remaining,None)
             if key is None:
+                self.blends.pop(i,None)
                 self.assigned.pop(i,None)
                 body.set_actor_hidden_in_game(True)
                 label.set_actor_hidden_in_game(True)
                 continue
             dist,key,name,x,y,z,yaw=by_id[key]
+            same=self.assigned.get(i)==key
+            enemy=self.enemies.get(key)
+            height=235
+            if enemy:
+                name+=f'  {enemy[4]}%'
+                z=self.ground_height(key,x,y,z,p)
+            goal=x,y,z
             visible=self.switch(i,key,body,(x,y,z),dist)
             body.set_actor_hidden_in_game(not visible)
             label.set_actor_hidden_in_game(not visible)
             if not visible: continue
+            if enemy:
+                height=max(75,min(520,body.get_actor_bounds(False)[1].z*2+32))
+            if not same: self.blends.pop(i,None)
+            if same and enemy:
+                pos=body.get_actor_location()
+                origin=pos.x,pos.y,pos.z
+                if 1<math.dist(origin,goal)<600:
+                    if i not in self.blends or self.blends[i][2]!=goal:
+                        self.blends[i]=(self.clock,origin,goal,height)
+                    x,y,z=origin
+                else: self.blends.pop(i,None)
             body.set_actor_location_and_rotation(u.Vector(x,y,z),u.Rotator(pitch=180,yaw=180+yaw),False,True)
-            label.set_actor_location_and_rotation(u.Vector(x,y,z+235),u.Rotator(yaw=math.degrees(math.atan2(cam.y-y,cam.x-x))),False,True)
+            label.set_actor_location_and_rotation(u.Vector(x,y,z+height),u.Rotator(yaw=math.degrees(math.atan2(cam.y-y,cam.x-x))),False,True)
             text=label.get_component_by_class(u.TextRenderComponent)
             text.set_world_size(16)
+            text.set_text_render_color(u.Color(255,177,104,255) if enemy else u.Color(255,255,255,255))
             text.set_text(('> ' if self.talk and key==self.talk.target else '')+name.replace('_',' '))

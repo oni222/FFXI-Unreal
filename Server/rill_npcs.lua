@@ -1,6 +1,14 @@
 require("modules/module_utils")
 local m = Module:new("rill_npcs")
 local previous
+local function writeRows(filename,rows)
+    rows[#rows+1] = "END\t" .. (#rows-1)
+    local file = assert(io.open(filename, "wb"))
+    local ok, err = file:write(table.concat(rows,"\n").."\n")
+    local closed, why = file:close()
+    assert(ok, err)
+    assert(closed, why)
+end
 local function publish(area)
     if not IsZoneActive(area) then return end
     local zone = GetZone(area)
@@ -13,13 +21,23 @@ local function publish(area)
         rows[#rows+1] = string.format("%d\t%.4f\t%.4f\t%.4f\t%d\t%d\t%s",
             npc:getID(), p.x, p.y, p.z, p.rot, npc:getStatus(), (name:gsub("%c", " ")))
     end
-    rows[#rows+1] = "END\t" .. (#rows-1)
-    local data = table.concat(rows, "\n") .. "\n"
-    local file = assert(io.open(area==230 and "rill-npcs.tsv" or ("rill-npcs-"..area..".tsv"), "wb"))
-    local ok, err = file:write(data)
-    local closed, why = file:close()
-    assert(ok, err)
-    assert(closed, why)
+    writeRows(area==230 and "rill-npcs.tsv" or ("rill-npcs-"..area..".tsv"),rows)
+    if area==230 then return end
+    local mobs={"RILLMOB1\t"..area}
+    for _,mob in pairs(zone:getMobs()) do
+        if mob:isSpawned() and mob:getStatus()~=2 then
+            local p=mob:getPos()
+            local name=mob:getPacketName()
+            if not name or name=="" then name=mob:getName() end
+            mobs[#mobs+1]=string.format("%d\t%.4f\t%.4f\t%.4f\t%d\t%d\t%d\t%d\t%s",
+                mob:getID(),p.x,p.y,p.z,p.rot,mob:getModelId(),mob:getHPP(),mob:getAnimation(),(name:gsub("%c"," ")))
+        end
+    end
+    writeRows("rill-mobs-"..area..".tsv",mobs)
+end
+function RillPopulation()
+    publish(100)
+    publish(231)
 end
 m:addOverride("xi.server.onTimeServerTick", function()
     super()

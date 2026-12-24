@@ -4,7 +4,11 @@
 
 Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Play.cmd continues to run the offline training ground. Every Hume starts at the same gate approach (X 0, Z 42 in server coordinates). The movement bridge uses a separate test character inside xi_map. It does not update the saved world location or create a normal multiplayer session.
 
-The local map server publishes NPC snapshots for zones 230, 231 and 100. Southern San d'Oria displays up to 32 nearby residents. Northern San d'Oria and West Ronfaure currently render the two delivery recipients only. Doors, interiors and combat remain unavailable. Collision uses the rendered triangles and may catch on decorative surfaces.
+The map server publishes NPCs for zones 230, 231 and 100. Unreal shows the nearest 32 modeled entities within 35 meters. In the two new areas, the local session advances idle zones when they have no native zone timer and publishes population updates every 200 ms during movement heartbeats. Server positions, rotations, spawn state, models and HP drive the enemy display. The client projects enemies onto nearby walkable surfaces to correct spawn-height drift on slopes. Enemy labels include HP percentage. Motion uses interpolated positions and available idle, walk, run, battle and corpse clips. The local Hume remains outside the native player list, so enemies cannot detect or fight the Hume.
+
+Tools/Population.json supplements NPC230.json and TravelNPCs.json with 917 spawn and NPC records. Shared looks reuse assets in manifest order. Northern San d'Oria has no enemy spawns in this database. The runtime filters server-hidden entities, doors, effect anchors, signs and invisible event markers. The three younger Northern residents use inferred equipment variants from the child DAT lists. In these two areas only Aaveleon and Guilerme support the existing quest controls. The other residents are visual. Interiors and door interactions remain unavailable. Collision uses the rendered triangles and may catch on decorative surfaces.
+
+After changing the native server code, rebuild the local map executable through Server/Setup.ps1 with the local game closed. Server/check.py with the editor executable, project path and --travel exercises both delivery routes and visits a Northern crowd and a West Ronfaure enemy group on a disposable character. This test moves to each checkpoint directly.
 
 ### Zone travel
 

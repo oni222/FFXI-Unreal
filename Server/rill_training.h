@@ -8,6 +8,8 @@ extern std::unique_ptr<SqlConnection> sql;
 #include "utils/charutils.h"
 #include "lua/luautils.h"
 #include "lua/lua_baseentity.h"
+#include "utils/zoneutils.h"
+#include "zone.h"
 
 // One-player development arena. Never write Unreal coordinates into world zones.
 static int32 rill_tick(time_point, CTaskMgr::CTask*)
@@ -80,6 +82,27 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
     pose.z = y * 0.01f;
     pose.rotation = static_cast<uint8>(static_cast<int>(yaw * 256.0f / 360.0f) & 255);
     player->SetLocalVar("RillMotion", motion);
+    // A training character isn't on the native PC list. Advance dormant zones
+    // on the map thread, deferring to normal zone timers whenever present.
+    static auto nextPopulation = now;
+    if (now >= nextPopulation)
+    {
+        nextPopulation=now+200ms;
+        for (uint16 area : {100,231})
+        {
+            auto* zone=zoneutils::GetZone(area);
+            if (!zone) continue;
+            auto tasks=CTaskMgr::getInstance()->getTaskList();
+            while (!tasks.empty() && tasks.top()->m_name!=zone->GetName()) tasks.pop();
+            if (tasks.empty()) zone->ZoneServer(now);
+        }
+        sol::protected_function publish=lua["RillPopulation"];
+        if (publish.valid())
+        {
+            auto result=publish();
+            if (!result.valid()) { sol::error error=result; ShowError("Rill population: %s",error.what()); }
+        }
+    }
     if (action && seq > handled)
     {
         handled=seq;
