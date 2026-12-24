@@ -48,6 +48,9 @@ def character(account,name,materials=False):
 
 def admit(account,char):
     if char not in roster(account): raise ValueError("Choose a Hume from this account")
+    routes=sql("SELECT fromzone,tozone,tox,toy,toz,rotation FROM zonelines WHERE (fromzone=230 AND tozone IN (100,231)) OR (tozone=230 AND fromzone IN (100,231))")
+    if len(routes.splitlines())!=4: raise RuntimeError("Missing AirSkyBoat zone links")
+    (server/"rill-zones.tsv").write_text(routes+"\n",encoding="ascii")
     token=secrets.token_hex(16)
     sql(f"""CREATE TABLE IF NOT EXISTS rill_training(ticket CHAR(32) PRIMARY KEY, accid INT UNSIGNED, charid INT UNSIGNED, expires DATETIME);
     DELETE FROM rill_training WHERE expires<NOW();
@@ -71,7 +74,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} 177[0-9]{5} [012] [0-9]{1,3})$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:177[0-9]{5}|17187490) [0123] [0-9]{1,3})$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -109,7 +112,7 @@ class Link:
                     print(f"Map confirmed {action} at {x}, {y}, {z}",flush=True)
                     self.actions.append(action)
         except (OSError,ValueError): pass
-        if self.sent-self.last>10: raise TimeoutError("No response from xi_map. Check the server log.")
+        if self.sent-self.last>90: raise TimeoutError("No response from xi_map. Check the server log.")
 
     def close(self):
         for name in ("rill.in","rill.tmp"):
@@ -125,20 +128,29 @@ def play(editor,project,account,char,test=False):
     if test: args+=["-HumeTest","-unattended","-nosound","-benchmark","-fps=30","-benchmarkseconds=6"]
     dialogue_test=test and os.getenv('RILL_TALK_TEST')=='1'
     if dialogue_test: args.remove('-HumeTest')
+    route_test=test and '--travel' in sys.argv
+    if route_test: args=args[:args.index('-RillLocal')+1]+['-RillRouteTest','-unattended','-nosound','-ExecCmds=t.MaxFPS 30']
+    travelled=False
+    start=time.monotonic()
     displayed=False
     try:
         with subprocess.Popen(args,env=dict(os.environ,RILL_CITY=str(server/"rill-npcs.tsv")),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace") as game:
             try:
                 for line in game.stdout:
+                    if route_test:
+                        if 'RouteTest complete' in line: travelled=True
+                        if 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
+                        if time.monotonic()-start>180: raise TimeoutError("Route test timed out")
                     if dialogue_test and "LogPython: RillDisplayed 17719298 582" in line: displayed=True
                     if test and ("LogPython: Error" in line or "RillTalk " in line): print(line.strip())
                     link.update(line)
-                    if test and "RillRot " in line: time.sleep(.032)
+                    if test and not route_test and "RillRot " in line: time.sleep(.032)
             except BaseException:
                 game.terminate()
                 raise
         if game.returncode or not link.actions: raise RuntimeError("Unreal session did not complete normally")
         if dialogue_test and not displayed: raise RuntimeError("Missing guard dialogue")
+        if route_test and not travelled: raise RuntimeError("Route not completed")
         return link.actions
     finally: link.close()
 

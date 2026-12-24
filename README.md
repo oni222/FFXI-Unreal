@@ -4,7 +4,15 @@
 
 Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Play.cmd continues to run the offline training ground. Every Hume starts at the same gate approach (X 0, Z 42 in server coordinates). The movement bridge uses a separate test character inside xi_map. It does not update the saved world location or create a normal multiplayer session.
 
-The server module publishes zone 230 NPCs on the AirSkyBoat time tick. Unreal displays up to 32 nearby named entities within 35 meters using the imported zone 230 resident models. Names, visibility, position and facing use the local snapshot. Stale data expires after 12 seconds. Doors, interiors, combat and zone transfers remain unavailable. Some indoor residents may be out of reach. Collision uses the rendered triangles and may catch on decorative surfaces.
+The local map server publishes NPC snapshots for zones 230, 231 and 100. Southern San d'Oria displays up to 32 nearby residents. Northern San d'Oria and West Ronfaure currently render the two delivery recipients only. Doors, interiors and combat remain unavailable. Collision uses the rendered triangles and may catch on decorative surfaces.
+
+### Zone travel
+
+Use **G** to cycle navigation targets. The distance and direction point straight toward the target, without routing around walls. Approach the gate until **F** appears, then press it once. Travel uses the local database's paired zone entrances and loads a new Unreal map. The server checks proximity and the current training zone. Each login begins in Southern San d'Oria.
+
+* Northern San d'Oria connects at Victory Arch, near the starting position. Follow the guide to Guilerme and return through the same gate.
+* West Ronfaure connects at the western gate in Southern San d'Oria. Follow the guide to Aaveleon, then cycle back to the gate.
+* To rebuild the exteriors use Tools/Build-City.ps1 with -Region Northern or -Region West and the same -Archive parameter as below. The sources are ROM/1/32.DAT and ROM/0/120.DAT. West is split into 586 mesh parts to preserve geometry and collision on the SM5 renderer. Tools/TravelNPCs.json adds Guilerme's look and reuses Ephauge's matching appearance for Aaveleon.
 
 ### Talking, buying and starting quests
 
@@ -13,9 +21,9 @@ Launch **Play-Local.cmd**. At spawn, press **E** to talk to Aubejart. A marker a
 * At a standard merchant, use **Up/Down** to highlight stock, **E** to review one item and **Enter** to pay. The server checks current stock, range, inventory and gil again. Quotes expire after 60 seconds. Fresh characters have zero gil. No selling or guild transactions yet.
 * Speak to the giver and press **Enter** on the last page to accept. Talk again with **E** to review the required items and inventory count. Press **Enter** to confirm the displayed trade or **Q** to cancel. Keep one inventory slot free for item rewards. For local testing you can opt into a starter supply of four flint stones and three sheepskins when creating a new Hume. Existing characters keep their inventories.
 * **Legata** accepts four flint stones for Starting a Flame. **Hanaa Punaa** takes three sheepskins for The Seamstress. Both allow repeat trades with reduced fame.
-* **Glenne** gives ointment for A Sentry's Peril. Speak to her to send it to Aaveleon in West Ronfaure. Speak again and trade the returned case for the reward.
-* **Rosel** gives a receipt for Rosel the Armorer. Talk to him again, select Pieuje or Trion with the arrow keys, then confirm delivery to Guilerme in Northern San d'Oria. Report back to Rosel for payment. Choosing the wrong prince reduces the payment.
-* The two remote handoffs run the destination quest sections from the Southern San d'Oria giver without zone travel. The server checks distance to the giver, inventory and quest state. This supports scripted turn-ins only. There is no generic item exchange or player-to-player trade.
+* **Glenne** gives ointment for A Sentry's Peril. Trade it directly to Aaveleon in West Ronfaure. Return to Glenne and trade the case for the reward.
+* **Rosel** gives a receipt for Rosel the Armorer. Talk to Guilerme in Northern San d'Oria, select Pieuje or Trion with the arrow keys and confirm. Report back to Rosel for payment. Choosing the wrong prince reduces the payment.
+* These deliveries require the correct zone and NPC. The server checks range, inventory and quest state. Trades are limited to scripted turn-ins.
 * The local map server runs NPC Lua triggers through a restricted player adapter. For the four quests it runs the relevant section checks, trigger or trade handlers and event finish callbacks. Quest flags, items and gil persist in the local character database. Use a test character. Inventory and payment are separate native operations, so avoid stopping the server during a purchase.
 * Server/dialog.py builds the local rill-dialog.json cache on first play from the supplied all files.zip at C:\HorizonXI\Game\SquareEnix\FINAL FANTASY XI and the running database. This extracts linear text from zone events. Branches, speaker changes, dynamic substitutions and cutscenes are incomplete. Some NPC scripts need unsupported player or mission state.
 * After a server code update, stop the local services and rebuild with Server/Setup.ps1. With the server running, use the Python interpreter from Engine.ps1 and run Server/check.py --talk to test purchases, quest turn-ins and repeat rewards on a disposable character. Add --wrong-prince to test the reduced payment. Close any local game first.

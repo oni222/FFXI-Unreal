@@ -23,6 +23,18 @@ def interactions(account,char):
                 return row[2:-1]
         raise TimeoutError("Interaction")
     link=Link(account,char)
+    for area in (231,100):
+        for row in (server/f'rill-npcs-{area}.tsv').read_text(errors='replace').splitlines()[1:-1]:
+            fields=row.split('\t')
+            coords[int(fields[0])]=list(map(float,fields[1:4]))
+    gates={(int(a),int(b)):list(map(float,(x,y,z))) for a,b,x,y,z,r in
+           (line.split() for line in (server/'rill-zones.tsv').read_text().splitlines())}
+    def travel(start,end):
+        coords[17719296]=gates[end,start]
+        assert ask(17719296,3,end,True)[0]=='Move closer to the gate'
+        response=ask(17719296,3,end)
+        assert response[:2]==['travel',str(end)]
+        assert list(map(float,response[2:5]))==gates[start,end]
     try:
         assert ask(17719298,far=True)==['Move closer']
         assert ask(17719298)==['event','582']
@@ -41,7 +53,7 @@ def interactions(account,char):
         link.close()
         link=Link(account,char)
         for n in quests:
-            assert ask(n)[0].startswith(('Active quest','turn'))
+            assert ask(n)[0].startswith(('Active quest','Take the ointment','Bring the receipt'))
         assert ask(17719389)[1]=='8550'
         assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=12432")=='1'
         assert sql(f"SELECT LENGTH(keyitems)>0 FROM chars WHERE charid={char}")=='1'
@@ -57,13 +69,19 @@ def interactions(account,char):
         link=Link(account,char)
         wrong='--wrong-prince' in sys.argv
         for n in quests:
-            offer=ask(n)
+            area,recipient={quests[2]:(100,17187490),quests[3]:(231,17723397)}.get(n,(230,n))
+            if area!=230:
+                assert ask(recipient)[0]=='Wrong zone'
+                travel(230,area)
+                assert ask(n)[0]=='Wrong zone'
+            offer=ask(recipient)
             assert offer[0]=='turn'
             pick=2 if 'Prince Trion' in offer[2] else 1
             if wrong and n==quests[3]: pick=3-pick
-            assert ask(n,2,pick)[0]=='reward'
-            assert ask(n,2,pick)[0].startswith('Offer expired')
+            assert ask(recipient,2,pick)[0]=='reward'
+            assert ask(recipient,2,pick)[0].startswith('Offer expired')
             if n in quests[2:]:
+                travel(area,230)
                 link.close()
                 link=Link(account,char)
                 assert ask(n)[0]=='turn'
@@ -112,7 +130,11 @@ def check():
         elif len(sys.argv)>2:
             states=play(sys.argv[1],sys.argv[2],account,char,True)
             import os
-            if os.getenv('RILL_TALK_TEST')!='1':
+            if '--travel' in sys.argv:
+                assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=65535")=='200'
+                assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=12832")=='1'
+                assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid IN (600,601)")=='0'
+            if os.getenv('RILL_TALK_TEST')!='1' and '--travel' not in sys.argv:
                 assert states==["Idle","Walk","Run","Jump","Run","Walk","Idle"],states
         else:
             link=Link(account,char)

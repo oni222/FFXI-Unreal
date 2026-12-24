@@ -14,3 +14,7 @@ if os.environ.get("RILL_CITY"):
     import unreal, city_live
     city_live.live=city_live.City(os.environ["RILL_CITY"])
     city_live.handle=unreal.register_slate_post_tick_callback(city_live.live.tick)
+    if '-RillRouteTest' in unreal.SystemLibrary.get_command_line():
+        import route_test
+        route_test.live=route_test.RouteTest(city_live.live)
+        route_test.handle=unreal.register_slate_post_tick_callback(route_test.live.tick)

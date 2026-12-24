@@ -2,11 +2,11 @@
 from pathlib import Path
 import time, math
 
-def read(path):
+def read(path,zone=230):
     if time.time()-path.stat().st_mtime > 12:
         return {}
     lines=path.read_text(encoding="utf8",errors="replace").splitlines()
-    if len(lines)<2 or lines[0]!="RILLNPC1\t230" or lines[-1]!=f"END\t{len(lines)-2}":
+    if len(lines)<2 or lines[0]!=f"RILLNPC1\t{zone}" or lines[-1]!=f"END\t{len(lines)-2}":
         raise ValueError("Incomplete NPC update")
     visible={}
     for row in lines[1:-1]:

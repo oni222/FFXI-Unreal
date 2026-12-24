@@ -1,11 +1,11 @@
 require("modules/module_utils")
 local m = Module:new("rill_npcs")
 local previous
-local function publish()
-    if not IsZoneActive(230) then return end
-    local zone = GetZone(230)
+local function publish(area)
+    if not IsZoneActive(area) then return end
+    local zone = GetZone(area)
     if not zone then return end
-    local rows = { "RILLNPC1\t230" }
+    local rows = { "RILLNPC1\t"..area }
     for _, npc in pairs(zone:getNPCs()) do
         local p = npc:getPos()
         local name = npc:getPacketName()
@@ -15,7 +15,7 @@ local function publish()
     end
     rows[#rows+1] = "END\t" .. (#rows-1)
     local data = table.concat(rows, "\n") .. "\n"
-    local file = assert(io.open("rill-npcs.tsv", "wb"))
+    local file = assert(io.open(area==230 and "rill-npcs.tsv" or ("rill-npcs-"..area..".tsv"), "wb"))
     local ok, err = file:write(data)
     local closed, why = file:close()
     assert(ok, err)
@@ -23,7 +23,7 @@ local function publish()
 end
 m:addOverride("xi.server.onTimeServerTick", function()
     super()
-    local ok, err = pcall(publish)
+    local ok, err = pcall(function() for _,area in ipairs({230,231,100}) do publish(area) end end)
     if not ok and previous ~= err then print("Rill NPC: " .. tostring(err)) end
     previous = err
 end)
@@ -35,8 +35,22 @@ local starts = {
     Glenne = { "A_Sentrys_Peril", [510]=0 },
     Rosel = { "Rosel_the_Armorer", [523]=0, [524]=0 },
 }
--- The local client only renders zone 230. Remote steps are explicit menu choices
--- at the giver. The destination section still controls the event and eligibility.
+local currentTicket,currentZone
+local function travel(to,x,y,z)
+    local file=assert(io.open("rill-zones.tsv","r"))
+    local entry,exit
+    for line in file:lines() do
+        local a,b,rx,ry,rz,rot=line:match("^(%d+)%s+(%d+)%s+([%d.-]+)%s+([%d.-]+)%s+([%d.-]+)%s+(%d+)")
+        if tonumber(a)==currentZone and tonumber(b)==to then entry={rx,ry,rz,rot} end
+        if tonumber(b)==currentZone and tonumber(a)==to then exit={tonumber(rx),tonumber(ry),tonumber(rz)} end
+    end
+    file:close()
+    if not entry or not exit or not IsZoneActive(to) then return "Route unavailable" end
+    if (exit[1]-x)^2+(exit[2]-y)^2+(exit[3]-z)^2>100 then return "Move closer to the gate" end
+    currentZone=to
+    return "travel\t"..to.."\t"..table.concat(entry,"\t")
+end
+local visitors={Aaveleon="Glenne",Guilerme="Rosel"}
 local function turnIn(real,player,q,status,name,npc,counts,menu,prior,op,choice)
     local done=status==QUEST_COMPLETED
     local title=starts[name][1]:gsub("_"," ")
@@ -57,15 +71,19 @@ local function turnIn(real,player,q,status,name,npc,counts,menu,prior,op,choice)
     elseif name=="Rosel" and real:hasKeyItem(xi.ki.RECEIPT_FOR_THE_PRINCE) then
         area,actor,prince=xi.zone.NORTHERN_SAN_DORIA,"Guilerme",true
     end
+    if npc:getName()~=actor then
+        if actor=="Aaveleon" then return "Take the ointment to Aaveleon in West Ronfaure." end
+        if actor=="Guilerme" then return "Bring the receipt to Guilerme in Northern San d'Oria." end
+        return "Return to "..name.." in Southern San d'Oria."
+    end
     local prompt="Report delivery to Rosel"
     if item then
         local have=counts[item] or 0
         prompt=string.format("Trade %d x %s (carrying %d)",qty,label,have)
-        if actor=="Aaveleon" then prompt="Remote handoff to Aaveleon in West Ronfaure. "..prompt end
         if have<qty then return (done and "Repeat: " or "Active quest: ")..title..". "..prompt end
         if actor~="Legata" and real:getFreeSlotsCount()<1 then return "Free an inventory slot before trading." end
     elseif prince then
-        prompt="Remote handoff to Guilerme in Northern San d'Oria. Deliver the receipt for Prince "..
+        prompt="Deliver the receipt for Prince "..
             (q:getVar(player,"Stage")==1 and "Pieuje" or "Trion")..". Choose the recipient."
     end
     function player:getZoneID() return area end
@@ -80,7 +98,7 @@ local function turnIn(real,player,q,status,name,npc,counts,menu,prior,op,choice)
         local entry=zone and zone[actor]
         local handler=type(entry)=="table" and entry[item and "onTrade" or "onTrigger"]
         if handler and section.check(player,status,{}) then
-            local action=handler(player,area==230 and npc or nil,trade)
+            local action=handler(player,npc,trade)
             if action and zone.onEventFinish and zone.onEventFinish[action.id] then
                 cs=action.id
                 finish=zone.onEventFinish[cs]
@@ -130,7 +148,7 @@ local function turnIn(real,player,q,status,name,npc,counts,menu,prior,op,choice)
     local option=0
     if prince then option=choice==q:getVar(player,"Stage") and 0 or 1
     elseif name=="Rosel" then option=q:getVar(player,"Option") end
-    finish(player,cs,option,area==230 and npc or nil)
+    finish(player,cs,option,npc)
     if item and not consumed then return "Trade declined. Check inventory space." end
     if area==230 then
         assert(real:getQuestStatus(q.areaId,q.questId)==QUEST_COMPLETED)
@@ -145,6 +163,9 @@ end
 local function interact(real,id,op,choice,x,y,z,ticket,counts)
     local prior = pending
     pending = nil
+    if currentTicket~=ticket then currentTicket,currentZone=ticket,230 end
+    if op==3 then return travel(choice,x,y,z) end
+    if math.floor(id/4096)-4096~=currentZone then return "Wrong zone" end
     local npc = GetNPCByID(id)
     if not npc or npc:getStatus() ~= 0 then return "Unavailable" end
     local p = npc:getPos()
@@ -171,12 +192,14 @@ local function interact(real,id,op,choice,x,y,z,ticket,counts)
     if op~=0 and (not prior or prior.ticket~=ticket or prior.id~=id or prior.expires<os.time()) then
         return "Offer expired. Talk again."
     end
-    local spec=starts[name]
+    local giver=visitors[name] or name
+    local spec=starts[giver]
     if spec then
         local q=require("scripts/quests/sandoria/"..spec[1])
         local status=player:getQuestStatus(q.areaId,q.questId)
+        if giver~=name and status~=QUEST_ACCEPTED then return "No delivery pending." end
         if status==QUEST_ACCEPTED or status==QUEST_COMPLETED then
-            return turnIn(real,player,q,status,name,npc,counts,menu,prior,op,choice)
+            return turnIn(real,player,q,status,giver,npc,counts,menu,prior,op,choice)
         end
         if status==QUEST_AVAILABLE then
             local section=q.sections[1]

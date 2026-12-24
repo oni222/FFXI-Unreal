@@ -32,11 +32,11 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
     float x, y, z, yaw;
     if (!(input >> key >> id >> frame >> x >> y >> z >> yaw >> motion) ||
         key.size() != 32 || key.find_first_not_of("0123456789abcdef") != std::string::npos ||
-        !(std::abs(x) < 40000 && std::abs(y) < 40000 && std::abs(z) < 40000 &&
+        !(std::abs(x) < 90000 && std::abs(y) < 90000 && std::abs(z) < 90000 &&
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && op <= 2 && npc >> 12 == 4326;
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490);
     if (session != key || now - checked > 10s || action)
     {
         auto rill_db = std::make_unique<SqlConnection>();

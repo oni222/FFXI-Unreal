@@ -2,10 +2,13 @@ import unreal as u
 import math,json
 from npc_preview import read
 from pathlib import Path
+from city_travel import Travel,maps
 
 class City:
     def __init__(self,path):
         self.path=Path(path)
+        self.travel=Travel(self.path.parent)
+        self.landmarks=[]
         from city_talk import Talk
         self.talk=Talk(self.path) if self.path.with_name('rill-dialog.json').exists() else None
         self.slots={}
@@ -17,7 +20,9 @@ class City:
         self.models={}
         shared={}
         manifest=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Tools/NPC230.json'
-        for ident,row in json.loads(manifest.read_text()).items():
+        records=json.loads(manifest.read_text())
+        records.update(json.loads(manifest.with_name('TravelNPCs.json').read_text()))
+        for ident,row in records.items():
             self.models[int(ident)]=shared.setdefault(row['look'],'N'+ident)
         self.used={}
         self.step={}
@@ -49,12 +54,14 @@ class City:
         return True
 
     def tick(self,dt):
-        if self.slots and self.talk: self.talk.tick(self.world)
+        if self.slots and self.talk:
+            if self.travel.tick(self): return
+            self.talk.tick(self.world)
         self.next-=dt
         if self.next>0: return
         self.next=.15
         if not self.slots:
-            world=next((w for w in u.ObjectIterator(u.World) if w.get_name()=="SouthernSanDoria"),None)
+            world=next((w for w in u.ObjectIterator(u.World) if w.get_name()==maps[self.travel.zone].split('/')[-1]),None)
             if not world: return
             self.world=world
             for a in u.GameplayStatics.get_all_actors_of_class(world,u.Actor):
@@ -64,12 +71,14 @@ class City:
             if not self.slots: return
         p=u.GameplayStatics.get_player_pawn(self.world,0)
         if not p: return
+        self.travel.enter(self,p)
         at=p.get_actor_location()
         cam=u.GameplayStatics.get_player_camera_manager(self.world,0).get_camera_location()
-        try: rows=read(self.path)
+        try: rows=read(self.path,self.travel.zone)
         except FileNotFoundError: rows={}
         except (OSError,ValueError): return
         nearby=[]
+        self.landmarks=[(key,rows[key][0],rows[key][1]) for key in (17719328,17719386,17723397,17187490) if key in rows]
         for key,(name,(x,y,z),yaw) in rows.items():
             dist=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2
             if dist<3500**2 and key in self.models:

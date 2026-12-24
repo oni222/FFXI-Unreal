@@ -5,6 +5,7 @@ out=root/'Saved/NPC230'
 z=zipfile.ZipFile(sys.argv[1])
 paths={x.upper():x for x in z.namelist()}
 manifest=json.loads((root/'Tools/NPC230.json').read_text())
+manifest.update(json.loads((root/'Tools/TravelNPCs.json').read_text()))
 def export(pair):
     ident,row=pair
     d=out/('N'+ident)

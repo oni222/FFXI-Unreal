@@ -1,8 +1,11 @@
 import unreal as u
+import os
 from pathlib import Path
-d=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Saved/Sandy'
+region=os.getenv('RILL_REGION','Sandy')
+work=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Saved'/region
+d=work
 t=u.AssetImportTask()
-for k,v in dict(automated=True,save=True,replace_existing=True,filename=str(d/'District.glb'),destination_path='/Game/Sandy').items(): t.set_editor_property(k,v)
+for k,v in dict(automated=True,save=True,replace_existing=True,filename=str(d/'District.glb'),destination_path='/Game/'+region).items(): t.set_editor_property(k,v)
 u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
 for a in t.get_objects():
     if isinstance(a,u.StaticMesh):

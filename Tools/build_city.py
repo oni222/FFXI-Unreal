@@ -1,19 +1,25 @@
 import unreal as u
+import os,json
+from pathlib import Path
+region=os.getenv('RILL_REGION','Sandy')
+work=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Saved'/region
+parts=json.loads((work/'parts.json').read_text()) if region!='Sandy' else ['']*44
 V,R=u.Vector,u.Rotator
 levels=u.get_editor_subsystem(u.LevelEditorSubsystem)
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
 lib=u.EditorAssetLibrary
-level='/Game/Sandy/SouthernSanDoria'
+prefix='Zone'+dict(Sandy='230',Northern='231',West='100')[region]+'_'
+level='/Game/'+region+'/'+dict(Sandy='SouthernSanDoria',Northern='NorthernSanDoria',West='WestRonfaure')[region]
 if lib.does_asset_exist(level):
     assert levels.load_level(level)
     for a in actors.get_all_level_actors():
-        if a.get_actor_label().startswith('Zone230_'): actors.destroy_actor(a)
+        if a.get_actor_label().startswith(('Zone230_',prefix)): actors.destroy_actor(a)
 else: assert levels.new_level(level)
 def spawn(cls,name,pos=(0,0,0),rot=R()):
     a=actors.spawn_actor_from_class(cls,V(*pos),rot)
-    a.set_actor_label('Zone230_'+name)
+    a.set_actor_label(prefix+name)
     return a
-pawn=spawn(lib.load_blueprint_class('/Game/Player/BP_Hume'),'Hume',(0,4200,305),R(yaw=-90))
+pawn=spawn(lib.load_blueprint_class('/Game/Player/BP_Hume'),'Hume',dict(Sandy=(0,4200,305),Northern=(1,-3247,345),West=(-12588,27410,6575))[region],R(yaw=-90 if region=='Sandy' else 90))
 pawn.set_editor_property('auto_possess_player',u.AutoReceiveInput.PLAYER0)
 for i,(yaw,pitch,power) in enumerate([(32,-42,5.5),(-90,-26,3.8),(-80,-50,1.7)]):
     sun=spawn(u.DirectionalLight,str(i),(0,0,600),R(yaw=yaw,pitch=pitch))
@@ -29,20 +35,24 @@ ambient.set_mobility(u.ComponentMobility.MOVABLE)
 ambient.set_editor_property('real_time_capture',True)
 ambient.set_intensity(1.3)
 mel=u.MaterialEditingLibrary
-for part in range(44):
+surfaces={}
+for part in range(len(parts)):
     city=spawn(u.StaticMeshActor,'City'+str(part))
-    mesh=u.load_asset('/Game/Sandy/District/StaticMeshes/Part_'+str(part))
+    mesh=u.load_asset('/Game/'+region+'/District/StaticMeshes/Part_'+str(part))
     city.static_mesh_component.set_static_mesh(mesh)
     city.set_actor_scale3d(V(1,-1,1))
     slot=mesh.static_materials[0]
     i=0
     key=slot.material_interface.get_name()[2:]
-    asset='/Game/Sandy/Surface_'+key
-    mat=lib.load_asset(asset) if lib.does_asset_exist(asset) else u.AssetToolsHelpers.get_asset_tools().create_asset('Surface_'+key,'/Game/Sandy',u.Material,u.MaterialFactoryNew())
+    if key in surfaces:
+        city.static_mesh_component.set_material(0,surfaces[key])
+        continue
+    asset='/Game/'+region+'/Surface_'+key
+    mat=lib.load_asset(asset) if lib.does_asset_exist(asset) else u.AssetToolsHelpers.get_asset_tools().create_asset('Surface_'+key,'/Game/'+region,u.Material,u.MaterialFactoryNew())
     mel.delete_all_material_expressions(mat)
     mat.set_editor_property('two_sided',True)
     tex=mel.create_material_expression(mat,u.MaterialExpressionTextureSample,-450,0)
-    tex.set_editor_property('texture',u.load_asset('/Game/Sandy/District/Textures/T_'+key))
+    tex.set_editor_property('texture',u.load_asset('/Game/'+region+'/District/Textures/T_'+key))
     mp=u.MaterialProperty
     mel.connect_material_property(tex,'RGB',mp.MP_BASE_COLOR)
     mul=mel.create_material_expression(mat,u.MaterialExpressionMultiply,-220,200)
@@ -50,10 +60,12 @@ for part in range(44):
     mel.connect_material_expressions(tex,'RGB',mul,'A')
     mel.connect_material_property(mul,'',mp.MP_EMISSIVE_COLOR)
     mat.set_editor_property('blend_mode',u.BlendMode.BLEND_OPAQUE)
-    if key in ('hata','mark_01','ron_w01c','san_w01c'):
+    surface=parts[part].split()[-1] if parts[part] else key
+    if surface in ('ron_w01c','ron_w03c','ron_k01c','tak_w01c','ron_mark','san_hata','hata1','sh_w01c','guard_fl','uwa06a','san_mrk0','san_mrk1') or key in ('hata','mark_01','ron_w01c','san_w01c'):
         mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED)
         mel.connect_material_property(tex,'A',mp.MP_OPACITY_MASK)
     lib.save_loaded_asset(mat,False)
+    surfaces[key]=mat
     city.static_mesh_component.set_material(i,mat)
 for i in range(32):
     for prefix,typ in [('Body',u.SkeletalMeshActor),('Name',u.TextRenderActor)]:

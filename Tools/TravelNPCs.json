@@ -1,0 +1,30 @@
+{
+  "17723397": {
+    "name": "Guilerme",
+    "look": "010007031A101C201A301C401A50006000700000",
+    "animation": 0,
+    "files": {
+      "skeleton": "ROM/37/31.DAT",
+      "face": "ROM/37/43.DAT",
+      "head": "ROM/37/74.DAT",
+      "body": "ROM/37/111.DAT",
+      "hands": "ROM/38/25.DAT",
+      "waist": "ROM/38/58.DAT",
+      "legs": "ROM/38/87.DAT"
+    }
+  },
+  "17187490": {
+    "name": "Aaveleon",
+    "look": "010000031C101C201C301C401C50006000700000",
+    "animation": 0,
+    "files": {
+      "skeleton": "ROM/37/31.DAT",
+      "face": "ROM/37/36.DAT",
+      "head": "ROM/37/76.DAT",
+      "body": "ROM/37/111.DAT",
+      "hands": "ROM/38/27.DAT",
+      "waist": "ROM/38/58.DAT",
+      "legs": "ROM/38/89.DAT"
+    }
+  }
+}
