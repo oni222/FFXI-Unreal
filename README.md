@@ -1,5 +1,16 @@
 # Rill • Unreal Engine 5.9
 
+## Desktop client
+
+Double-click **FFXI Unreal - AirSkyBoat** on the Windows desktop. The shortcut starts the local server and opens the sign-in screen in Unreal. A cold server start can take several minutes. Only one local session runs at a time.
+
+1. Choose **Create account** on first launch. Use a unique local password, 8–31 printable ASCII characters without spaces.
+2. Choose **New character** to create a male Hume. Use one capital followed by 2–13 lowercase letters. The optional materials are for the starter quests.
+3. Choose your character's name to enter Southern San d'Oria. Subsequent launches use **Sign in**.
+4. Exit the client with Alt+F4. The server stays available for the next launch.
+
+Run 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Shortcut.ps1' in the project directory to recreate the shortcut after moving the project. The shortcut uses the pythonw executable bundled with UE 5.9. The plugin binary matches the UE build recorded in Plugins/RillLogin/Binaries/Win64/UnrealEditor.modules. For a different engine build, recompile the plugin from source using Build-Login.ps1. Play-Local.cmd remains available as the console fallback.
+
 ## Southern San d'Oria on local AirSkyBoat
 
 Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Play.cmd continues to run the offline training ground. Every Hume starts at the same gate approach (X 0, Z 42 in server coordinates). The movement bridge uses a separate test character inside xi_map. It does not update the saved world location or create a normal multiplayer session.

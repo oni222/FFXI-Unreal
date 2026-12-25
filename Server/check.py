@@ -159,13 +159,38 @@ def interactions(account,char):
 def check():
     name="qa"+secrets.token_hex(5)
     password=secrets.token_hex(12)
-    auth(name,password,True)
+    if '--menu' in sys.argv:
+        from desktop import Session
+        menu=Session()
+        assert menu.request('signup')[0]==1
+        assert menu.request('register',name,password)==[2,"",[]]
+        assert menu.request('back')[0]==0
+    else:
+        auth(name,password,True)
     try:
         account=auth(name,password)
         print("TLS sign-in passed",flush=True)
         try: auth(name,secrets.token_hex(12))
         except ValueError: pass
         else: raise RuntimeError("Invalid password accepted")
+        if '--menu' in sys.argv:
+            assert menu.request('login',name,password)==[2,"",[]]
+            for initial in ("A","B"):
+                assert menu.request('new')[0]==3
+                result=menu.request('create',initial+"test"+secrets.token_hex(6).translate(str.maketrans("0123456789","abcdefghij"))[:6],"0")
+                assert result[0]==2
+            assert len(result[2])==2
+            assert menu.request('1')[0]==6
+            try:
+                assert menu.link.char==max(roster(account))
+                for _ in range(10):
+                    menu.link.send()
+                    time.sleep(.1)
+                assert menu.link.actions
+                print("Menu registration, login, roster and selected Hume map session passed")
+            finally:
+                menu.link.close()
+            return
         for initial in ("A","B"):
             character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A")
         choices=roster(account)

@@ -18,3 +18,8 @@ if os.environ.get("RILL_CITY"):
         import route_test
         route_test.live=route_test.RouteTest(city_live.live)
         route_test.handle=unreal.register_slate_post_tick_callback(route_test.live.tick)
+
+if os.environ.get("RILL_PIPE"):
+    import unreal, rill_login
+    rill_login.live = rill_login.Login()
+    rill_login.handle = unreal.register_slate_post_tick_callback(rill_login.live.tick)

@@ -44,7 +44,7 @@ if __name__=="__main__" and sys.argv[1]=="build": build()
 def query(sql, db=None, user="root"):
     cmd=[binpath/"mariadb.exe",f"--defaults-file={home / (user+'.ini')}","-BN","--default-character-set=utf8mb4"]
     if db: cmd.append(db)
-    r=sp.run(cmd,input=sql.encode() if isinstance(sql,str) else sql,stdout=sp.PIPE,stderr=sp.PIPE)
+    r=sp.run(cmd,creationflags=sp.CREATE_NO_WINDOW,input=sql.encode() if isinstance(sql,str) else sql,stdout=sp.PIPE,stderr=sp.PIPE)
     if r.returncode:
         raise RuntimeError(r.stderr.decode(errors="replace").splitlines()[-1][:140])
     return r.stdout.decode().strip()

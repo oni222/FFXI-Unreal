@@ -30,3 +30,5 @@ __pycache__/
 *.kdbx
 **/credentials.json
 **/secrets.json
+/Plugins/RillLogin/Intermediate/
+/Plugins/RillLogin/Binaries/**/*.pdb
