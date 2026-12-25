@@ -9,6 +9,8 @@ class RouteTest:
         self.plan=[(230,17719386),(230,231),(231,'residents'),(231,17723397),(231,230),(230,17719386),
                    (230,17719328),(230,100),(100,'enemies'),(100,17187490),(100,230),(230,17719328),(230,0)]
         self.step=0
+        if 'RillFightTest' in u.SystemLibrary.get_command_line():
+            self.plan=[(230,100),(100,'fight'),(100,230),(230,0)]
         self.start=time.monotonic()
         self.ready=self.start+1
         self.key=None
@@ -30,6 +32,33 @@ class RouteTest:
         pawn=u.GameplayStatics.get_player_pawn(c.world,0)
         if not pawn: return
         loc=pawn.get_actor_location()
+        if target=='fight':
+            if not c.combat or not c.combat.last: return
+            hp,level,xp,swings,hits,bag=c.combat.last
+            if xp>0 and swings and hits:
+                u.log(f'RouteTest victory {xp} XP {swings} swings {hits} incoming {bag}')
+                self.plan.pop(0)
+                self.step=0
+                self.ready=now+3
+                return
+            if self.step==0:
+                self.subject=next((k for k,v in c.enemies.items() if v[0]=='Wild_Rabbit' and v[4]==100),None)
+                if not self.subject: return
+                self.step=1
+                self.ready=now+10
+            if self.step<=2:
+                x,y,h=c.enemies[self.subject][1]
+                pawn.set_actor_location_and_rotation(u.Vector(x-140,y,h+110),u.Rotator(yaw=0),False,True)
+                u.GameplayStatics.get_player_controller(c.world,0).set_control_rotation(u.Rotator(yaw=15,pitch=-15))
+                if now<self.ready: return
+                self.key='Tab' if self.step==1 else 'Z'
+                u.SystemLibrary.execute_console_command(c.world,'Input.+key '+self.key)
+                self.step+=1
+                self.ready=now+.5
+            elif c.combat.mode=='Hume_at00' and self.step==3:
+                u.SystemLibrary.execute_console_command(c.world,'Shot')
+                self.step=4
+            return
         if isinstance(target,str):
             if self.step==0:
                 rows=c.enemies if z==100 else read(c.path,z)

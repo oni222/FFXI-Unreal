@@ -280,4 +280,11 @@ function RillInteract(...)
     return "This interaction is not supported yet."
 end
 
+function RillBattle(player)
+    player:addListener("ATTACKED", "RILL_MELEE", function(target, attacker)
+        target:setLocalVar("RillAttacker", attacker:getID())
+        target:setLocalVar("RillIncoming", target:getLocalVar("RillIncoming")+1)
+    end)
+end
+
 return m

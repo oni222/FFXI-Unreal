@@ -24,6 +24,7 @@ class City:
         self.blends={}
         self.ground={}
         self.clock=0
+        self.combat=None
         shared={}
         manifest=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Tools/NPC230.json'
         records=json.loads(manifest.read_text())
@@ -60,7 +61,7 @@ class City:
             mesh=u.load_asset(base)
             idle=u.load_asset(base+'_idl0')
             folder=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_content_dir()))/'Residents'/model
-            clips={s:u.load_asset(base+'_'+s) for s in ('wlk0','run0','btl0','cor0') if (folder/(model+'_'+s+'.uasset')).exists()}
+            clips={s:u.load_asset(base+'_'+s) for s in ('wlk0','run0','btl0','cor0','at00') if (folder/(model+'_'+s+'.uasset')).exists()}
             self.assets[model]=(mesh,idle,clips)
             u.log(f"Resident {key} -> {model} idle={bool(idle)} clips={list(clips)}")
         mesh,idle,clips=self.assets[model]
@@ -73,6 +74,8 @@ class City:
         self.step[key]=(max(0,remaining-.1),speed)
         motion=idle
         if enemy and enemy[4]==0: motion=clips.get('cor0',idle)
+        elif enemy and self.combat and 'at00' in clips and self.clock-self.combat.attacks.get(key,-100)<clips['at00'].get_play_length():
+            motion=clips['at00']
         elif remaining:
             motion=(clips.get('run0') if speed>95 else None) or clips.get('wlk0') or clips.get('run0') or idle
         elif enemy and enemy[5]==1: motion=clips.get('btl0',idle)
@@ -83,7 +86,7 @@ class City:
             self.assigned[i]=key
             self.used.pop(i,None)
         if self.used.get(i)!=motion:
-            c.play_animation(motion,True)
+            c.play_animation(motion,motion!=clips.get('at00'))
             self.used[i]=motion
         return True
 
@@ -101,6 +104,12 @@ class City:
         if self.slots and self.talk:
             if self.travel.tick(self): return
             self.talk.tick(self.world)
+            if self.travel.zone==100:
+                if not self.combat:
+                    from city_combat import Combat
+                    self.combat=Combat(self.path.parent)
+                self.combat.tick(self)
+            else: self.combat=None
         self.next-=dt
         if self.next>0: return
         self.next=.1
@@ -179,4 +188,4 @@ class City:
             text=label.get_component_by_class(u.TextRenderComponent)
             text.set_world_size(16)
             text.set_text_render_color(u.Color(255,177,104,255) if enemy else u.Color(255,255,255,255))
-            text.set_text(('> ' if self.talk and key==self.talk.target else '')+name.replace('_',' '))
+            text.set_text(('> ' if (self.talk and key==self.talk.target) or (self.combat and key==self.combat.target) else '')+name.replace('_',' '))

@@ -36,6 +36,53 @@ def interactions(account,char):
         assert response[:2]==['travel',str(end)]
         assert list(map(float,response[2:5]))==gates[start,end]
     try:
+        if '--aggro' in sys.argv:
+            import math
+            travel(230,100)
+            for _ in range(240):
+                rows=(server/'rill-mobs-100.tsv').read_text().splitlines()
+                orc=next((r.split() for r in rows if 'Orcish_Fodder' in r),None)
+                if orc:
+                    x,y,z,rotation=map(float,orc[1:5])
+                    angle=-rotation*math.pi/128
+                    link.x,link.y,link.z=(x+math.cos(angle))*100,(z+math.sin(angle))*100,-y*100
+                link.send()
+                time.sleep(.1)
+                try: state=(server/'rill-battle.tsv').read_text().split()
+                except OSError: continue
+                if len(state)>9 and int(state[8])>0:
+                    print("Incoming attack without engaging",state[:9])
+                    assert int(state[5])==0 and int(state[6])==0
+                    travel(100,230)
+                    return
+            raise AssertionError("No aggression")
+        if '--combat' in sys.argv:
+            travel(230,100)
+            def rabbit():
+                return next(r.split() for r in (server/'rill-mobs-100.tsv').read_text().splitlines() if 'Wild_Rabbit' in r)
+            for _ in range(100): link.send(); time.sleep(.1)
+            mob=rabbit()
+            n=int(mob[0])
+            coords[n]=list(map(float,mob[1:4]))
+            coords[n][0]-=1
+            link.x,link.y,link.z=coords[n][0]*100,coords[n][2]*100,-coords[n][1]*100
+            for _ in range(4): link.send(); time.sleep(.1)
+            assert ask(n,4)==['Engaged']
+            last=None
+            for _ in range(900):
+                link.send()
+                time.sleep(.1)
+                state=(server/'rill-battle.tsv').read_text().split()
+                if state and state!=last:
+                    print(state,flush=True)
+                    last=state
+                    if int(state[4])>0:
+                        time.sleep(3)
+                        print((server/'rill-battle.tsv').read_text())
+                        travel(100,230)
+                        return
+                    if int(state[1])<=0: break
+            raise AssertionError("No XP")
         assert ask(17719298,far=True)==['Move closer']
         assert ask(17719298)==['event','582']
         assert ask(17719299)==['event','581']
@@ -126,11 +173,18 @@ def check():
         char=max(choices)
         print("Selected second Hume",flush=True)
         assert char not in roster(account+1)
-        if '--talk' in sys.argv: interactions(account,char)
+        if '--combat' in sys.argv:
+            sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
+            interactions(account,char)
+        elif '--aggro' in sys.argv: interactions(account,char)
+        elif '--talk' in sys.argv: interactions(account,char)
         elif len(sys.argv)>2:
+            if "--fight" in sys.argv: sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
             states=play(sys.argv[1],sys.argv[2],account,char,True)
             import os
-            if '--travel' in sys.argv:
+            if "--fight" in sys.argv:
+                assert int(sql(f"SELECT war FROM char_exp WHERE charid={char}"))>0
+            elif "--travel" in sys.argv:
                 assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=65535")=='200'
                 assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=12832")=='1'
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid IN (600,601)")=='0'
@@ -148,6 +202,7 @@ def check():
                 assert len(link.actions)==4
             finally: link.close()
     finally:
+        if any(arg in sys.argv for arg in ("--combat","--aggro","--fight")): time.sleep(5)
         # Remove only rows created for this randomly named test account.
         aid=sql(f"SELECT id FROM accounts WHERE login='{name}'")
         if aid.isdigit():

@@ -1,0 +1,124 @@
+"""Client presentation only. AirSkyBoat owns engagement, hits and rewards."""
+import math
+import time
+from collections import Counter
+import unreal as u
+
+
+class Combat:
+    def __init__(self, folder):
+        self.path = folder / "rill-battle.tsv"
+        self.keys = {}
+        for name in ("Tab", "Z"):
+            key = u.Key()
+            key.import_text(name)
+            self.keys[name] = key
+        self.held = set()
+        self.target = self.active = self.last = self.mode = None
+        self.swing_end = self.notice_end = self.request = 0
+        self.attacks = {}
+        self.clips = {}
+
+    def message(self, city, line):
+        self.notice = line
+        self.notice_end = city.clock + 6
+        u.log("RillBattle " + line)
+
+    def tick(self, city):
+        pawn = u.GameplayStatics.get_player_pawn(city.world, 0)
+        pc = u.GameplayStatics.get_player_controller(city.world, 0)
+        if not pawn or not pc:
+            return
+        down = {k for k,v in self.keys.items() if pc.is_input_key_down(v)}
+        pressed, self.held = down-self.held, down
+        try:
+            if time.time()-self.path.stat().st_mtime > 3:
+                raise ValueError()
+            fields = self.path.read_text().split()
+            if len(fields)<10 or fields[-1] != 'END':
+                return
+            cid,hp,maximum,level,xp,tid,swings,attacker,incoming = map(int,fields[:9])
+            bag = Counter()
+            for pair in fields[9:-1]:
+                item,amount = pair.split(':')
+                bag[item] += int(amount)
+        except (OSError,ValueError):
+            u.SystemLibrary.print_string(city.world,"Waiting for map server",True,False,u.LinearColor(1,.5,.2,1),.25,'Battle')
+            return
+        talk = city.talk
+        now = city.clock
+        if self.request:
+            try:
+                reply = talk.file.read_text().strip().split('\t')
+                if reply[0]==str(self.request) and reply[-1]=='END':
+                    self.message(city,reply[2])
+                    self.request=0
+            except OSError:
+                pass
+            if self.request and now>self.deadline:
+                self.message(city,"No combat reply")
+                self.request=0
+        if self.last:
+            old_hp,old_level,old_xp,old_swings,old_hits,old_bag = self.last
+            changes=[]
+            if hp<old_hp: changes.append(f'-{old_hp-hp} HP')
+            if level>old_level: changes.append(f'Level {level}!')
+            elif xp>old_xp: changes.append(f'+{xp-old_xp} XP')
+            for item,count in (bag-old_bag).items():
+                changes.append(f'+{count} '+('gil' if item=='65535' else talk.item(item)))
+            if changes: self.message(city,'    '.join(changes))
+            if swings!=old_swings:
+                self.swing_end=now+1.64
+                u.log('RillBattle swing '+str(swings))
+            if incoming!=old_hits:
+                self.attacks[attacker]=now
+                if not tid: self.target=attacker
+                u.log('RillBattle incoming '+str(attacker))
+        self.last=hp,level,xp,swings,incoming,bag
+        here=pawn.get_actor_location()
+        origin=here.x,here.y,here.z
+        nearby=sorted((math.dist(origin,m[1]),key) for key,m in city.enemies.items()
+                      if m[4] and key in city.assigned.values() and math.dist(origin,m[1])<2500)
+        ids=[key for _,key in nearby]
+        self.active=(4196<<12)+tid if tid else None
+        if tid:
+            self.target=self.active
+        elif self.target not in ids:
+            self.target=None
+        if not tid and ids and 'Tab' in pressed:
+            self.target=ids[(ids.index(self.target)+1)%len(ids)] if self.target else ids[0]
+        if hp>0 and 'Z' in pressed and not self.request and not talk.wait:
+            if not self.target and ids: self.target=ids[0]
+            if self.target:
+                talk.seq+=1
+                self.request=talk.seq
+                self.deadline=now+3
+                u.log(f'RillTalk {talk.seq} {self.target} {5 if tid else 4} 0')
+        mob=city.enemies.get(self.target)
+        label='[Tab] Target   [Z] Attack nearest'
+        if mob:
+            name,pos,_,_,pct,_=mob
+            distance=math.dist(pos,origin)/100
+            label=f"{name.replace('_',' ')}  {pct}%  {distance:.1f} m   "
+            label+=('[Z] Disengage' if tid else '[Tab] Next   [Z] Attack')
+            if tid and hp>0:
+                pawn.set_actor_rotation(u.Rotator(yaw=math.degrees(math.atan2(pos[1]-here.y,pos[0]-here.x))),False)
+                if distance>3: label+='   Move closer'
+        mode=None
+        if hp<=0:
+            mode='A_Death_ded0'
+            label='KO   Close the game and log back in to return to town'
+            if self.mode!=mode: pawn.character_movement.disable_movement()
+        elif now<self.swing_end: mode='Hume_at00'
+        elif tid and pawn.get_velocity().length()<5: mode='Hume_btl0'
+        if self.mode!=mode:
+            if mode:
+                if mode not in self.clips:
+                    self.clips[mode]=u.load_asset('/Game/HumePolished/Actions/'+mode)
+                pawn.mesh.play_animation(self.clips[mode],mode=='Hume_btl0')
+            else:
+                pawn.mesh.set_animation_mode(u.AnimationMode.ANIMATION_BLUEPRINT)
+            self.mode=mode
+        line=f'Lv {level}   HP {hp}/{maximum}   XP {xp}    |    '+label
+        if now<self.notice_end: line+='\n'+self.notice
+        u.SystemLibrary.print_string(city.world,line,True,False,u.LinearColor(1,.84,.52,1),.18,'Battle')

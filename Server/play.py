@@ -74,7 +74,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:177[0-9]{5}|17187490) [0123] [0-9]{1,3})$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:177[0-9]{5}|1718[0-9]{4}) [012345] [0-9]{1,3})$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -130,6 +130,7 @@ def play(editor,project,account,char,test=False):
     if dialogue_test: args.remove('-HumeTest')
     route_test=test and '--travel' in sys.argv
     if route_test: args=args[:args.index('-RillLocal')+1]+['-RillRouteTest','-unattended','-nosound','-ExecCmds=t.MaxFPS 30']
+    if route_test and "--fight" in sys.argv: args.append("-RillFightTest")
     travelled=False
     start=time.monotonic()
     displayed=False
@@ -139,7 +140,7 @@ def play(editor,project,account,char,test=False):
                 for line in game.stdout:
                     if route_test:
                         if 'RouteTest complete' in line: travelled=True
-                        if 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
+                        if 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
                         if time.monotonic()-start>180: raise TimeoutError("Route test timed out")
                     if dialogue_test and "LogPython: RillDisplayed 17719298 582" in line: displayed=True
                     if test and ("LogPython: Error" in line or "RillTalk " in line): print(line.strip())
