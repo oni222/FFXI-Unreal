@@ -43,7 +43,7 @@ class Combat:
                 item,amount = pair.split(':')
                 bag[item] += int(amount)
         except (OSError,ValueError):
-            u.SystemLibrary.print_string(city.world,"Waiting for map server",True,False,u.LinearColor(1,.5,.2,1),.25,'Battle')
+            u.RillLogin.message_line(2,"Waiting for map server")
             return
         talk = city.talk
         if city.menu.tab: pressed.clear()
@@ -129,4 +129,4 @@ class Combat:
             self.mode=mode
         line=f'Lv {level}   HP {hp}/{maximum}   XP {xp}    |    '+label
         if now<self.notice_end: line+='\n'+self.notice
-        u.SystemLibrary.print_string(city.world,line,True,False,u.LinearColor(1,.84,.52,1),.18,'Battle')
+        u.RillLogin.message_line(2,line)

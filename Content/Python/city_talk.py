@@ -131,4 +131,4 @@ class Talk:
             if self.quest:
                 title+='     |     '+self.quest
                 if self.index+4>=len(self.lines): hint='[Enter] Accept quest    [Q] Decline'
-        u.SystemLibrary.print_string(world,'\n'.join([title,*body,hint]),True,False,u.LinearColor(1,.87,.48,1),.12,'RillDialogue')
+        u.RillLogin.message_line(0,'\n'.join([title,*body,hint]))

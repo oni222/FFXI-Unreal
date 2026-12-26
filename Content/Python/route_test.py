@@ -61,7 +61,16 @@ class RouteTest:
             if not self.gear_steps:
                 self.plan.pop(0)
                 return
-            step=self.gear_steps.pop(0)
+            # Acknowledgement can precede the next server inventory snapshot.
+            step=self.gear_steps[0]
+            if step in ('sword','unarmed','removed','equipped'):
+                if getattr(self,'awaiting',None)!=step:
+                    self.awaiting=step
+                    self.timeout=now+3
+                slot=0 if step in ('sword','unarmed') else 5
+                if (slot in p.equipment)!=(step in ('sword','equipped')) and now<self.timeout: return
+                self.awaiting=None
+            self.gear_steps.pop(0)
             if step=='shot':
                 u.SystemLibrary.execute_console_command(c.world,'Shot showui')
                 self.ready=now+.35

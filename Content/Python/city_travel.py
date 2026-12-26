@@ -93,5 +93,5 @@ class Travel:
             self.dest=nearest[0]
             self.wait=time.monotonic()+8
             u.log(f'RillTalk {talk.seq} 17719296 3 {self.dest}')
-        u.SystemLibrary.print_string(city.world,hint,True,False,u.LinearColor(.55,.9,1,1),.18,'RillGate')
+        u.RillLogin.message_line(1,hint)
         return bool(self.wait)

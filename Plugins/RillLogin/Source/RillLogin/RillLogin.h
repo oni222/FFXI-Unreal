@@ -19,5 +19,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void CharacterPanel(const FString& Title, const FString& Heading, const TArray<FString>& Rows, int32 Selected, const TArray<FString>& Info, const FString& Footer, const FString& Action);
     UFUNCTION(BlueprintCallable, Category="Rill")
+    static void MessageLine(int32 Channel, const FString& Text);
+    UFUNCTION(BlueprintCallable, Category="Rill")
     static void Vitals(const FString& Name, const TArray<int32>& Values);
 };

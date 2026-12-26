@@ -1,5 +1,9 @@
 #include "RillLogin.h"
 #include "Engine/Engine.h"
+#include "Engine/Texture2D.h"
+#include "ImageUtils.h"
+#include "Widgets/Images/SImage.h"
+#include "Brushes/SlateNoResource.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -22,6 +26,72 @@ namespace RillUI
     static TSharedPtr<SCheckBox> Materials;
     static TArray<FString> Pending;
     static const FLinearColor Gold(.97f,.72f,.35f), Pale(.77f,.87f,.93f);
+    static FSlateBrush Art(const TCHAR* Name,int W,int H,float Margin=0)
+    {
+        FString Path=FPaths::ProjectPluginsDir()/TEXT("RillLogin/Resources")/(FString(Name)+TEXT(".png"));
+        UTexture2D* Tex=FImageUtils::ImportFileAsTexture2D(Path);
+        FSlateBrush B;
+        if (!Tex) return *FCoreStyle::Get().GetBrush("WhiteBrush");
+        Tex->AddToRoot();
+        B.SetResourceObject(Tex);
+        B.ImageSize=FVector2f(W,H);
+        B.DrawAs=Margin?ESlateBrushDrawType::Box:ESlateBrushDrawType::Image;
+        B.Margin=FMargin(Margin);
+        return B;
+    }
+    static const FSlateBrush* Paper()
+    {
+        static FSlateBrush B=[](){
+            auto Bg=Art(TEXT("newtex"),128,128);
+            Bg.Tiling=ESlateBrushTileType::Both;
+            return Bg;
+        }();
+        return &B;
+    }
+    static TSharedRef<SWidget> Window(TSharedRef<SWidget> Contents,FMargin Padding)
+    {
+        static FSlateBrush Edge=Art(TEXT("corner"),32,32,.24f);
+        return SNew(SBorder).BorderImage(Paper()).Padding(0)
+            [SNew(SBorder).BorderImage(&Edge).Padding(Padding)[Contents]];
+    }
+    static const FButtonStyle* Controls(bool Row=false)
+    {
+        static FButtonStyle Buttons=[](){
+            auto B=Art(TEXT("buttonto"),64,20,.19f);
+            B.SetUVRegion(FBox2f(FVector2f(0,.5f),FVector2f(1,.75f)));
+            auto H=B,P=B;
+            H.TintColor=FLinearColor(1.6f,1.6f,1.6f);
+            P.TintColor=FLinearColor(.65f,.65f,.65f);
+            return FButtonStyle().SetNormal(B).SetHovered(H).SetPressed(P);
+        }();
+        static FButtonStyle Lines=[](){
+            FSlateBrush H=*FCoreStyle::Get().GetBrush("WhiteBrush");
+            H.TintColor=FLinearColor(.5f,.7f,1,.22f);
+            return FButtonStyle().SetNormal(FSlateNoResource()).SetHovered(H).SetPressed(H);
+        }();
+        return Row?&Lines:&Buttons;
+    }
+    static const FEditableTextBoxStyle* InputStyle()
+    {
+        static FEditableTextBoxStyle Fields=[](){
+            auto Style=FCoreStyle::Get().GetWidgetStyle<FEditableTextBoxStyle>("NormalEditableTextBox");
+            auto Edge=Art(TEXT("itemslot"),32,32,.18f);
+            return Style.SetBackgroundImageNormal(Edge).SetBackgroundImageFocused(Edge)
+                .SetBackgroundImageHovered(Edge).SetForegroundColor(FLinearColor::White);
+        }();
+        return &Fields;
+    }
+    static const FProgressBarStyle* Gauge()
+    {
+        static FProgressBarStyle Style=[](){
+            auto B=Art(TEXT("gauge"),64,8);
+            B.SetUVRegion(FBox2f(FVector2f(.31f,.125f),FVector2f(1,.25f)));
+            auto Dark=B;
+            Dark.TintColor=FLinearColor(.19f,.19f,.25f);
+            return FProgressBarStyle().SetBackgroundImage(Dark).SetFillImage(B);
+        }();
+        return &Style;
+    }
     static FReply Submit(FString Action)
     {
         if (!Pending.IsEmpty()) return FReply::Handled();
@@ -40,14 +110,14 @@ namespace RillUI
     }
     static TSharedRef<SWidget> Label(FString Text,int32 Size,FLinearColor Color,bool Bold=false)
     {
-        return SNew(STextBlock).Text(FText::FromString(Text)).ColorAndOpacity(Color)
+        return SNew(STextBlock).Text(FText::FromString(Text)).ColorAndOpacity(Color).ShadowOffset(FVector2D(1,1)).ShadowColorAndOpacity(FLinearColor::Black)
         .Font(FCoreStyle::GetDefaultFontStyle(Bold?TEXT("Bold"):TEXT("Regular"),Size)).AutoWrapText(true);
     }
     static TSharedRef<SWidget> Button(FString Text,FString Action,bool Primary=false)
     {
-        return SNew(SButton).ButtonColorAndOpacity(Primary?FLinearColor(.09f,.44f,.49f):FLinearColor(.08f,.15f,.22f))
-        .ContentPadding(FMargin(15,10)).OnClicked_Lambda([Action](){return Submit(Action);})
-        [Label(Text,13,FLinearColor::White,true)];
+        return SNew(SButton).ButtonStyle(Controls()).HAlign(HAlign_Center)
+        .ContentPadding(FMargin(14,5)).OnClicked_Lambda([Action](){return Submit(Action);})
+        [Label(Text,12,Primary?FLinearColor::White:Pale,true)];
     }
     static void Clear()
     {
@@ -85,13 +155,13 @@ void URillLogin::Present(int32 Page,const FString& Message,const TArray<FString>
     if (Page==0 || Page==1 || Page==3)
     {
         Add(Label(Page==3?TEXT("Character name"):TEXT("Account name"),11,Pale,true),18);
-        Add(SAssignNew(User,SEditableTextBox).Text(FText::FromString(Previous))
+        Add(SAssignNew(User,SEditableTextBox).Style(InputStyle()).Text(FText::FromString(Previous))
             .HintText(FText::FromString(Page==3?TEXT("Rowan"):TEXT("3-15 letters, digits or _")))
             .Font(FCoreStyle::GetDefaultFontStyle("Regular",14)).Padding(FMargin(10,8)),5);
         if (Page<2)
         {
             Add(Label(TEXT("Password"),11,Pale,true));
-            Add(SAssignNew(Pass,SEditableTextBox).IsPassword(true).AllowContextMenu(false)
+            Add(SAssignNew(Pass,SEditableTextBox).Style(InputStyle()).IsPassword(true).AllowContextMenu(false)
                 .Font(FCoreStyle::GetDefaultFontStyle("Regular",14)).Padding(FMargin(10,8))
                 .OnTextCommitted_Lambda([Page](const FText&,ETextCommit::Type How){
                     if (How==ETextCommit::OnEnter) Submit(Page?TEXT("register"):TEXT("login"));
@@ -128,8 +198,7 @@ void URillLogin::Present(int32 Page,const FString& Message,const TArray<FString>
     Root=SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.005f,.014f,.025f,.34f))
         .HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(FMargin(55,12))
         [SNew(SBox).WidthOverride(395)
-            [SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.012f,.03f,.055f,.97f))
-            .Padding(FMargin(30,25))[Panel]]];
+            [Window(Panel,FMargin(26,20))]];
     View->AddViewportWidgetContent(Root.ToSharedRef(),5000);
     FInputModeUIOnly Mode;
     Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
@@ -173,15 +242,14 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values)
         [SNew(SHorizontalBox)
             +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(29)[Label(Tags[i],10,Colors[i],true)]]
             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
-            [SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Percent(Amount).FillColorAndOpacity(Colors[i])]]
+            [SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Style(Gauge()).Percent(Amount).FillColorAndOpacity(Colors[i])]]
             +SHorizontalBox::Slot().AutoWidth().Padding(10,0,0,0)
             [SNew(SBox).WidthOverride(99).HAlign(HAlign_Right)[Label(FString::Printf(TEXT("%d / %d"),Value,Limit),10,Pale)]]];
     }
     Bars->AddSlot().AutoHeight().Padding(0,7,0,0)[Label(TEXT("M   Menu      I   Items      K   Gear      P   Status"),9,Pale)];
     Hud=SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom)
         .Padding(FMargin(22))[SNew(SBox).WidthOverride(340)
-        [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-        .BorderBackgroundColor(FLinearColor(.008f,.025f,.052f,.91f)).Padding(FMargin(16,11))[Bars]]];
+        [Window(Bars,FMargin(14,10))]];
     View->AddViewportWidgetContent(Hud.ToSharedRef(),200);
 }
 
@@ -205,10 +273,12 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
     for (int32 i=0;i<Rows.Num();++i)
     {
         const bool Active=i==Selected;
-        List->AddSlot().AutoHeight().Padding(0,1)
-        [SNew(SButton).ContentPadding(FMargin(10,6)).OnClicked_Lambda([i](){return Submit(FString::FromInt(i));})
-            .ButtonColorAndOpacity(Active?FLinearColor(.08f,.49f,.55f):FLinearColor(.09f,.17f,.25f))
-            [Label(Rows[i],11,Active?FLinearColor::White:Pale,Active)]];
+        static FSlateBrush Hand=Art(TEXT("yubi"),26,26);
+        List->AddSlot().AutoHeight()
+        [SNew(SButton).ButtonStyle(Controls(true)).ContentPadding(FMargin(1,1)).OnClicked_Lambda([i](){return Submit(FString::FromInt(i));})
+            [SNew(SHorizontalBox)
+            +SHorizontalBox::Slot().AutoWidth()[SNew(SImage).Image(&Hand).Visibility(Active?EVisibility::HitTestInvisible:EVisibility::Hidden)]
+            +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Label(Rows[i],12,Active?FLinearColor::White:Pale,Active)]]];
     }
     auto Detail=SNew(SVerticalBox);
     for (int32 i=0;i<Info.Num();++i)
@@ -226,8 +296,7 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(8,0)[Label(Footer,10,Gold)]];
     Body->AddSlot().AutoHeight()[Label(TEXT("Arrows   Browse     Enter   Select     Q   Back     M   Close"),10,Pale)];
     Root=SNew(SBox).HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(FMargin(32,8))
-        [SNew(SBox).WidthOverride(700)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-        .BorderBackgroundColor(FLinearColor(.009f,.024f,.053f,.97f)).Padding(FMargin(23,19))[Body]]];
+        [SNew(SBox).WidthOverride(700)[Window(Body,FMargin(18,15))]];
     View->AddViewportWidgetContent(Root.ToSharedRef(),5000);
     FInputModeGameAndUI Mode;
     Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
@@ -270,5 +339,41 @@ void URillLogin::Outfit(USkeletalMeshComponent* Driver, const TArray<USkeletalMe
         Part->SetSkeletalMesh(Pieces[Index]);
         Part->SetLeaderPoseComponent(Driver,true,false);
         Part->SetHiddenInGame(false);
+    }
+}
+
+void URillLogin::MessageLine(int32 Channel,const FString& Text)
+{
+    using namespace RillUI;
+    UGameViewportClient* View=GEngine->GameViewport;
+    if (!View || Channel<0 || Channel>2) return;
+    struct FMessage
+    {
+        TSharedPtr<SWidget> Frame;
+        TSharedPtr<STextBlock> Line;
+        double Expiry=0;
+        FString Last;
+    };
+    static FMessage Messages[3];
+    auto& Entry=Messages[Channel];
+    if (!Entry.Frame)
+    {
+        auto Line=SAssignNew(Entry.Line,STextBlock)
+            .Font(FCoreStyle::GetDefaultFontStyle("Regular",12))
+            .ColorAndOpacity(FLinearColor::White).AutoWrapText(true)
+            .ShadowOffset(FVector2D(1,1)).ShadowColorAndOpacity(FLinearColor::Black);
+        Entry.Frame=SNew(SBox).HAlign(Channel==0?HAlign_Left:HAlign_Right)
+            .VAlign(Channel==0?VAlign_Bottom:VAlign_Top)
+            .Padding(FMargin(22,Channel==2?96:22,22,22))
+            .Visibility_Lambda([Channel](){return FPlatformTime::Seconds()<Messages[Channel].Expiry?
+                EVisibility::HitTestInvisible:EVisibility::Collapsed;})
+            [SNew(SBox).WidthOverride(Channel==0?620:360)[Window(Line,FMargin(14,10))]];
+        View->AddViewportWidgetContent(Entry.Frame.ToSharedRef(),190);
+    }
+    Entry.Expiry=Text.IsEmpty()?0:FPlatformTime::Seconds()+.25;
+    if (Text!=Entry.Last)
+    {
+        Entry.Line->SetText(FText::FromString(Text));
+        Entry.Last=Text;
     }
 }
