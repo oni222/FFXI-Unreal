@@ -14,6 +14,7 @@ class Wardrobe:
         if not world or not player: return
         pawn=u.GameplayStatics.get_player_pawn(world,0)
         if not pawn: return
+        u.RillLogin.player_view(pawn,player.name)
         keys=[self.data['base'].get(str(i)) for i in range(9)]
         keys[3]='Face'
         skill=0

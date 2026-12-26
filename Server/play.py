@@ -64,9 +64,27 @@ def gear_catalog():
     temp.replace(server/"rill-gear.json")
 
 
+def status_catalog(char):
+    """Read-only login snapshot for the selected local character."""
+    import json
+    cid=int(char)
+    def rows(table,cols):
+        return [list(map(int,s.split())) for s in sql(f"SELECT {cols} FROM {table} WHERE charid={cid}").splitlines() if s.strip()]
+    jobs='war mnk whm blm rdm thf pld drk bst brd rng sam nin drg smn blu cor pup dnc sch geo run'.split()
+    levels=rows('char_jobs',','.join(jobs))
+    points=rows('char_points','sandoria_cp,bastok_cp,windurst_cp,beastman_seal,kindred_seal,kindred_crest,high_kindred_crest,sacred_kindred_crest')
+    data={'id':cid,'jobs':levels[0] if levels else [],'skills':dict(rows('char_skills','skillid,value')),
+          'points':points[0] if points else [],'storage':rows('char_inventory','location,itemid,quantity'),
+          'time':rows('chars','playtime')[0][0]}
+    temp=server/'rill-status.tmp'
+    temp.write_text(json.dumps(data),encoding='ascii')
+    temp.replace(server/'rill-status.json')
+
+
 def admit(account,char):
     if char not in roster(account): raise ValueError("Choose a Hume from this account")
     gear_catalog()
+    status_catalog(char)
     routes=sql("SELECT fromzone,tozone,tox,toy,toz,rotation FROM zonelines WHERE (fromzone=230 AND tozone IN (100,231)) OR (tozone=230 AND fromzone IN (100,231))")
     if len(routes.splitlines())!=4: raise RuntimeError("Missing AirSkyBoat zone links")
     (server/"rill-zones.tsv").write_text(routes+"\n",encoding="ascii")
@@ -170,7 +188,7 @@ def play(editor,project,account,char,test=False):
             except BaseException:
                 game.terminate()
                 raise
-        if game.returncode or not link.actions: raise RuntimeError("Unreal session did not complete normally")
+        if game.returncode or not link.actions: raise RuntimeError(f"Unreal exited with {game.returncode} after {len(link.actions)} movement states")
         if dialogue_test and not displayed: raise RuntimeError("Missing guard dialogue")
         if route_test and not travelled: raise RuntimeError("Route not completed")
         return link.actions

@@ -2,7 +2,27 @@
 import unreal as u
 from character_state import LocalPlayer, ATTRIBUTES, SLOTS, JOBS
 
-SIZE=8
+SIZE=10
+GRID=[0,1,2,3,4,9,11,12,5,6,13,14,15,10,7,8]
+PAGES=['Status|Equipment|Magic|Items|Synthesis|Abilities|Party|Trade|Search|Linkshell|Region Info|Mog House'.split('|'),
+       'Missions|Quests|Key Items|View House|Bazaar|Macros|Config|Help Desk|Current Time|Communication|Shut Down|Log Out'.split('|')]
+SUB={'Status':'Profile|Job Levels|Master Levels|Combat Skl.|Magic Skl.|Craft Skl.|Currencies|Currencies 2|Unity|Play Time|Merit Points|Job Points'.split('|'),
+     'Missions':'Nations|Zilart|Promathia|Aht Urhgan|Altana|Adoulin|Add-ons'.split('|'),
+     'View House':['Mog Safe','Mog Safe 2','Storage','Mog Locker','Mog Satchel','Mog Sack','Mog Case','Mog Wardrobe']+[f'Mog Wardrobe {i}' for i in range(2,9)]}
+HELP={'Status':'View your character status.','Equipment':'Equip weapons and armor.','Items':'Select an item.',
+      'Missions':'View list of current missions.','View House':'View storage options.',
+      'Job Levels':'View current job levels.','Profile':'View your profile.','Currencies':'View current gil.',
+      'Current Time':'View local time.','Shut Down':'Exit the game.'}
+
+def sidebar(p,xp):
+    h,mx,m,mm,t,_,exp,limit=p.vitals
+    lines=['Status',p.name,f'Lv{p.level}  {JOBS[p.job]}']
+    if p.sub: lines.append(f'Lv{p.sublevel}  {JOBS[p.sub]}')
+    lines.extend([f'HP   {h}/{mx}',f'MP   {m}/{mm}',f'TP   {t}'])
+    lines.extend(f'{k}       {v}' for k,v in zip(ATTRIBUTES[:7],p.attributes))
+    lines+=['',f'Level {p.level}',f'EXP  {exp:,}',f'NEXT  {limit:,}'] if xp else ['', 'Current Gil',f'{p.gil:,} G']
+    return chr(10).join(lines)
+
 TABS=('Status','Inventory','Equipment')
 
 
@@ -10,6 +30,10 @@ class Menu:
     def __init__(self,folder):
         self.source=LocalPlayer(folder)
         self.player=self.tab=self.detail=self.confirm=self.view=self.hud=None
+        self.page=self.storage_page=0
+        import json
+        try: self.snapshot=json.loads((self.source.path.parent/'rill-status.json').read_text())
+        except (OSError,ValueError): self.snapshot={}
         self.index=self.poll=self.pending=self.until=0
         self.held=set()
         self.keys={}
@@ -26,14 +50,14 @@ class Menu:
         self.tab=tab
         self.until=0
         self.detail=self.confirm=self.view=None
-        self.index=0
+        self.index=self.storage_page=0
+
+    def entries_for_bag(self,p,name):
+        return [(it.slot,name(str(it.id))+(f'  {it.count}' if it.count>1 else '')) for it in p.inventory.values()]
 
     def entries(self,p,name):
-        if self.tab=='Status':
-            return [(i,f'{key}     {p.attributes[i]}') for i,key in enumerate(ATTRIBUTES)]
         if self.tab=='Inventory':
-            return [(it.slot, ('* ' if p.worn(it) is not None else '')+name(str(it.id))+f'   x{it.count}')
-                    for it in p.inventory.values()]
+            return self.entries_for_bag(p,name)
         if self.detail is not None:
             return [(0,'Remove current item')] * int(self.detail in p.equipment) + [
                 (it.slot,name(str(it.id))) for it in p.inventory.values()
@@ -43,10 +67,6 @@ class Menu:
 
     def describe(self,p,key,name):
         summary=[f'{p.gil:,} gil',f'Inventory   {len(p.inventory)} / {p.capacity}']
-        if self.tab=='Status':
-            h,hmax,m,mmax,t,_,xp,limit=p.vitals
-            return [p.title, f'HP   {h} / {hmax}     MP   {m} / {mmax}',f'TP   {t} / 3000',
-                    f'Experience   {xp:,} / {limit:,}',f'Next level   {max(0,limit-xp):,} XP',*summary],''
         if key is None: return ['No items available',*summary],''
         if self.tab=='Equipment' and self.detail is None:
             gear=p.equipment.get(key)
@@ -66,6 +86,67 @@ class Menu:
         if p.level<it.level or JOBS[p.job] not in jobs: return info+['Job or level requirement not met'],''
         return info,'Equip'
 
+    def commands(self,p,pc,key,name):
+        rows=PAGES[self.page] if self.tab=='Commands' else SUB[self.tab]
+        if key in ('Left','Right') and self.tab=='Commands':
+            self.page=1-self.page
+            self.index=0
+            rows=PAGES[self.page]
+        if key.startswith('cmd'):
+            self.index=int(key[3:])
+            key='Enter'
+        self.index=(self.index+(key=='Down')-(key=='Up'))%len(rows)
+        chosen=rows[self.index]
+        if key=='Enter':
+            if chosen in ('Equipment','Items',*SUB):
+                self.switch('Inventory' if chosen=='Items' else chosen,pc)
+                return True
+            if chosen=='Shut Down' and self.confirm:
+                u.SystemLibrary.execute_console_command(pc,'quit')
+                return True
+            self.confirm=chosen=='Shut Down'
+        elif key: self.confirm=None
+        helptext=HELP.get(chosen,'Unavailable on this local client.')
+        info=[]
+        if chosen=='Profile':
+            info=[p.title,*[f'{k}   {v}' for k,v in zip(ATTRIBUTES[7:],p.attributes[7:])]]
+        snapshot=self.snapshot if self.snapshot.get('id')==p.id else {}
+        if chosen=='Job Levels':
+            levels=snapshot.get('jobs',[])[:]
+            if levels:
+                levels[p.job-1]=p.level
+                info=[f'{JOBS[i]}     {v}' for i,v in enumerate(levels,1) if v]
+            else: info=[f'{JOBS[p.job]}     {p.level}']
+        if chosen in ('Combat Skl.','Magic Skl.','Craft Skl.') and snapshot:
+            skills=snapshot['skills']
+            names={1:'Hand-to-Hand',2:'Dagger',3:'Sword',4:'Great Sword',5:'Axe',6:'Great Axe',7:'Scythe',8:'Polearm',9:'Katana',10:'Great Katana',11:'Club',12:'Staff',25:'Archery',26:'Marksmanship',27:'Throwing',28:'Guarding',29:'Evasion',30:'Shield',31:'Parrying'}
+            if chosen=='Magic Skl.': names=dict(enumerate('Divine Healing Enhancing Enfeebling Elemental Dark Summoning Ninjutsu Singing String Wind Blue Geomancy Handbell'.split(),32))
+            if chosen=='Craft Skl.': names=dict(enumerate('Fishing Woodworking Smithing Goldsmithing Clothcraft Leathercraft Bonecraft Alchemy Cooking Synergy'.split(),48))
+            info=[f'{n}     {skills.get(str(i),0)//10}' for i,n in names.items()]
+        if chosen=='Currencies':
+            labels=["Conquest Points (San d'Oria)",'Conquest Points (Bastok)','Conquest Points (Windurst)',"Beastmen's Seals","Kindred's Seals","Kindred's Crests","High Kindred's Crests","Sacred Kindred's Crests"]
+            info=[f'{n}     {v:,}' for n,v in zip(labels,snapshot.get('points',[]))]+[f'Gil     {p.gil:,}']
+        if chosen=='Play Time' and snapshot:
+            t=snapshot['time']
+            info=[f'{t//3600} hours {t//60%60} minutes']
+        if self.tab=='View House' and snapshot:
+            loc=[1,9,2,4,5,6,7,8,*range(10,17)][self.index]
+            contents=[f'{name(str(item))}   x{qty}' for bag,item,qty in snapshot['storage'] if bag==loc]
+            pages=max(1,(len(contents)+9)//10)
+            self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%pages if key in ('Right','Left') else self.storage_page if not key else 0
+            start=self.storage_page*10
+            info=[f'{chosen}     {self.storage_page+1}/{pages}',*(contents[start:start+10] or ['Empty'])]
+        if info and chosen!='Profile': helptext=chosen+'   /   Saved at login'
+        if chosen=='Current Time':
+            import time
+            info=[time.strftime('%H:%M:%S local time')]
+        if self.confirm: helptext='Press Enter again to quit or Q to cancel.'
+        view=(sidebar(p,True),self.tab,rows,self.index,info,'','',helptext,[],[],[], -1)
+        if view!=self.view:
+            u.RillLogin.character_panel(*view)
+            self.view=view
+        return True
+
     def tick(self,c):
         pc=u.GameplayStatics.get_player_controller(c.world,0)
         if not pc: return False
@@ -78,7 +159,7 @@ class Menu:
             try: self.player=self.source.read()
             except ValueError: pass
             except OSError: self.player=None
-            hud=(self.player.title,self.player.vitals) if self.player else ('',[])
+            hud=(self.player.name,self.player.vitals) if self.player else ('',[])
             if hud!=self.hud:
                 u.RillLogin.vitals(*hud)
                 self.hud=hud
@@ -107,23 +188,41 @@ class Menu:
             self.switch(None,pc)
             return True
         if key in ('I','K','P','M') or key in TABS:
-            tab={'I':'Inventory','K':'Equipment','P':'Status','M':'Status'}.get(key,key)
+            tab={'I':'Inventory','K':'Equipment','P':'Status','M':'Commands'}.get(key,key)
             c.talk.close()
             self.switch(tab,pc)
             key=''
         if not self.tab: return False
         if key=='Q':
-            if self.confirm: self.confirm=None
+            if self.confirm: self.confirm=None; key=''
             elif self.detail is not None: self.index,self.detail=self.detail,None
+            elif self.tab!='Commands':
+                prev='Items' if self.tab=='Inventory' else self.tab
+                self.switch('Commands',pc)
+                self.page=int(prev in PAGES[1])
+                self.index=PAGES[self.page].index(prev)
             else:
                 self.switch(None,pc)
                 return True
         if not p:
             if self.view!='offline':
-                u.RillLogin.character_panel('Waiting for AirSkyBoat',self.tab,[],-1,['Character unavailable'],'Press M to close','')
+                u.RillLogin.character_panel('Waiting for AirSkyBoat',self.tab,[],-1,['Character unavailable'],'Press M to close','','Waiting for AirSkyBoat',[],[],[],-1)
                 self.view='offline'
             return True
+        if self.tab in ('Commands',*SUB): return self.commands(p,pc,key,c.talk.item)
         name=c.talk.item
+        if key.startswith('slot') and not self.confirm:
+            self.index=GRID[int(key[4:])]
+            self.detail=None
+            key='Enter'
+        grid=self.tab=='Equipment' and self.detail is None
+        if grid and key.isdecimal() and not self.confirm:
+            self.switch('Inventory',pc)
+            grid=False
+        if grid and not self.confirm:
+            pos=GRID.index(self.index)
+            self.index=GRID[((pos//4+(key=='Down')-(key=='Up'))%4)*4+(pos%4+(key=='Right')-(key=='Left'))%4]
+            if key in ('Up','Down','Left','Right') or key.isdecimal(): key=''
         entries=self.entries(p,name)
         if not self.confirm:
             count=max(1,len(entries))
@@ -172,7 +271,20 @@ class Menu:
         heading=self.tab+('   /   '+SLOTS[self.detail] if self.detail is not None else '')
         heading+=f'      {self.index+1 if entries else 0} of {len(entries)}'
         footer='Waiting for server...' if self.pending else self.notice if self.until>now else f'{p.gil:,} gil     Bag {len(p.inventory)} / {p.capacity}'
-        view=(p.title,heading,[text for _,text in entries[start:start+SIZE]],self.index-start,info,footer,action if not self.pending else '')
+        worn=[p.equipment.get(slot,(0,0,0))[2] for slot in GRID]
+        focus=GRID.index(self.index if grid else self.detail) if self.tab=='Equipment' else -1
+        shown=list(self.entries_for_bag(p,name))[:9] if grid else entries[start:start+SIZE]
+        ids=[p.inventory[k].id if k else 0 for k,_ in shown]
+        if self.tab=='Equipment':
+            footer=f'Attack {p.attributes[7]}    Defense {p.attributes[8]}'
+            helptext=SLOTS[GRID[focus]] if focus else 'Main Weapon (Single-handed, two-handed, and hand-to-hand weapons)'
+        else: helptext='Select an item.'
+        if self.pending: helptext='Waiting for server...'
+        elif self.confirm: helptext=info[0]+'   Enter to confirm, Q to cancel.'
+        elif self.until>now: helptext=self.notice
+        view=(sidebar(p,False),'Equipment' if self.tab=='Equipment' else 'Items',[text for _,text in shown],
+              -1 if grid else self.index-start,info,footer,action if not self.pending else '',helptext,ids,worn,
+              [SLOTS[i][:4] for i in GRID],focus)
         if self.view!=view:
             u.RillLogin.character_panel(*view)
             self.view=view

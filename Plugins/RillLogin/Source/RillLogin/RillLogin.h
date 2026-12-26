@@ -15,9 +15,11 @@ public:
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void Dismiss();
     UFUNCTION(BlueprintCallable, Category="Rill")
+    static void PlayerView(APawn* Pawn, const FString& Name);
+    UFUNCTION(BlueprintCallable, Category="Rill")
     static void Outfit(USkeletalMeshComponent* Driver, const TArray<USkeletalMesh*>& Pieces);
     UFUNCTION(BlueprintCallable, Category="Rill")
-    static void CharacterPanel(const FString& Title, const FString& Heading, const TArray<FString>& Rows, int32 Selected, const TArray<FString>& Info, const FString& Footer, const FString& Action);
+    static void CharacterPanel(const FString& Title, const FString& Heading, const TArray<FString>& Rows, int32 Selected, const TArray<FString>& Info, const FString& Footer, const FString& Action, const FString& Help, const TArray<int32>& Ids, const TArray<int32>& GearIds, const TArray<FString>& Slots, int32 Focus);
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void MessageLine(int32 Channel, const FString& Text);
     UFUNCTION(BlueprintCallable, Category="Rill")

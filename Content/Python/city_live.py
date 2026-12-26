@@ -194,5 +194,5 @@ class City:
             label.set_actor_location_and_rotation(u.Vector(x,y,z+height),u.Rotator(yaw=math.degrees(math.atan2(cam.y-y,cam.x-x))),False,True)
             text=label.get_component_by_class(u.TextRenderComponent)
             text.set_world_size(16)
-            text.set_text_render_color(u.Color(255,177,104,255) if enemy else u.Color(255,255,255,255))
+            text.set_text_render_color(u.Color(255,247,168,255) if enemy else u.Color(158,255,169,255))
             text.set_text(('> ' if (self.talk and key==self.talk.target) or (self.combat and key==self.combat.target) else '')+name.replace('_',' '))

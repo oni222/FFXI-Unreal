@@ -54,7 +54,7 @@ class RouteTest:
             if not hasattr(self,'gear_steps'):
                 u.log('RouteTest initial gear '+str(p))
                 self.defense=p.attributes[8]
-                self.gear_steps=['P','shot','I','shot','K',*(['Down']*5),'shot','Enter','Enter','Enter','removed','shot',
+                self.gear_steps=['M','Down','shot','Right','shot','P','shot','Down','shot','Down','Down','shot','I','shot','K','Down','Down','shot','Enter','Enter','Enter','removed','shot',
                                  'Enter','Enter','Enter','equipped','I',*(['Down']*4),'shot','Enter','shot','Enter','sword','M','portrait','shot',
                                  'I',*(['Down']*4),'Enter','Enter','unarmed','M','shot',
                                  'I',*(['Down']*4),'Enter','Enter','sword','M']
