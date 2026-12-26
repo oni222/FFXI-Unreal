@@ -59,6 +59,10 @@ class Combat:
             if self.request and now>self.deadline:
                 self.message(city,"No combat reply")
                 self.request=0
+        group=city.wardrobe.group
+        if getattr(self,'motion_group',None)!=group:
+            self.motion_group=group
+            self.swing_end=0
         if self.last:
             old_hp,old_level,old_xp,old_swings,old_hits,old_bag = self.last
             changes=[]
@@ -69,7 +73,10 @@ class Combat:
                 changes.append(f'+{count} '+('gil' if item=='65535' else talk.item(item)))
             if changes: self.message(city,'    '.join(changes))
             if swings!=old_swings:
-                self.swing_end=now+1.64
+                self.strike=f'Battle{group}_at{(swings-1)%2}'
+                if self.strike not in self.clips:
+                    self.clips[self.strike]=u.load_asset('/Game/HumePolished/Combat/'+self.strike)
+                self.swing_end=now+self.clips[self.strike].get_play_length()
                 u.log('RillBattle swing '+str(swings))
             if incoming!=old_hits:
                 self.attacks[attacker]=now
@@ -110,13 +117,13 @@ class Combat:
             mode='A_Death_ded0'
             label='KO   Close the game and log back in to return to town'
             if self.mode!=mode: pawn.character_movement.disable_movement()
-        elif now<self.swing_end: mode='Hume_at00'
-        elif tid and pawn.get_velocity().length()<5: mode='Hume_btl0'
+        elif now<self.swing_end: mode=self.strike
+        elif tid and pawn.get_velocity().length()<5: mode=f'Battle{group}_btl'
         if self.mode!=mode:
             if mode:
                 if mode not in self.clips:
-                    self.clips[mode]=u.load_asset('/Game/HumePolished/Actions/'+mode)
-                pawn.mesh.play_animation(self.clips[mode],mode=='Hume_btl0')
+                    self.clips[mode]=u.load_asset('/Game/HumePolished/'+('Combat/' if mode.startswith('Battle') else 'Actions/')+mode)
+                pawn.mesh.play_animation(self.clips[mode],mode.endswith('_btl'))
             else:
                 pawn.mesh.set_animation_mode(u.AnimationMode.ANIMATION_BLUEPRINT)
             self.mode=mode

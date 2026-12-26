@@ -149,6 +149,7 @@ def play(editor,project,account,char,test=False):
     if dialogue_test: args.remove('-HumeTest')
     route_test=test and '--travel' in sys.argv
     if route_test: args=args[:args.index('-RillLocal')+1]+['-RillRouteTest','-unattended','-nosound','-ExecCmds=t.MaxFPS 30']
+    if route_test and "--armed" in sys.argv: args.append("-RillArmedTest")
     if route_test and "--fight" in sys.argv: args.append("-RillFightTest")
     if route_test and "--gear" in sys.argv: args.append("-RillGearTest")
     travelled=False

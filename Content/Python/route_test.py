@@ -11,6 +11,7 @@ class RouteTest:
         self.step=0
         if 'RillFightTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,100),(100,'fight'),(100,230),(230,0)]
+            if 'RillArmedTest' in u.SystemLibrary.get_command_line(): self.plan.insert(0,(230,'gear'))
         if 'RillGearTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,'gear'),(230,100),(100,230),(230,'verify'),(230,0)]
         self.start=time.monotonic()
@@ -53,8 +54,10 @@ class RouteTest:
             if not hasattr(self,'gear_steps'):
                 u.log('RouteTest initial gear '+str(p))
                 self.defense=p.attributes[8]
-                self.gear_steps=['P','shot','I','shot','K',*(['Down']*5),'shot','Enter','Enter','Enter','removed',
-                                 'Enter','Enter','Enter','equipped','I',*(['Down']*4),'shot','Enter','shot','Enter','sword','M']
+                self.gear_steps=['P','shot','I','shot','K',*(['Down']*5),'shot','Enter','Enter','Enter','removed','shot',
+                                 'Enter','Enter','Enter','equipped','I',*(['Down']*4),'shot','Enter','shot','Enter','sword','M','portrait','shot',
+                                 'I',*(['Down']*4),'Enter','Enter','unarmed','M','shot',
+                                 'I',*(['Down']*4),'Enter','Enter','sword','M']
             if not self.gear_steps:
                 self.plan.pop(0)
                 return
@@ -62,14 +65,22 @@ class RouteTest:
             if step=='shot':
                 u.SystemLibrary.execute_console_command(c.world,'Shot showui')
                 self.ready=now+.35
+            elif step=='portrait':
+                u.GameplayStatics.get_player_controller(c.world,0).set_control_rotation(u.Rotator(yaw=90,pitch=-10))
+                self.ready=now+.7
+            elif step=='unarmed':
+                if 0 in p.equipment or c.wardrobe.keys[0] or c.wardrobe.group!=21:
+                    u.log_error('Main weapon still present')
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+                else: u.log('RouteTest unarmed')
             elif step=='sword':
-                if p.equipment.get(0,(0,0,0))[2]!=16534:
+                if c.wardrobe.keys[0]!='W30_110' or p.equipment.get(0,(0,0,0))[2]!=16534:
                     u.log_error('Main weapon missing')
                     self.ready=float('inf')
                     u.SystemLibrary.execute_console_command(c.world,'quit')
             elif step in ('removed','equipped'):
                 u.log('RouteTest '+step+' '+str(p.equipment)+' defense '+str(p.attributes[8]))
-                if (5 in p.equipment)!=(step=='equipped') or (p.attributes[8]==self.defense)!=(step=='equipped'):
+                if c.wardrobe.keys[5]!=('W28_7' if step=='removed' else 'W28_15') or (5 in p.equipment)!=(step=='equipped') or (p.attributes[8]==self.defense)!=(step=='equipped'):
                     self.ready=float('inf')
                     u.SystemLibrary.execute_console_command(c.world,'quit')
             else: press(step)
@@ -97,9 +108,12 @@ class RouteTest:
                 u.SystemLibrary.execute_console_command(c.world,'Input.+key '+self.key)
                 self.step+=1
                 self.ready=now+.5
-            elif c.combat.mode=='Hume_at00' and self.step==3:
-                u.SystemLibrary.execute_console_command(c.world,'Shot')
+            elif self.step==3 and '_at' in (c.combat.mode or ''):
                 self.step=4
+                self.ready=now+.45
+            elif self.step==4:
+                u.SystemLibrary.execute_console_command(c.world,'Shot')
+                self.step=5
             return
         if isinstance(target,str):
             if self.step==0:

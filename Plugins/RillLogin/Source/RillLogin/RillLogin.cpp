@@ -235,3 +235,40 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
     PC->SetInputMode(Mode);
     PC->bShowMouseCursor=true;
 }
+
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+
+void URillLogin::Outfit(USkeletalMeshComponent* Driver, const TArray<USkeletalMesh*>& Pieces)
+{
+    if (!IsValid(Driver) || !Driver->GetOwner() || Pieces.Num()!=9) return;
+    AActor* Owner=Driver->GetOwner();
+    // Keep the animation blueprint on its original skeleton. One follower per visual slot.
+    Driver->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    Driver->SetHiddenInGame(true,false);
+    for (int32 Index=0;Index<Pieces.Num();++Index)
+    {
+        FName Tag(*FString::Printf(TEXT("RillWear%d"),Index));
+        auto* Part=Owner->FindComponentByTag<USkeletalMeshComponent>(Tag);
+        if (!Pieces[Index])
+        {
+            if (Part) Part->DestroyComponent();
+            continue;
+        }
+        if (Part && Part->GetSkeletalMeshAsset()==Pieces[Index]) continue;
+        if (!Part)
+        {
+            Part=NewObject<USkeletalMeshComponent>(Owner,NAME_None,RF_Transient);
+            Part->ComponentTags.Add(Tag);
+            Part->SetupAttachment(Driver);
+            Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Part->SetGenerateOverlapEvents(false);
+            Part->SetCanEverAffectNavigation(false);
+            Part->bUseAttachParentBound=false;
+            Part->RegisterComponent();
+        }
+        Part->SetSkeletalMesh(Pieces[Index]);
+        Part->SetLeaderPoseComponent(Driver,true,false);
+        Part->SetHiddenInGame(false);
+    }
+}

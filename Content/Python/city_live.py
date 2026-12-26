@@ -26,6 +26,8 @@ class City:
         self.clock=0
         self.combat=None
         from character_menu import Menu
+        from wardrobe import Wardrobe
+        self.wardrobe=Wardrobe()
         self.menu=Menu(self.path.parent)
         shared={}
         manifest=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Tools/NPC230.json'
@@ -105,6 +107,7 @@ class City:
             self.blends.clear()
         if self.slots and self.talk:
             menu_open=self.menu.tick(self)
+            self.wardrobe.update(self.world,self.menu.player)
             if not menu_open:
                 if self.travel.tick(self): return
                 self.talk.tick(self.world)
