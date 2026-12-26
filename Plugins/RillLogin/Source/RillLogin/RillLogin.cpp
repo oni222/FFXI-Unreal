@@ -4,6 +4,8 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/TextRenderActor.h"
+#include "EngineUtils.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/Engine.h"
 #include "Engine/Texture2D.h"
@@ -286,7 +288,7 @@ void URillLogin::Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FV
         Frame->SetVisibility(EVisibility::HitTestInvisible);
         View->AddViewportWidgetContent(Frame,170);
     }
-    NavigationFrame->SetVisibility(Clock.IsEmpty()?EVisibility::Collapsed:EVisibility::HitTestInvisible);
+    Navigation->ShowDial=!Clock.IsEmpty();
     Navigation->Zone=Zone;
     Navigation->Zoom=Zoom;
     Navigation->Center=FVector2f(Center);
@@ -521,23 +523,30 @@ void URillLogin::PlayerView(APawn* Pawn, const FString& Name)
     if (!IsValid(Pawn)) return;
     auto* PC=Cast<APlayerController>(Pawn->GetController());
     if (!PC || !PC->PlayerCameraManager) return;
-    auto* Tag=FindObjectFast<UTextRenderComponent>(Pawn,TEXT("RillPlayerName"));
-    if (!Tag)
+    using namespace RillUI;
+    if(Player.Get()==Pawn) return;
+    Player=Pawn;
+    PlayerName=Name;
+    Labels.Reset();
+    for(TActorIterator<ATextRenderActor> It(Pawn->GetWorld());It;++It)
     {
-        if (auto* Arm=Pawn->FindComponentByClass<USpringArmComponent>())
+        for(auto& Tag:It->Tags)
         {
-            Arm->TargetArmLength=1040.f;
-            Arm->TargetOffset.Z=169.f;
+            if(!Tag.ToString().StartsWith(TEXT("Name"))) continue;
+            auto* Text=It->FindComponentByClass<UTextRenderComponent>();
+            if(Text)
+            {
+                Text->SetVisibility(false);
+                Labels.Add(Text);
+            }
+            break;
         }
-        Tag=NewObject<UTextRenderComponent>(Pawn,TEXT("RillPlayerName"),RF_Transient);
-        Tag->SetupAttachment(Pawn->GetRootComponent());
-        Tag->SetRelativeLocation(FVector(0,0,120));
-        Tag->SetHorizontalAlignment(EHTA_Center);
-        Tag->SetWorldSize(20.f);
-        Tag->SetText(FText::FromString(Name));
-        Tag->RegisterComponent();
     }
-    Tag->SetWorldRotation((PC->PlayerCameraManager->GetCameraLocation()-Tag->GetComponentLocation()).Rotation());
+    if(auto* Arm=Pawn->FindComponentByClass<USpringArmComponent>())
+    {
+        Arm->TargetArmLength=1040.f;
+        Arm->TargetOffset.Z=169.f;
+    }
 }
 
 void URillLogin::Outfit(USkeletalMeshComponent* Driver, const TArray<USkeletalMesh*>& Pieces)

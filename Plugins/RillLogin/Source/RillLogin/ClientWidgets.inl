@@ -1,3 +1,22 @@
+    static TWeakObjectPtr<APawn> Player;
+    static FString PlayerName;
+    static TArray<TWeakObjectPtr<UTextRenderComponent>> Labels;
+    static const TArray<FSlateBrush>& ClientGlyphs()
+    {
+            static const TArray<FSlateBrush> Glyphs=[](){
+                auto Sheet=Art(TEXT("font"),256,256);
+                TArray<FSlateBrush> Result;
+                for(int I=0;I<95;++I)
+                {
+                    FVector2f P((I%12)*10.f,(I/12)*13.f);
+                    auto B=Sheet;
+                    B.SetUVRegion(FBox2f((P+FVector2f(.3f,.3f))/256.f,(P+FVector2f(9.7f,12.7f))/256.f));
+                    Result.Add(B);
+                }
+                return Result;
+            }();
+        return Glyphs;
+    }
     // ROM/119/51 contains a 12-column ASCII sheet with 10 by 13 pixel cells.
     class SClientText final : public SLeafWidget
     {
@@ -25,18 +44,7 @@
         virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geo,const FSlateRect&,FSlateWindowElementList& Out,
             int32 Layer,const FWidgetStyle& Style,bool) const override
         {
-            static const TArray<FSlateBrush> Glyphs=[](){
-                auto Sheet=Art(TEXT("font"),256,256);
-                TArray<FSlateBrush> Result;
-                for(int I=0;I<95;++I)
-                {
-                    FVector2f P((I%12)*10.f,(I/12)*13.f);
-                    auto B=Sheet;
-                    B.SetUVRegion(FBox2f((P+FVector2f(.3f,.3f))/256.f,(P+FVector2f(9.7f,12.7f))/256.f));
-                    Result.Add(B);
-                }
-                return Result;
-            }();
+            const auto& Glyphs=ClientGlyphs();
             float X=0,Y=0;
             const float Step=Extent.X>0?FMath::Min(Advance,float(Geo.GetLocalSize().X/Extent.X)*Advance):Advance;
             for(TCHAR Ch:Value)
@@ -59,6 +67,7 @@
     public:
         SLATE_BEGIN_ARGS(SNavigation) {} SLATE_END_ARGS()
         int Zone=0;
+        bool ShowDial=true;
         float Zoom=0;
         FVector2f Center=FVector2f::ZeroVector;
         TArray<FVector> Points;
@@ -73,6 +82,38 @@
             };
             static FSlateBrush Dial=Art(TEXT("compass"),32,32);
             static FSlateBrush Red=Art(TEXT("markred"),8,8),Green=Art(TEXT("markgree"),8,8),Blue=Art(TEXT("markblue"),8,8);
+            if(Zoom==0 && Player.IsValid())
+            {
+                auto* PC=Cast<APlayerController>(Player->GetController());
+                if(PC && PC->PlayerCameraManager)
+                {
+                    int Width=0,Height=0;
+                    PC->GetViewportSize(Width,Height);
+                    auto Nameplate=[&](FVector World,const FString& Name,FLinearColor Color,bool Self){
+                        FVector2D Screen;
+                        if(!Width || !Height || !PC->ProjectWorldLocationToScreen(World,Screen)) return;
+                        double Dist=FVector::Distance(PC->PlayerCameraManager->GetCameraLocation(),World);
+                        float Scale=Self?1.f:FMath::Clamp(float(1050./FMath::Max(1.,Dist)),.4f,1.f);
+                        float Step=11.1f*Scale;
+                        FVector2f Pos(Screen.X*Size.X/Width-Step*Name.Len()*.5f,Screen.Y*Size.Y/Height-10*Scale);
+                        const auto& Glyphs=ClientGlyphs();
+                        for(TCHAR Ch:Name)
+                        {
+                            if(Ch>32 && Ch<=126) Draw(&Glyphs[Ch-32],Pos,FVector2f(Step*1.18f,20*Scale),Color,0);
+                            Pos.X+=Step;
+                        }
+                    };
+                    for(auto& AnchorText:Labels)
+                    {
+                        if(!AnchorText.IsValid() || !AnchorText->GetOwner() || AnchorText->GetOwner()->IsHidden()) continue;
+                        auto Value=AnchorText->Text.ToString();
+                        if(Value.IsEmpty()) continue;
+                        Nameplate(AnchorText->GetComponentLocation(),Value,FLinearColor::FromSRGBColor(AnchorText->TextRenderColor),false);
+                    }
+                    Nameplate(Player->GetActorLocation()+FVector(0,0,118),PlayerName,FLinearColor::White,true);
+                }
+            }
+            if(!ShowDial && Zoom==0) return Layer;
             const FVector2f Origin(86,Size.Y-191);
             float Scale=1;
             FVector2f Offset=FVector2f::ZeroVector;

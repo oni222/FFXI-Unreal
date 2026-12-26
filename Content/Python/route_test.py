@@ -65,6 +65,13 @@ class RouteTest:
                 return
             # Acknowledgement can precede the next server inventory snapshot.
             step=self.gear_steps[0]
+            if step in ('stored','retrieved'):
+                if getattr(self,'awaiting',None)!=step:
+                    self.awaiting=step
+                    self.timeout=now+3
+                in_bag=any(item.id==16534 for item in p.inventory.values())
+                if in_bag!=(step=='retrieved') and now<self.timeout: return
+                self.awaiting=None
             if step in ('sword','unarmed','removed','equipped'):
                 if getattr(self,'awaiting',None)!=step:
                     self.awaiting=step
@@ -131,6 +138,17 @@ class RouteTest:
                 pawn.set_actor_location_and_rotation(u.Vector(x-140,y,h+110),u.Rotator(yaw=0),False,True)
                 u.GameplayStatics.get_player_controller(c.world,0).set_control_rotation(u.Rotator(yaw=15,pitch=-15))
                 if now<self.ready: return
+                if self.step==2 and 'RillReferenceTest' in u.SystemLibrary.get_command_line():
+                    if not hasattr(self,'field_steps'):
+                        self.field_steps=['N','shot','Q','V','shot','Enter']
+                    cmd=self.field_steps.pop(0)
+                    if cmd=='shot': u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                    else:
+                        self.key=cmd
+                        u.SystemLibrary.execute_console_command(c.world,'Input.+key '+cmd)
+                    if not self.field_steps: self.step+=1
+                    self.ready=now+.5
+                    return
                 self.key='Tab' if self.step==1 else 'Z'
                 u.SystemLibrary.execute_console_command(c.world,'Input.+key '+self.key)
                 self.step+=1
