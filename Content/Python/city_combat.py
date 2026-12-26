@@ -46,6 +46,7 @@ class Combat:
             u.SystemLibrary.print_string(city.world,"Waiting for map server",True,False,u.LinearColor(1,.5,.2,1),.25,'Battle')
             return
         talk = city.talk
+        if city.menu.tab: pressed.clear()
         now = city.clock
         if self.request:
             try:

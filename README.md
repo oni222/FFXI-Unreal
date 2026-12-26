@@ -17,6 +17,19 @@ Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Pla
 
 The map server publishes NPCs for zones 230, 231 and 100. Unreal shows the nearest 32 modeled entities within 35 meters. In the two new areas, the local session advances idle zones when they have no native zone timer and publishes population updates every 200 ms during movement heartbeats. Server positions, rotations, spawn state, models and HP drive the enemy display. The client projects enemies onto nearby walkable surfaces to correct spawn-height drift on slopes. Enemy labels include HP percentage. Motion uses interpolated positions and available idle, walk, run, battle and corpse clips. In West Ronfaure the selected Hume joins the native zone player list and can draw aggression.
 
+### Character menus
+
+**M** opens or closes the character menu. **P** opens status, **I** opens inventory and **K** opens equipment. Use the mouse or Up and Down to select, Left and Right to page, Enter to choose or confirm, and Q to go back. When confirming gear that fits several slots, Left and Right change the destination. Combat continues while a panel is open.
+
+Equipped inventory items carry an asterisk. Choose a bag item to equip or remove it, or select one of the 16 equipment slots to browse compatible items. AirSkyBoat checks the requested item and slot, applies modifiers and saves the loadout. Item details show base damage and delay where available and selected static bonuses. Conditional effects and augments are not fully described. The Hume still uses the existing visual mesh. Changing equipment changes gameplay stats without swapping rendered armor or weapons.
+
+Character data is supplied by the local map module. The launcher exports a separate public gear catalog from the local database. Content/Python/character_state.py handles the local format, while character_menu.py draws the menus and sends gear requests. This is a single-player development adapter. It requires the modified local AirSkyBoat server. Never expose the file bridge or database to the Internet. Stock LandSandBoat and production HorizonXI connections still require a separate network implementation.
+
+For a disposable test that checks the armor defense change and sword persistence after zoning, use the following in PowerShell with the local game closed and server ready.
+
+    . .\Engine.ps1
+    & $python Server/check.py $editor $project --travel --gear
+
 ### Solo melee in West Ronfaure
 
 Use **Tab** to cycle through living enemies within 25 m. **Z** attacks your target or the nearest enemy. Press **Z** again to disengage. Move within melee range using WASD. The Hume faces the enemy during engagement. AirSkyBoat can reject an attack just after zoning or disengaging. Wait for the weapon delay and try again. Disengaging does not clear enemy hate.

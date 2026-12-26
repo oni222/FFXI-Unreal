@@ -26,9 +26,71 @@ struct RillPlayer : CCharEntity
         ++swings;
         return CCharEntity::OnAttack(state,action);
     }
-    void join()
+    void load()
     {
         charutils::LoadChar(this);
+        status=STATUS_TYPE::NORMAL;
+        if (!GetPlayTime(false))
+        {
+            // Mark first login before another zone can award starting gear again.
+            SetPlayTime(1);
+            charutils::SavePlayTime(this);
+            charutils::SaveCharEquip(this);
+            charutils::SaveCharLook(this);
+        }
+        health.hp=std::min<int32>(health.hp,GetMaxHP());
+        health.mp=std::min<int32>(health.mp,GetMaxMP());
+        clearPacketList();
+    }
+    void publish(unsigned frame)
+    {
+        std::ofstream f("rill-player.tsv",std::ios::trunc);
+        auto* bag=getStorage(LOC_INVENTORY);
+        auto job=GetMJob();
+        f<<"RILL1\t"<<frame<<'\t'<<id<<'\t'<<GetName()<<'\t'<<unsigned(job)<<'\t'<<unsigned(GetMLevel())
+         <<'\t'<<unsigned(GetSJob())<<'\t'<<unsigned(GetSLevel())<<'\t'<<jobs.exp[job]<<'\t'<<charutils::GetExpNEXTLevel(GetMLevel())
+         <<'\t'<<health.hp<<'\t'<<GetMaxHP()<<'\t'<<health.mp<<'\t'<<GetMaxMP()<<'\t'<<health.tp
+         <<'\t'<<STR()<<'\t'<<DEX()<<'\t'<<VIT()<<'\t'<<AGI()<<'\t'<<INT()<<'\t'<<MND()<<'\t'<<CHR()
+         <<'\t'<<ATT()<<'\t'<<DEF()<<'\t'<<ACC(0,0)<<'\t'<<EVA()<<'\t'<<unsigned(bag->GetSize())<<'\n';
+        for (int i=0;i<=bag->GetSize();++i)
+        {
+            auto* item=bag->GetItem(uint8(i));
+            if (!item) continue;
+            auto* gear=dynamic_cast<CItemEquipment*>(item);
+            f<<"I\t"<<i<<'\t'<<item->getID()<<'\t'<<item->getQuantity()<<'\t'<<item->getStackSize()
+             <<'\t'<<(gear?gear->getEquipSlotId():0)<<'\t'<<(gear?gear->getReqLvl():0)<<'\t'<<(gear?gear->getJobs():0)<<'\n';
+        }
+        for (int i=0;i<16;++i)
+            if (equip[i])
+                if (auto* item=getEquip(static_cast<SLOTTYPE>(i)))
+                    f<<"E\t"<<i<<'\t'<<unsigned(equipLoc[i])<<'\t'<<unsigned(equip[i])<<'\t'<<item->getID()<<'\n';
+        f<<"END\t"<<frame<<'\n';
+    }
+    std::string changeGear(unsigned code)
+    {
+        const unsigned dest=(code/100)%100, src=code%100, expected=code/10000;
+        auto* bag=getStorage(LOC_INVENTORY);
+        if (health.hp<=0 || status!=STATUS_TYPE::NORMAL || hookedFish || dest>=16 || src>bag->GetSize() || !expected)
+            return "Cannot change gear now";
+        auto slot=static_cast<SLOTTYPE>(dest);
+        auto* item=src?dynamic_cast<CItemEquipment*>(bag->GetItem(uint8(src))):getEquip(slot);
+        if (!item || item->getID()!=expected || !(item->getEquipSlotId() & (1u<<dest)))
+            return "Item changed or incompatible";
+        if (src && (GetMLevel()<item->getReqLvl() || !GetMJob() || !(item->getJobs() & (1u<<(GetMJob()-1)))))
+            return "Job or level requirement not met";
+        if (m_EquipBlock & (1u<<dest)) return "Slot locked";
+        charutils::EquipItem(this,uint8(src),uint8(dest),LOC_INVENTORY);
+        luautils::CheckForGearSet(this);
+        UpdateHealth();
+        for (uint8 i=0;i<16;++i) if (equip[i]) PLatentEffectContainer->CheckLatentsEquip(i);
+        charutils::SaveCharEquip(this);
+        charutils::SaveCharLook(this);
+        charutils::SaveCharStats(this);
+        if (src ? getEquip(slot)!=item : equip[dest]!=0) return "AirSkyBoat declined the change";
+        return src?"Equipped":"Removed";
+    }
+    void join()
+    {
         auto* entities=zoneutils::GetZone(100)->GetZoneEntities();
         loc.zoning=false;
         loc.destination=0;
@@ -41,6 +103,7 @@ struct RillPlayer : CCharEntity
     }
     void leave()
     {
+        charutils::SavePlayTime(this);
         if (!west) return;
         west=false;
         PAI->Reset();
@@ -75,7 +138,9 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
     if (!session.empty() && now - seen > 4s && now>loading)
     {
         session.clear();
-        if (player) player->leave(); player.reset();
+        if (player) player->leave();
+        player.reset();
+        std::ofstream("rill-player.tsv",std::ios::trunc);
         last = 0;
         std::ofstream("rill.out", std::ios::trunc) << "offline\n";
     }
@@ -89,11 +154,11 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && ((op==6 && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
     if (session != key || now - checked > 10s || action)
     {
         auto rill_db = std::make_unique<SqlConnection>();
-        if (rill_db->Query("SELECT c.accid,c.charname,c.nation,c.quests,c.keyitems,p.fame_sandoria,s.inventory,c.titles,p.fame_bastok,p.fame_windurst,p.fame_norg,p.fame_jeuno,p.fame_aby_konschtat,p.fame_aby_tahrongi,p.fame_aby_latheine,p.fame_aby_misareaux,p.fame_aby_vunkerl,p.fame_aby_attohwa,p.fame_aby_altepa,p.fame_aby_grauberg,p.fame_aby_uleguerand,p.fame_adoulin,p.fame_holiday FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid JOIN char_profile p ON p.charid=c.charid JOIN char_storage s ON s.charid=c.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid)", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
+        if (rill_db->Query("SELECT c.accid FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid)", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
             return 0;
         checked = now;
         if (session != key)
@@ -102,23 +167,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             player = std::make_unique<RillPlayer>();
             player->id = id;
             player->accid = rill_db->GetUIntData(0);
-            player->SetName(rill_db->GetStringData(1));
-            player->profile.nation = (uint8)rill_db->GetIntData(2);
-            player->profile.fame[0] = (uint16)rill_db->GetIntData(5);
-            auto restore = [&](int column, void* dest, size_t capacity) {
-                size_t len=0;
-                char* data=nullptr;
-                rill_db->GetData(column,&data,&len);
-                if (len > capacity || (len && !data)) return false;
-                if (len) memcpy(dest,data,len);
-                return true;
-            };
-            if (!restore(3,player->m_questLog,sizeof(player->m_questLog)) ||
-                !restore(7,player->m_TitleList,sizeof(player->m_TitleList)) ||
-                !restore(4,&player->keys,sizeof(player->keys))) { session.clear(); return 0; }
-            player->getStorage(LOC_INVENTORY)->AddBuff((uint8)rill_db->GetIntData(6));
-            for (int i=1;i<16;++i) player->profile.fame[i]=(uint16)rill_db->GetIntData(7+i);
-            charutils::LoadInventory(player.get());
+            player->load();
             handled=0;
             session = key;
             last = 0;
@@ -165,6 +214,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             b<<" END\n";
             player->clearPacketList();
         }
+        player->publish(frame);
         sol::protected_function publish=lua["RillPopulation"];
         if (publish.valid())
         {
@@ -177,7 +227,8 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         handled=seq;
         sol::protected_function interact = lua["RillInteract"];
         std::string reply="Server interaction unavailable";
-        if (op>=4)
+        if (op==6) reply=player->changeGear(choice);
+        else if (op>=4)
         {
             reply="No active target";
             if (player->west && player->health.hp>0)
@@ -222,9 +273,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         player->clearPacketList();
         if (reply.rfind("travel\t100\t",0)==0 && !player->west)
         {
-            auto fighter=std::make_unique<RillPlayer>();
-            fighter->id=id;
-            fighter->accid=player->accid;
+            auto& fighter=player;
             fighter->join();
             std::istringstream arrival(reply.substr(11));
             arrival >> fighter->loc.p.x >> fighter->loc.p.y >> fighter->loc.p.z;
@@ -235,7 +284,6 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
                 auto result=listen(CLuaBaseEntity(fighter.get()));
                 if (!result.valid()) { sol::error error=result; ShowError("Battle: %s",error.what()); }
             }
-            player=std::move(fighter);
             loading=now+30s;
         }
         else if (reply.rfind("travel\t230\t",0)==0 && player->west)
@@ -243,6 +291,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             player->leave();
             session.clear();
         }
+        if (op==6) player->publish(frame);
         std::ofstream("rill.reply",std::ios::trunc) << seq << '\t' << npc << '\t' << reply << "\tEND\n";
     }
     std::ofstream out("rill.out", std::ios::trunc);

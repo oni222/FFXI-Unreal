@@ -12,11 +12,12 @@
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Widgets/Notifications/SProgressBar.h"
 
 
 namespace RillUI
 {
-    static TSharedPtr<SWidget> Root;
+    static TSharedPtr<SWidget> Root, Hud;
     static TSharedPtr<SEditableTextBox> User, Pass;
     static TSharedPtr<SCheckBox> Materials;
     static TArray<FString> Pending;
@@ -58,7 +59,7 @@ namespace RillUI
 class FRillLoginModule : public IModuleInterface
 {
 public:
-    void ShutdownModule() override { RillUI::Clear(); }
+    void ShutdownModule() override { RillUI::Clear(); RillUI::Hud.Reset(); }
 };
 IMPLEMENT_MODULE(FRillLoginModule,RillLogin)
 
@@ -149,4 +150,88 @@ void URillLogin::Dismiss()
             PC->bShowMouseCursor=false;
             PC->SetInputMode(FInputModeGameOnly());
         }
+}
+
+void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values)
+{
+    using namespace RillUI;
+    UGameViewportClient* View=GEngine->GameViewport;
+    if (!View) return;
+    if (Hud) View->RemoveViewportWidgetContent(Hud.ToSharedRef());
+    Hud.Reset();
+    if (Values.Num()!=8) return;
+    auto Bars=SNew(SVerticalBox);
+    Bars->AddSlot().AutoHeight().Padding(0,0,0,7)[Label(Name,12,Gold,true)];
+    const FLinearColor Colors[]={FLinearColor(.21f,.85f,.49f),FLinearColor(.24f,.62f,1.f),
+                                 FLinearColor(.99f,.69f,.21f),FLinearColor(.67f,.46f,1.f)};
+    const TCHAR* Tags[]={TEXT("HP"),TEXT("MP"),TEXT("TP"),TEXT("XP")};
+    for (int32 i=0;i<4;++i)
+    {
+        int32 Value=Values[2*i], Limit=Values[2*i+1];
+        float Amount=Limit>0?FMath::Clamp(float(Value)/Limit,0.f,1.f):0.f;
+        Bars->AddSlot().AutoHeight().Padding(0,1)
+        [SNew(SHorizontalBox)
+            +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(29)[Label(Tags[i],10,Colors[i],true)]]
+            +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
+            [SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Percent(Amount).FillColorAndOpacity(Colors[i])]]
+            +SHorizontalBox::Slot().AutoWidth().Padding(10,0,0,0)
+            [SNew(SBox).WidthOverride(99).HAlign(HAlign_Right)[Label(FString::Printf(TEXT("%d / %d"),Value,Limit),10,Pale)]]];
+    }
+    Bars->AddSlot().AutoHeight().Padding(0,7,0,0)[Label(TEXT("M   Menu      I   Items      K   Gear      P   Status"),9,Pale)];
+    Hud=SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom)
+        .Padding(FMargin(22))[SNew(SBox).WidthOverride(340)
+        [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+        .BorderBackgroundColor(FLinearColor(.008f,.025f,.052f,.91f)).Padding(FMargin(16,11))[Bars]]];
+    View->AddViewportWidgetContent(Hud.ToSharedRef(),200);
+}
+
+void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, const TArray<FString>& Rows,
+                                int32 Selected, const TArray<FString>& Info, const FString& Footer, const FString& Action)
+{
+    using namespace RillUI;
+    UGameViewportClient* View=GEngine->GameViewport;
+    if (!View || !View->GetWorld()) return;
+    auto* PC=View->GetWorld()->GetFirstPlayerController();
+    if (!PC) return;
+    Clear();
+    auto Body=SNew(SVerticalBox);
+    Body->AddSlot().AutoHeight()[Label(Title,17,Gold,true)];
+    auto Tabs=SNew(SHorizontalBox);
+    for (FString Tab : {FString(TEXT("Status")),FString(TEXT("Inventory")),FString(TEXT("Equipment")),FString(TEXT("Close"))})
+        Tabs->AddSlot().FillWidth(1.f).Padding(0,0,5,0)[Button(Tab,Tab,Heading.StartsWith(Tab))];
+    Body->AddSlot().AutoHeight().Padding(0,13)[Tabs];
+    Body->AddSlot().AutoHeight().Padding(0,0,0,10)[Label(Heading,12,Pale,true)];
+    auto List=SNew(SVerticalBox);
+    for (int32 i=0;i<Rows.Num();++i)
+    {
+        const bool Active=i==Selected;
+        List->AddSlot().AutoHeight().Padding(0,1)
+        [SNew(SButton).ContentPadding(FMargin(10,6)).OnClicked_Lambda([i](){return Submit(FString::FromInt(i));})
+            .ButtonColorAndOpacity(Active?FLinearColor(.08f,.49f,.55f):FLinearColor(.09f,.17f,.25f))
+            [Label(Rows[i],11,Active?FLinearColor::White:Pale,Active)]];
+    }
+    auto Detail=SNew(SVerticalBox);
+    for (int32 i=0;i<Info.Num();++i)
+        Detail->AddSlot().AutoHeight().Padding(0,0,0,9)[Label(Info[i],i==0?14:11,i==0?Gold:Pale,i==0)];
+    if (!Action.IsEmpty())
+        Detail->AddSlot().AutoHeight().Padding(0,7)[Button(Action,TEXT("Apply"),true)];
+    Body->AddSlot().AutoHeight()
+    [SNew(SHorizontalBox)
+        +SHorizontalBox::Slot().FillWidth(1.1f)[List]
+        +SHorizontalBox::Slot().FillWidth(1.f).Padding(18,3,0,0)[Detail]];
+    Body->AddSlot().AutoHeight().Padding(0,13,0,8)
+    [SNew(SHorizontalBox)
+        +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Previous"),TEXT("Prev"))]
+        +SHorizontalBox::Slot().AutoWidth().Padding(5,0)[Button(TEXT("Next"),TEXT("Next"))]
+        +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(8,0)[Label(Footer,10,Gold)]];
+    Body->AddSlot().AutoHeight()[Label(TEXT("Arrows   Browse     Enter   Select     Q   Back     M   Close"),10,Pale)];
+    Root=SNew(SBox).HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(FMargin(32,8))
+        [SNew(SBox).WidthOverride(700)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+        .BorderBackgroundColor(FLinearColor(.009f,.024f,.053f,.97f)).Padding(FMargin(23,19))[Body]]];
+    View->AddViewportWidgetContent(Root.ToSharedRef(),5000);
+    FInputModeGameAndUI Mode;
+    Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    Mode.SetHideCursorDuringCapture(false);
+    PC->SetInputMode(Mode);
+    PC->bShowMouseCursor=true;
 }

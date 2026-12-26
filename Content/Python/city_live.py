@@ -25,6 +25,8 @@ class City:
         self.ground={}
         self.clock=0
         self.combat=None
+        from character_menu import Menu
+        self.menu=Menu(self.path.parent)
         shared={}
         manifest=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Tools/NPC230.json'
         records=json.loads(manifest.read_text())
@@ -102,8 +104,10 @@ class City:
         else:
             self.blends.clear()
         if self.slots and self.talk:
-            if self.travel.tick(self): return
-            self.talk.tick(self.world)
+            menu_open=self.menu.tick(self)
+            if not menu_open:
+                if self.travel.tick(self): return
+                self.talk.tick(self.world)
             if self.travel.zone==100:
                 if not self.combat:
                     from city_combat import Combat

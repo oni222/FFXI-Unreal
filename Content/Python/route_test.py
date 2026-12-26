@@ -11,6 +11,8 @@ class RouteTest:
         self.step=0
         if 'RillFightTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,100),(100,'fight'),(100,230),(230,0)]
+        if 'RillGearTest' in u.SystemLibrary.get_command_line():
+            self.plan=[(230,'gear'),(230,100),(100,230),(230,'verify'),(230,0)]
         self.start=time.monotonic()
         self.ready=self.start+1
         self.key=None
@@ -32,6 +34,46 @@ class RouteTest:
         pawn=u.GameplayStatics.get_player_pawn(c.world,0)
         if not pawn: return
         loc=pawn.get_actor_location()
+        if target in ('gear','verify'):
+            menu=c.menu
+            p=menu.player
+            if not p or menu.pending: return
+            def press(k):
+                self.key=k
+                u.SystemLibrary.execute_console_command(c.world,'Input.+key '+k)
+                self.ready=now+.35
+            if target=='verify':
+                if p.equipment.get(5,(0,0,0))[2]!=12631 or p.equipment.get(0,(0,0,0))[2]!=16534 or len(p.inventory)!=5:
+                    u.log_error('Unexpected gear after zoning '+str(p))
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+                else:
+                    u.log('RouteTest gear persisted '+str(p.equipment))
+                    self.plan.pop(0)
+                return
+            if not hasattr(self,'gear_steps'):
+                u.log('RouteTest initial gear '+str(p))
+                self.defense=p.attributes[8]
+                self.gear_steps=['P','shot','I','shot','K',*(['Down']*5),'shot','Enter','Enter','Enter','removed',
+                                 'Enter','Enter','Enter','equipped','I',*(['Down']*4),'shot','Enter','shot','Enter','sword','M']
+            if not self.gear_steps:
+                self.plan.pop(0)
+                return
+            step=self.gear_steps.pop(0)
+            if step=='shot':
+                u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                self.ready=now+.35
+            elif step=='sword':
+                if p.equipment.get(0,(0,0,0))[2]!=16534:
+                    u.log_error('Main weapon missing')
+                    self.ready=float('inf')
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+            elif step in ('removed','equipped'):
+                u.log('RouteTest '+step+' '+str(p.equipment)+' defense '+str(p.attributes[8]))
+                if (5 in p.equipment)!=(step=='equipped') or (p.attributes[8]==self.defense)!=(step=='equipped'):
+                    self.ready=float('inf')
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+            else: press(step)
+            return
         if target=='fight':
             if not c.combat or not c.combat.last: return
             hp,level,xp,swings,hits,bag=c.combat.last

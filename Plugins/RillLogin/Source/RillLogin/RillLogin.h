@@ -14,5 +14,8 @@ public:
     static TArray<FString> Consume();
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void Dismiss();
+    UFUNCTION(BlueprintCallable, Category="Rill")
+    static void CharacterPanel(const FString& Title, const FString& Heading, const TArray<FString>& Rows, int32 Selected, const TArray<FString>& Info, const FString& Footer, const FString& Action);
+    UFUNCTION(BlueprintCallable, Category="Rill")
+    static void Vitals(const FString& Name, const TArray<int32>& Values);
 };
- // Runtime viewport interface.

@@ -46,8 +46,27 @@ def character(account,name,materials=False):
                 VALUES (@id,0,1,768,4),(@id,0,2,505,1),(@id,0,3,505,1),(@id,0,4,505,1);"""
     sql(cmd+"COMMIT;")
 
+def gear_catalog():
+    """Expose public item definitions once per launch, without character data."""
+    import json
+    stats={1:"DEF",2:"HP",5:"MP",8:"STR",9:"DEX",10:"VIT",11:"AGI",12:"INT",
+           13:"MND",14:"CHR",23:"Attack",24:"Ranged attack",25:"Accuracy",26:"Ranged accuracy",68:"Evasion"}
+    gear={}
+    for line in sql("SELECT itemId,dmg,delay FROM item_weapon WHERE dmg>0").splitlines():
+        ident,damage,delay=line.split("\t")
+        gear[ident]=[f"Damage {damage}    Delay {delay}"]
+    for line in sql("SELECT itemId,modId,value FROM item_mods WHERE modId IN ("+
+                    ",".join(map(str,stats))+") ORDER BY itemId,modId").splitlines():
+        ident,mod,value=line.split("\t")
+        gear.setdefault(ident,[]).append(f"{stats[int(mod)]} {int(value):+d}")
+    temp=server/"rill-gear.tmp"
+    temp.write_text(json.dumps(gear),encoding="ascii")
+    temp.replace(server/"rill-gear.json")
+
+
 def admit(account,char):
     if char not in roster(account): raise ValueError("Choose a Hume from this account")
+    gear_catalog()
     routes=sql("SELECT fromzone,tozone,tox,toy,toz,rotation FROM zonelines WHERE (fromzone=230 AND tozone IN (100,231)) OR (tozone=230 AND fromzone IN (100,231))")
     if len(routes.splitlines())!=4: raise RuntimeError("Missing AirSkyBoat zone links")
     (server/"rill-zones.tsv").write_text(routes+"\n",encoding="ascii")
@@ -74,7 +93,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:177[0-9]{5}|1718[0-9]{4}) [012345] [0-9]{1,3})$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 6 [0-9]{5,9}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -131,6 +150,7 @@ def play(editor,project,account,char,test=False):
     route_test=test and '--travel' in sys.argv
     if route_test: args=args[:args.index('-RillLocal')+1]+['-RillRouteTest','-unattended','-nosound','-ExecCmds=t.MaxFPS 30']
     if route_test and "--fight" in sys.argv: args.append("-RillFightTest")
+    if route_test and "--gear" in sys.argv: args.append("-RillGearTest")
     travelled=False
     start=time.monotonic()
     displayed=False
@@ -140,7 +160,7 @@ def play(editor,project,account,char,test=False):
                 for line in game.stdout:
                     if route_test:
                         if 'RouteTest complete' in line: travelled=True
-                        if 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
+                        if 'RillPanel ' in line or 'RillGear ' in line or 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
                         if time.monotonic()-start>180: raise TimeoutError("Route test timed out")
                     if dialogue_test and "LogPython: RillDisplayed 17719298 582" in line: displayed=True
                     if test and ("LogPython: Error" in line or "RillTalk " in line): print(line.strip())

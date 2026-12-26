@@ -209,6 +209,8 @@ def check():
             import os
             if "--fight" in sys.argv:
                 assert int(sql(f"SELECT war FROM char_exp WHERE charid={char}"))>0
+            elif "--gear" in sys.argv:
+                assert sql(f"SELECT COUNT(*) FROM char_equip WHERE charid={char} AND equipslotid=5")=='1'
             elif "--travel" in sys.argv:
                 assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=65535")=='200'
                 assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=12832")=='1'
@@ -227,12 +229,12 @@ def check():
                 assert len(link.actions)==4
             finally: link.close()
     finally:
-        if any(arg in sys.argv for arg in ("--combat","--aggro","--fight")): time.sleep(5)
+        if any(arg in sys.argv for arg in ("--combat","--aggro","--fight","--gear")): time.sleep(5)
         # Remove only rows created for this randomly named test account.
         aid=sql(f"SELECT id FROM accounts WHERE login='{name}'")
         if aid.isdigit():
             commands=["START TRANSACTION"]
-            for table in ("look","stats","exp","jobs","points","unlocks","profile","storage","inventory"):
+            for table in ("look","stats","exp","jobs","points","unlocks","profile","storage","inventory","equip"):
                 commands.append(f"DELETE FROM char_{table} WHERE charid IN (SELECT charid FROM chars WHERE accid={aid})")
             commands.extend([f"DELETE FROM chars WHERE accid={aid}",f"DELETE FROM accounts WHERE id={aid} AND login='{name}'","COMMIT"])
             sql(";".join(commands))
