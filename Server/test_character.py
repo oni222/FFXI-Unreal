@@ -30,6 +30,11 @@ class InventoryTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse(data)
 
+    def test_equipment_must_match_bag(self):
+        for slot in (1,2,3):
+            with self.assertRaises(ValueError):
+                parse(FRAME.replace("E\t5\t0\t1\t12631",f"E\t5\t0\t{slot}\t16534"))
+
     def test_action_routes(self):
         link = Link.__new__(Link)
         for slot in (0,5,15):

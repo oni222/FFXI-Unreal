@@ -70,6 +70,11 @@ def parse(text):
             if dest not in range(16) or dest in p.equipment: raise ValueError("Invalid gear")
             p.equipment[dest]=(bag,index,ident)
         else: raise ValueError("Invalid row")
+    for dest,(bag,index,ident) in p.equipment.items():
+        if bag==0:
+            item=p.inventory.get(index)
+            if item is None or item.id!=ident or dest not in item.destinations():
+                raise ValueError("Equipment and inventory disagree")
     return p
 
 
