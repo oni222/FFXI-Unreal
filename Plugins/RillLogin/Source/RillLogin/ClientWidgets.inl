@@ -1,0 +1,103 @@
+    // ROM/119/51 contains a 12-column ASCII sheet with 10 by 13 pixel cells.
+    class SClientText final : public SLeafWidget
+    {
+    public:
+        SLATE_BEGIN_ARGS(SClientText) {} SLATE_END_ARGS()
+        FString Value;
+        FLinearColor Tint;
+        float Advance=0, Height=0;
+        FVector2D Extent=FVector2D::ZeroVector;
+        void Construct(const FArguments&,FString In,int32 Size,FLinearColor Color)
+        {
+            Value=MoveTemp(In);
+            Tint=Color;
+            Advance=Size*.78f;
+            Height=Size*1.36f;
+            int N=0,Max=0,Lines=1;
+            for(TCHAR Ch:Value)
+            {
+                if(Ch=='\n'){N=0;++Lines;}
+                else Max=FMath::Max(Max,++N);
+            }
+            Extent=FVector2D(Max*Advance,Lines*Height);
+        }
+        virtual FVector2D ComputeDesiredSize(float) const override {return Extent;}
+        virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geo,const FSlateRect&,FSlateWindowElementList& Out,
+            int32 Layer,const FWidgetStyle& Style,bool) const override
+        {
+            static const TArray<FSlateBrush> Glyphs=[](){
+                auto Sheet=Art(TEXT("font"),256,256);
+                TArray<FSlateBrush> Result;
+                for(int I=0;I<95;++I)
+                {
+                    FVector2f P((I%12)*10.f,(I/12)*13.f);
+                    auto B=Sheet;
+                    B.SetUVRegion(FBox2f((P+FVector2f(.3f,.3f))/256.f,(P+FVector2f(9.7f,12.7f))/256.f));
+                    Result.Add(B);
+                }
+                return Result;
+            }();
+            float X=0,Y=0;
+            const float Step=Extent.X>0?FMath::Min(Advance,float(Geo.GetLocalSize().X/Extent.X)*Advance):Advance;
+            for(TCHAR Ch:Value)
+            {
+                if(Ch=='\n'){X=0;Y+=Height;continue;}
+                if(Ch>32 && Ch<=126)
+                {
+                    auto G=Geo.ToPaintGeometry(FVector2f(Step*1.15f,Height),FSlateLayoutTransform(FVector2f(X,Y)));
+                    FSlateDrawElement::MakeBox(Out,Layer,G,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
+                        Tint*Style.GetColorAndOpacityTint());
+                }
+                X+=Step;
+            }
+            return Layer+1;
+        }
+    };
+
+    class SNavigation final : public SLeafWidget
+    {
+    public:
+        SLATE_BEGIN_ARGS(SNavigation) {} SLATE_END_ARGS()
+        int Zone=0;
+        float Zoom=0;
+        FVector2f Center=FVector2f::ZeroVector;
+        TArray<FVector> Points;
+        void Construct(const FArguments&){}
+        virtual FVector2D ComputeDesiredSize(float) const override {return FVector2D::ZeroVector;}
+        virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geo,const FSlateRect&,FSlateWindowElementList& Out,
+            int32 Layer,const FWidgetStyle&,bool) const override
+        {
+            const FVector2f Size(Geo.GetLocalSize());
+            auto Draw=[&](const FSlateBrush* B,FVector2f P,FVector2f S,FLinearColor C,int L){
+                FSlateDrawElement::MakeBox(Out,Layer+L,Geo.ToPaintGeometry(S,FSlateLayoutTransform(P)),B,ESlateDrawEffect::None,C);
+            };
+            static FSlateBrush Dial=Art(TEXT("compass"),32,32);
+            static FSlateBrush Red=Art(TEXT("markred"),8,8),Green=Art(TEXT("markgree"),8,8),Blue=Art(TEXT("markblue"),8,8);
+            const FVector2f Origin(86,Size.Y-191);
+            float Scale=1;
+            FVector2f Offset=FVector2f::ZeroVector;
+            if(Zoom>0)
+            {
+                static FSlateBrush South=Art(TEXT("Map230"),512,512),North=Art(TEXT("Map231"),512,512),West=Art(TEXT("Map100"),512,512);
+                Scale=(Zoom<1?Size.Y:Size.X)*Zoom/512.f;
+                const FVector2f Half=Size*(.5f/Scale);
+                FVector2f Focus=Center;
+                Focus.X=Half.X>=256?256:FMath::Clamp(Center.X,Half.X,512.f-Half.X);
+                Focus.Y=Half.Y>=256?256:FMath::Clamp(Center.Y,Half.Y,512.f-Half.Y);
+                Offset=(Center-Focus)*Scale;
+                Draw(FCoreStyle::Get().GetBrush("WhiteBrush"),FVector2f::ZeroVector,Size,FLinearColor::Black,0);
+                Draw(Zone==100?&West:Zone==230?&South:&North,Size*.5f-Center*Scale+Offset,FVector2f(512,512)*Scale,FLinearColor(.8f,.8f,.8f),1);
+            }
+            else Draw(&Dial,Origin-FVector2f(40,20),FVector2f(80,40),FLinearColor(1,1,1,.52f),1);
+            for(const auto& Point:Points)
+            {
+                FVector2f P(Point.X,Point.Y);
+                P=Zoom>0?Size*.5f+(P-Center)*Scale+Offset:Origin+P;
+                float R=Zoom>0?6.f:2.6f;
+                Draw(Point.Z==0?&Blue:Point.Z==1?&Green:&Red,P-FVector2f(R,R),FVector2f(R*2,R*2),FLinearColor::White,2);
+            }
+            return Layer+2;
+        }
+    };
+    static TSharedPtr<SNavigation> Navigation;
+    static TSharedPtr<SWidget> NavigationFrame;

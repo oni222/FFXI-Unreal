@@ -108,6 +108,8 @@ class City:
         if self.slots and self.talk:
             menu_open=self.menu.tick(self)
             self.wardrobe.update(self.world,self.menu.player)
+            if menu_open or not self.talk.target:
+                u.RillLogin.message_line(0,chr(10).join(self.menu.navigation.history))
             if not menu_open:
                 if self.travel.tick(self): return
                 self.talk.tick(self.world)
@@ -148,6 +150,7 @@ class City:
             if dist<3500**2 and (key in self.models or key in self.enemies):
                 nearby.append((dist,key,name,x,y,z,yaw))
         nearby.sort()
+        self.radar=nearby
         if self.talk: self.talk.near={r[1]:r[2] for r in nearby[:32] if r[0]<=600**2 and (self.travel.zone==230 or r[1] in (17723397,17187490))}
         ids=[r[1] for r in nearby[:32]]
         if self.previous!=ids:
@@ -177,7 +180,7 @@ class City:
             goal=x,y,z
             visible=self.switch(i,key,body,(x,y,z),dist)
             body.set_actor_hidden_in_game(not visible)
-            label.set_actor_hidden_in_game(not visible)
+            label.set_actor_hidden_in_game(not visible or not self.menu.settings['Enemy Names' if enemy else 'NPC Names'])
             if not visible: continue
             if enemy:
                 height=max(75,min(520,body.get_actor_bounds(False)[1].z*2+32))

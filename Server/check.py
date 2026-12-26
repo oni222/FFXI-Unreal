@@ -210,6 +210,8 @@ def check():
             if "--fight" in sys.argv:
                 assert int(sql(f"SELECT war FROM char_exp WHERE charid={char}"))>0
             elif "--gear" in sys.argv:
+                assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534 AND location=0 AND quantity=1")=='1'
+                assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534")=='1'
                 assert sql(f"SELECT COUNT(*) FROM char_equip WHERE charid={char} AND equipslotid=5")=='1'
             elif "--travel" in sys.argv:
                 assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=65535")=='200'

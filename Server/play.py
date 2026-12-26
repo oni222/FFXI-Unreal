@@ -76,6 +76,16 @@ def status_catalog(char):
     data={'id':cid,'jobs':levels[0] if levels else [],'skills':dict(rows('char_skills','skillid,value')),
           'points':points[0] if points else [],'storage':rows('char_inventory','location,itemid,quantity'),
           'time':rows('chars','playtime')[0][0]}
+    from journal import journal
+    logs=sql(f"SELECT CONCAT('0',IFNULL(HEX(quests),'')),CONCAT('0',IFNULL(HEX(missions),'')),CONCAT('0',IFNULL(HEX(keyitems),'')) FROM chars WHERE charid={cid}")
+    data.update(journal(server/'scripts',*(bytes.fromhex(s[1:]) for s in logs.strip().split())))
+    extra=rows('char_points','guild_fishing,guild_woodworking,guild_smithing,guild_goldsmithing,guild_weaving,guild_leathercraft,guild_bonecraft,guild_alchemy,guild_cooking,allied_notes,bayld')
+    data['extra']=extra[0] if extra else []
+    data['abilities']=[line.split() for line in sql("SELECT job,level,name,recastTime FROM abilities WHERE job BETWEEN 1 AND 22 AND addType=0 ORDER BY level,abilityId").splitlines()]
+    data['spells']=[line.split('\t') for line in sql(f"SELECT s.`group`,s.name,s.mpCost FROM char_spells c JOIN spell_list s USING(spellid) WHERE c.charid={cid} ORDER BY s.spellid").splitlines()]
+    data['traits']=[line.split('\t') for line in sql("SELECT DISTINCT job,level,name FROM traits WHERE meritid=0 AND job BETWEEN 1 AND 22 ORDER BY level").splitlines()]
+    data['weapons']=[line.split('\t') for line in sql("SELECT type,skilllevel,name,HEX(jobs),main_only FROM weapon_skills WHERE unlock_id=0 AND skilllevel>0 ORDER BY type,skilllevel").splitlines()]
+    data['merit']=rows('char_exp','merits,limits')
     temp=server/'rill-status.tmp'
     temp.write_text(json.dumps(data),encoding='ascii')
     temp.replace(server/'rill-status.json')
@@ -111,7 +121,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 6 [0-9]{5,9}))$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 [678] [0-9]{5,9}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2

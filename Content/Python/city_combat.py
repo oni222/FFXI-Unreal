@@ -16,10 +16,13 @@ class Combat:
         self.held = set()
         self.target = self.active = self.last = self.mode = None
         self.swing_end = self.notice_end = self.request = 0
+        self.menu_action=None
         self.attacks = {}
         self.clips = {}
 
     def message(self, city, line):
+        city.menu.navigation.history.append(line)
+        city.menu.navigation.history=city.menu.navigation.history[-5:]
         self.notice = line
         self.notice_end = city.clock + 6
         u.log("RillBattle " + line)
@@ -95,6 +98,10 @@ class Combat:
             self.target=None
         if not tid and ids and 'Tab' in pressed:
             self.target=ids[(ids.index(self.target)+1)%len(ids)] if self.target else ids[0]
+        if self.menu_action:
+            if self.menu_action==('Disengage' if tid else 'Attack',self.target) and self.target:
+                pressed.add('Z')
+            self.menu_action=None
         if hp>0 and 'Z' in pressed and not self.request and not talk.wait:
             if not self.target and ids: self.target=ids[0]
             if self.target:

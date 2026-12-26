@@ -66,6 +66,54 @@ struct RillPlayer : CCharEntity
                     f<<"E\t"<<i<<'\t'<<unsigned(equipLoc[i])<<'\t'<<unsigned(equip[i])<<'\t'<<item->getID()<<'\n';
         f<<"END\t"<<frame<<'\n';
     }
+    void publishStorage(unsigned frame)
+    {
+        std::ofstream file("rill-storage.tsv",std::ios::trunc);
+        file<<"RILLBAG "<<id<<" "<<frame<<"\n";
+        for (uint8 locId=1;locId<=LOC_WARDROBE8;++locId)
+        {
+            if (locId==LOC_TEMPITEMS) continue;
+            auto* bag=getStorage(locId);
+            if (!bag) continue;
+            file<<unsigned(locId)<<" 0 0 "<<unsigned(bag->GetSize())<<"\n";
+            for (uint8 slot=1;slot<=bag->GetSize();++slot)
+                if (auto* item=bag->GetItem(slot))
+                    file<<unsigned(locId)<<" "<<unsigned(slot)<<" "<<item->getID()<<" "<<item->getQuantity()<<"\n";
+        }
+        file<<"END "<<frame<<"\n";
+    }
+    std::string transfer(unsigned code,bool store)
+    {
+        const unsigned expected=code/10000;
+        const uint8 location=(code/100)%100, slot=code%100;
+        if (location<LOC_MOGSATCHEL || location>LOC_WARDROBE8 || location==LOC_MOGSAFE2)
+            return "This container is not available here";
+        if (health.hp<=0 || status!=STATUS_TYPE::NORMAL || hookedFish || GetBattleTargetID())
+            return "Cannot move items now";
+        const uint8 from=store?0:location,to=store?location:0;
+        auto* source=getStorage(from);
+        auto* dest=getStorage(to);
+        if (!source || !dest || !slot || slot>source->GetSize() || !dest->GetSize())
+            return "Container unavailable";
+        auto* item=source->GetItem(slot);
+        if (!item || item->getID()!=expected || item->getReserve() || item->isSubType(ITEM_LOCKED))
+            return "Item changed or locked";
+        for (int i=0;i<16;++i)
+            if (equip[i]==slot && equipLoc[i]==from) return "Remove equipment first";
+        if (store && location>=LOC_WARDROBE && !dynamic_cast<CItemEquipment*>(item))
+            return "Wardrobes hold equipment only";
+        const uint8 next=dest->InsertItem(item);
+        if (next==ERROR_SLOTID) return "Container full";
+        if (sql->Query("UPDATE char_inventory SET location=%u,slot=%u WHERE charid=%u AND location=%u AND slot=%u AND itemId=%u AND quantity=%u AND bazaar=0",
+                       unsigned(to),unsigned(next),id,unsigned(from),unsigned(slot),expected,unsigned(item->getQuantity()))==SQL_ERROR || sql->AffectedRows()!=1)
+        {
+            dest->InsertItem(nullptr,next);
+            source->InsertItem(item,slot);
+            return "Transfer declined";
+        }
+        source->InsertItem(nullptr,slot);
+        return store?"Stored":"Retrieved";
+    }
     std::string changeGear(unsigned code)
     {
         const unsigned dest=(code/100)%100, src=code%100, expected=code/10000;
@@ -154,7 +202,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && ((op==6 && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op==6 || op==7 || op==8) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
     if (session != key || now - checked > 10s || action)
     {
         auto rill_db = std::make_unique<SqlConnection>();
@@ -215,6 +263,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             player->clearPacketList();
         }
         player->publish(frame);
+        player->publishStorage(frame);
         sol::protected_function publish=lua["RillPopulation"];
         if (publish.valid())
         {
@@ -228,6 +277,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         sol::protected_function interact = lua["RillInteract"];
         std::string reply="Server interaction unavailable";
         if (op==6) reply=player->changeGear(choice);
+        else if (op==7 || op==8) reply=player->transfer(choice,op==7);
         else if (op>=4)
         {
             reply="No active target";
@@ -291,7 +341,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             player->leave();
             session.clear();
         }
-        if (op==6) player->publish(frame);
+        if (op>=6) {player->publish(frame); player->publishStorage(frame);}
         std::ofstream("rill.reply",std::ios::trunc) << seq << '\t' << npc << '\t' << reply << "\tEND\n";
     }
     std::ofstream out("rill.out", std::ios::trunc);

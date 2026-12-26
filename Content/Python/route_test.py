@@ -54,7 +54,9 @@ class RouteTest:
             if not hasattr(self,'gear_steps'):
                 u.log('RouteTest initial gear '+str(p))
                 self.defense=p.attributes[8]
-                self.gear_steps=['M','Down','shot','Right','shot','P','shot','Down','shot','Down','Down','shot','I','shot','K','Down','Down','shot','Enter','Enter','Enter','removed','shot',
+                self.gear_steps=['guard','guarded','M','Right','Down','Down','Down','Enter',*(['Down']*7),'Enter','Right','Up','shot',
+                                 'Enter','Enter','stored','Left','shot','Enter','Enter','retrieved','M',
+                                 'V','Down','Down','shot','Enter','shot','M','N','shot','Right','shot','Enter','Down','Enter','Down','Enter','shot','Enter','shot','Q','M','Left','Down','shot','Right','shot','P','shot','Down','shot','Down','Down','shot','I','shot','K','Down','Down','shot','Enter','Enter','Enter','removed','shot',
                                  'Enter','Enter','Enter','equipped','I',*(['Down']*4),'shot','Enter','shot','Enter','sword','M','portrait','shot',
                                  'I',*(['Down']*4),'Enter','Enter','unarmed','M','shot',
                                  'I',*(['Down']*4),'Enter','Enter','sword','M']
@@ -71,7 +73,23 @@ class RouteTest:
                 if (slot in p.equipment)!=(step in ('sword','equipped')) and now<self.timeout: return
                 self.awaiting=None
             self.gear_steps.pop(0)
-            if step=='shot':
+            if step=='guard':
+                slot=p.equipment[5][1]
+                c.talk.seq+=1
+                menu.pending=c.talk.seq
+                menu.until=c.clock+4
+                u.log(f'RillTalk {menu.pending} 17719296 7 {126310800+slot}')
+                self.ready=now+.6
+            elif step in ('guarded','stored','retrieved'):
+                in_bag=any(item.id==16534 for item in p.inventory.values())
+                ok=(menu.notice in ('Item changed or locked','Remove equipment first') and 5 in p.equipment if step=='guarded'
+                    else menu.notice==step.title() and in_bag==(step=='retrieved'))
+                if not ok:
+                    u.log_error(f'Storage test failed {step} {getattr(menu,"notice","")} {menu.tab}')
+                    self.ready=float('inf')
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+                else: u.log('RouteTest storage '+step)
+            elif step=='shot':
                 u.SystemLibrary.execute_console_command(c.world,'Shot showui')
                 self.ready=now+.35
             elif step=='portrait':

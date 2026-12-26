@@ -53,5 +53,57 @@ class InventoryTest(unittest.TestCase):
                 LocalPlayer.command(17,dest,source,16534)
 
 
+class MenuTest(unittest.TestCase):
+    def test_navigation_and_containers(self):
+        from unittest.mock import MagicMock,patch
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
+            import unreal
+            from client_navigation import project,grid
+            from client_storage import read_storage,Storage
+            from character_menu import Menu
+            self.assertEqual(grid(*project(230,0,4200)),'I-7')
+            self.assertEqual(grid(*project(100,-45057,-21997)),'G-9')
+            path=Path(tmp)/'rill-storage.tsv'
+            path.write_text('RILLBAG 9 120\n8 0 0 80\nEND 120\n')
+            self.assertEqual(read_storage(path,9)[8],(80,[]))
+            with self.assertRaises(ValueError): read_storage(path,10)
+            menu=Menu(tmp)
+            player=parse(FRAME)
+            fake=SimpleNamespace(clock=1,talk=SimpleNamespace(seq=100,item=str))
+            store=Storage(7,'Mog Wardrobe')
+            for key in ('Right','Enter','Enter'): store.tick(fake,menu,player,key)
+            self.assertFalse(menu.pending)
+            for key in ('Down','Enter'): store.tick(fake,menu,player,key)
+            self.assertFalse(menu.pending)
+            store.tick(fake,menu,player,'Enter')
+            unreal.log.assert_called_with('RillTalk 101 17719296 7 165340802')
+            path.write_text('RILLBAG 9 121\n8 0 0 80\n8 1 16534 1\nEND 121\n')
+            menu.pending=0
+            menu.until=0
+            for key in ('Left','Enter','Enter'): store.tick(fake,menu,player,key)
+            unreal.log.assert_called_with('RillTalk 102 17719296 8 165340801')
+            path.write_text('RILLBAG 9 121\n8 0 0 80\nEND 120\n')
+            with self.assertRaises(ValueError): read_storage(path,9)
+
+class JournalTest(unittest.TestCase):
+    def test_bit_offsets(self):
+        from journal import journal
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as d:
+            root=Path(d)
+            (root/'globals').mkdir()
+            (root/'enum').mkdir()
+            for k in ('quest','mission'):
+                (root/'globals'/(k+'s.lua')).write_text(
+                    f'TOWN = 1,\nxi.{k}.area = {{}}\n[xi.{k}.area[xi.{k}.log_id.TOWN]] = {{\nTEST_NAME = 9,\n}}')
+            (root/'enum/key_item.lua').write_text('RIGHT = 513,\nWRONG = 1,')
+            data=journal(root,bytes(65)+bytes([2]),bytes(70)+bytes([9])+bytes(69),bytes(128)+bytes([2]))
+            self.assertEqual(data,{'quests':{1:['Test Name']},'missions':{1:['Test Name']},'keys':['Right']})
+            data=journal(root,bytes(97)+bytes([2]),b'',bytes(64)+bytes([2]))
+            self.assertEqual(data['quests'][1],['Done   Test Name'])
+            self.assertFalse(data['keys'])
+
 if __name__ == "__main__":
     unittest.main()

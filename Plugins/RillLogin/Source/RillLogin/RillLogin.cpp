@@ -1,4 +1,6 @@
 #include "RillLogin.h"
+#include "Widgets/SLeafWidget.h"
+#include "Rendering/DrawElements.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -113,8 +115,12 @@ namespace RillUI
         }
         return FReply::Handled();
     }
+    #include "ClientWidgets.inl"
     static TSharedRef<SWidget> Label(FString Text,int32 Size,FLinearColor Color,bool Bold=false)
     {
+        bool ASCII=true;
+        for(TCHAR Ch:Text) if(Ch>126) ASCII=false;
+        if(ASCII && Text.Len()<512) return SNew(SClientText,Text,Size,Color);
         return SNew(STextBlock).Text(FText::FromString(Text)).ColorAndOpacity(Color).ShadowOffset(FVector2D(1,1)).ShadowColorAndOpacity(FLinearColor::Black)
         .Font(FCoreStyle::GetDefaultFontStyle(Bold?TEXT("Bold"):TEXT("Regular"),Size)).AutoWrapText(true);
     }
@@ -127,7 +133,7 @@ namespace RillUI
     struct FMessage
     {
         TSharedPtr<SWidget> Frame;
-        TSharedPtr<STextBlock> Line;
+        TSharedPtr<SBox> Line;
         double Expiry=0;
         FString Last;
     };
@@ -146,6 +152,8 @@ public:
     {
         RillUI::Clear();
         RillUI::Hud.Reset();
+        RillUI::Navigation.Reset();
+        RillUI::NavigationFrame.Reset();
         for (auto& Message : RillUI::Messages) Message = {};
     }
     void StartupModule() override
@@ -248,6 +256,44 @@ void URillLogin::Dismiss()
         }
 }
 
+void URillLogin::Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FVector>& Points,const FString& Clock,float Yaw)
+{
+    using namespace RillUI;
+    UGameViewportClient* View=GEngine->GameViewport;
+    if(!View) return;
+    static FString Previous;
+    static int Bearing=-1;
+    int Degrees=FMath::RoundToInt(Yaw);
+    if(!NavigationFrame || Clock!=Previous || Degrees!=Bearing)
+    {
+        Previous=Clock;
+        Bearing=Degrees;
+        if(NavigationFrame) View->RemoveViewportWidgetContent(NavigationFrame.ToSharedRef());
+        auto Frame=SNew(SOverlay);
+        Frame->AddSlot()[SAssignNew(Navigation,SNavigation)];
+        Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(26,0,0,151)[Label(Clock,10,Pale)];
+        if(Zoom==0 && !Clock.IsEmpty())
+        {
+            for(int I=0;I<4;++I)
+            {
+                float Angle=FMath::DegreesToRadians(I*90.f-Yaw);
+                Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom)
+                    .Padding(82+44*FMath::Sin(Angle),0,0,185+20*FMath::Cos(Angle))
+                    [Label(FString::Chr(TEXT("ENWS")[I]),10,I==1?FLinearColor(1,.3,.3):Pale)];
+            }
+        }
+        NavigationFrame=Frame;
+        Frame->SetVisibility(EVisibility::HitTestInvisible);
+        View->AddViewportWidgetContent(Frame,170);
+    }
+    NavigationFrame->SetVisibility(Clock.IsEmpty()?EVisibility::Collapsed:EVisibility::HitTestInvisible);
+    Navigation->Zone=Zone;
+    Navigation->Zoom=Zoom;
+    Navigation->Center=FVector2f(Center);
+    Navigation->Points=Points;
+    Navigation->Invalidate(EInvalidateWidgetReason::Paint);
+}
+
 void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values)
 {
     using namespace RillUI;
@@ -257,30 +303,27 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values)
     Hud.Reset();
     if (Values.Num()!=8) return;
     auto Bars=SNew(SVerticalBox);
-    Bars->AddSlot().AutoHeight().Padding(0,0,0,7)[Label(Name,10,Pale,true)];
-    const FLinearColor Colors[]={FLinearColor(1,.3f,.3f),FLinearColor(.24f,.62f,1.f),
-                                 FLinearColor(.99f,.69f,.21f),FLinearColor(.67f,.46f,1.f)};
-    const TCHAR* Tags[]={TEXT("HP"),TEXT("MP"),TEXT("TP"),TEXT("XP")};
-    for (int32 i=0;i<3;++i)
+    Bars->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(TEXT("Solo"),8,Pale)];
+    auto Line=SNew(SHorizontalBox);
+    Line->AddSlot().FillWidth(1)[Label(Name,10,Pale)];
+    Line->AddSlot().AutoWidth()[Label(FString::FromInt(Values[0]),10,FLinearColor::White)];
+    Bars->AddSlot().AutoHeight()[Line];
+    for(int I=0;I<2;++I)
     {
-        int32 Value=Values[2*i], Limit=Values[2*i+1];
-        float Amount=Limit>0?FMath::Clamp(float(Value)/Limit,0.f,1.f):0.f;
-        Bars->AddSlot().AutoHeight().Padding(0,1)
-        [SNew(SHorizontalBox)
-            +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(29)[Label(Tags[i],10,Colors[i],true)]]
-            +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
-            [SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Style(Gauge()).Percent(Amount).FillColorAndOpacity(Colors[i])]]
-            +SHorizontalBox::Slot().AutoWidth().Padding(10,0,0,0)
-            [SNew(SBox).WidthOverride(42).HAlign(HAlign_Right)[Label(FString::Printf(TEXT("%d"),Value),10,Pale)]]];
+        const float Amount=Values[2*I+1]>0?FMath::Clamp(float(Values[2*I])/Values[2*I+1],0.f,1.f):0.f;
+        Bars->AddSlot().AutoHeight().Padding(I?36:20,0,4,0)
+            [SNew(SBox).HeightOverride(6)[SNew(SProgressBar).Style(Gauge()).Percent(Amount)
+                .FillColorAndOpacity(I?FLinearColor(.24f,.62f,1.f):FLinearColor(1,.3f,.3f))]];
     }
+    if(Values[4]>0) Bars->AddSlot().AutoHeight()[Label(FString::Printf(TEXT("TP  %d"),Values[4]),9,Gold)];
     auto Log=SNew(SHorizontalBox)
-        +SHorizontalBox::Slot().FillWidth(.37f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(92)[Label(TEXT("Window 1 / Say"),9,Pale,true)]],FMargin(8,3))]
+        +SHorizontalBox::Slot().FillWidth(.37f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(92)[Label(TEXT("Window 1-Say"),9,Pale,true)]],FMargin(8,3))]
         +SHorizontalBox::Slot().FillWidth(.63f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(92)[Label(TEXT("Window 2"),9,Pale,true)]],FMargin(8,3))];
     auto Bottom=SNew(SOverlay);
     Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(16,0,170,16)[SNew(SBox).HeightOverride(133)[Log]];
     auto Solo=SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom)
-        .Padding(FMargin(16))[SNew(SBox).WidthOverride(136)
-        [Window(Bars,FMargin(7,5))]];
+        .Padding(FMargin(16))[SNew(SBox).WidthOverride(112)
+        [Window(Bars,FMargin(5,1))]];
     Bottom->AddSlot()[Solo];
     Hud=Bottom;
     Hud->SetVisibility(EVisibility::HitTestInvisible);
@@ -327,19 +370,21 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         .Padding(FMargin(Right?0:X,Bottom?0:Y,Right?X:0,Bottom?Y:0))
         [SNew(SBox).WidthOverride(Width)[Window(W,FMargin(6,5))]];
     };
-    const bool Commands=Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Missions") || Heading==TEXT("View House");
+    const bool Storage=Heading==TEXT("Storage");
+    const bool Target=Heading==TEXT("Target");
+    const bool Commands=Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
     const bool Gear=Heading==TEXT("Equipment"), Items=Heading==TEXT("Items");
     Screen->AddSlot().VAlign(VAlign_Top).Padding(130,16,130,0)
         [SNew(SBox).HeightOverride(31)[Window(Label(Help,12,FLinearColor::White),FMargin(7,5))]];
     Panel(Label(Selected<0 && !Gear?TEXT("Offline"):TEXT("Network   LAN"),10,Pale,true),16,16,112,true);
     if (Heading!=TEXT("Status"))
-        Panel(Label(Heading==TEXT("Commands")&&Rows.IsValidIndex(Selected)?Rows[Selected]:Heading,12,Pale,true),16,16,112);
+        Panel(Label(Heading==TEXT("Commands")&&Rows.IsValidIndex(Selected)?Rows[Selected]:Target?TEXT("Commands"):Storage?Title:Heading,12,Pale,true),16,16,112);
     if (Gear || Heading==TEXT("Status"))
         Panel(Label(Title,10,Pale),16,Gear?48:16,112);
     if (Commands)
     {
         auto Buttons=SNew(SVerticalBox);
-        Buttons->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Heading,9,Pale,true)];
+        if(!Target) Buttons->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Heading,9,Pale,true)];
         for(int i=0;i<Rows.Num();++i)
         {
             bool Active=i==Selected;
@@ -351,8 +396,20 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                     .OnClicked_Lambda([i](){return Submit(FString::Printf(TEXT("cmd%d"),i));})
                     [Label(Rows[i],Rows[i].Len()>11?8:10,Active?Gold:FLinearColor::White,true)]]]];
         }
-        Panel(Buttons,16,48,112,true);
-        if (Info.Num()) Panel(Label(FString::Join(Info,TEXT("\n")),11,Pale),130,48,260);
+        if(Target) Panel(Buttons,16,151,112,false,true);
+        else Panel(Buttons,16,48,112,true);
+        if(Heading==TEXT("Status") && Info.Num()>8 && Selected>=1 && Selected<=5)
+        {
+            int Split=(Info.Num()+1)/2;
+            for(int Column=0;Column<2;++Column)
+            {
+                auto Skills=SNew(SVerticalBox);
+                for(int J=Column*Split;J<FMath::Min((Column+1)*Split,Info.Num());++J)
+                    Skills->AddSlot().AutoHeight().Padding(3,2)[Label(Info[J],12,Pale)];
+                Panel(Skills,130+Column*195,48,194);
+            }
+        }
+        else if (Info.Num()) Panel(Label(FString::Join(Info,TEXT("\n")),11,Pale),130,48,260);
     }
     if (Gear && GearIds.Num()==16)
     {
@@ -378,8 +435,33 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         Grid->AddSlot().AutoHeight().Padding(0,4)[Label(Footer,10,Pale)];
         Panel(SNew(SBox).HeightOverride(181)[Grid],130,48,184);
     }
+    if(Storage && Rows.Num()==20 && Ids.Num()==20)
+    {
+        for(int Side=0;Side<2;++Side)
+        {
+            auto List=SNew(SVerticalBox);
+            for(int J=0;J<10;++J)
+            {
+                int I=Side*10+J;
+                List->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(18)
+                    [SNew(SButton).ButtonStyle(Controls(true)).ContentPadding(0)
+                        .OnClicked_Lambda([Side,J](){return Submit(FString::Printf(TEXT("bag%d%d"),Side,J));})
+                        [SNew(SHorizontalBox)
+                            +SHorizontalBox::Slot().AutoWidth()[Arrow(I==Selected)]
+                            +SHorizontalBox::Slot().AutoWidth()[Icon(Ids[I],16)]
+                            +SHorizontalBox::Slot().FillWidth(1)[Label(Rows[I],11,I==Selected?Gold:Side==Focus?Pale:FLinearColor(.46f,.46f,.54f))]]]];
+            }
+            Panel(List,16+185*Side,48,184);
+        }
+        auto Details=SNew(SHorizontalBox);
+        Details->AddSlot().AutoWidth().VAlign(VAlign_Top).Padding(5,0)[Icon(Ids.IsValidIndex(Selected)?Ids[Selected]:0,32)];
+        Details->AddSlot().FillWidth(1)[Label(FString::Join(Info,TEXT("\n"))+TEXT("\n")+Footer,11,Pale)];
+        Panel(Details,16,241,369);
+    }
     if (!Commands)
     {
+        if(!Storage)
+        {
         auto List=SNew(SVerticalBox);
         if(Gear) List->AddSlot().AutoHeight()[Label(TEXT("Storage Options"),11,Pale,true)];
         for(int i=0;i<Rows.Num();i++)
@@ -400,15 +482,27 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         Panel(SNew(SHorizontalBox)
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(3,4,10,0)[Icon(Item,32)]
             +SHorizontalBox::Slot().FillWidth(1)[Detail],Gear?130:16,Gear?243:155,370,false,Items);
+        }
         auto Options=SNew(SVerticalBox);
         Options->AddSlot().AutoHeight()[Label(TEXT("Options"),10,Pale)];
-        if(!Action.IsEmpty()) Options->AddSlot().AutoHeight()[Button(Action,TEXT("Apply"),true)];
-        if(Items || Focus<0){
-            Options->AddSlot().AutoHeight()[Button(TEXT("Previous"),TEXT("Prev"))];
-            Options->AddSlot().AutoHeight()[Button(TEXT("Next"),TEXT("Next"))];
+        auto Option=[](FString Caption,FString Key){
+            return SNew(SBox).HeightOverride(17)[SNew(SButton).ButtonStyle(Controls())
+                .ButtonColorAndOpacity(FLinearColor(.46f,.53f,1)).ContentPadding(FMargin(6,0))
+                .OnClicked_Lambda([Key](){return Submit(Key);})[Label(Caption,10,Pale)]];
+        };
+        if(Items && Action!=TEXT("Confirm") && Action!=TEXT("Move"))
+        {
+            Options->AddSlot().AutoHeight()[Option(TEXT("Auto"),TEXT("Auto"))];
+            Options->AddSlot().AutoHeight()[Option(TEXT("Manual"),TEXT("Manual"))];
         }
-        Options->AddSlot().AutoHeight()[Button(TEXT("Back"),TEXT("Q"))];
-        Panel(Options,16,48,140,true);
+        if(!Action.IsEmpty()) Options->AddSlot().AutoHeight()[Option(Action,TEXT("Apply"))];
+        if(Storage) Options->AddSlot().AutoHeight()[Option(TEXT("Switch"),TEXT("Switch"))];
+        if(Items || Focus<0){
+            Options->AddSlot().AutoHeight()[Option(TEXT("Previous"),TEXT("Prev"))];
+            Options->AddSlot().AutoHeight()[Option(TEXT("Next"),TEXT("Next"))];
+        }
+        Options->AddSlot().AutoHeight()[Option(TEXT("Back"),TEXT("Q"))];
+        Panel(Options,16,48,112,true);
     }
     Root=Screen;
     View->AddViewportWidgetContent(Root.ToSharedRef(),5000);
@@ -488,10 +582,7 @@ void URillLogin::MessageLine(int32 Channel,const FString& Text)
     auto& Entry=Messages[Channel];
     if (!Entry.Frame)
     {
-        auto Line=SAssignNew(Entry.Line,STextBlock)
-            .Font(FCoreStyle::GetDefaultFontStyle("Regular",12))
-            .ColorAndOpacity(FLinearColor::White).AutoWrapText(true)
-            .ShadowOffset(FVector2D(1,1)).ShadowColorAndOpacity(FLinearColor::Black);
+        auto Line=SAssignNew(Entry.Line,SBox);
         auto Half=SNew(SHorizontalBox);
         if(Channel!=0) Half->AddSlot().FillWidth(.37f)[SNullWidget::NullWidget];
         Half->AddSlot().FillWidth(Channel==0?.37f:.63f)[Line];
@@ -507,7 +598,7 @@ void URillLogin::MessageLine(int32 Channel,const FString& Text)
     Entry.Expiry=Text.IsEmpty()?0:FPlatformTime::Seconds()+.25;
     if (Text!=Entry.Last)
     {
-        Entry.Line->SetText(FText::FromString(Text));
+        Entry.Line->SetContent(Label(Text,12,FLinearColor::White));
         Entry.Last=Text;
     }
 }
