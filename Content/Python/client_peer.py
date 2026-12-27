@@ -52,7 +52,7 @@ class Peer:
         except (OSError,ValueError): pass
 
     def say(self,msg):
-        if not self.name: return
+        if not self.name and not msg.startswith('/l '): return
         temp=self.folder/'rill-say.tmp'
         temp.write_text(msg,encoding='utf8')
         temp.replace(self.folder/'rill-say.txt')

@@ -87,10 +87,8 @@ def status_catalog(char,folder=server):
     data['extra']=extra[0] if extra else []
     data['jobpoints']=rows('char_job_points','jobid,capacity_points,job_points,job_points_spent')
     data['unity']=rows('char_points','unity_accolades')
-    data['bazaar']=[
-        list(map(int,line.split())) for line in sql(f"SELECT itemid,quantity,bazaar FROM char_inventory WHERE charid={cid} AND location=0 AND bazaar>0 ORDER BY slot").splitlines() if line.strip()]
     # AirSkyBoat stores the linkshell ID in the first four bytes of item extras.
-    data['shells']=[line.split(chr(9)) for line in sql(f"SELECT DISTINCT l.name,l.broken FROM char_inventory i JOIN linkshells l ON l.linkshellid=CONV(HEX(REVERSE(LEFT(i.extra,4))),16,10) WHERE i.charid={cid} AND i.itemid IN (513,514,515) ORDER BY l.name").splitlines() if line.strip()]
+    data['shells']=[line.split(chr(9)) for line in sql(f"SELECT DISTINCT l.name,l.broken,l.linkshellid FROM char_inventory i JOIN linkshells l ON l.linkshellid=CONV(HEX(REVERSE(LEFT(i.extra,4))),16,10) WHERE i.charid={cid} AND i.itemid IN (513,514,515) ORDER BY l.name").splitlines() if line.strip()]
     data['abilities']=[line.split('\t') for line in sql("SELECT job,level,name,recastTime,abilityId,validTarget FROM abilities WHERE job BETWEEN 1 AND 22 AND addType=0 ORDER BY level,abilityId").splitlines()]
     data['recipes']=[r.split('\t') for r in sql("SELECT r.ID,b.name,r.Crystal,r.Ingredient1,r.Ingredient2,r.Ingredient3,r.Ingredient4,r.Ingredient5,r.Ingredient6,r.Ingredient7,r.Ingredient8 FROM synth_recipes r JOIN item_basic b ON b.itemid=r.Result ORDER BY b.name,r.ID").splitlines()]
     data['spells']=[line.split('\t') for line in sql(f"SELECT s.`group`,s.name,s.mpCost,s.spellid,s.validTargets FROM char_spells c JOIN spell_list s USING(spellid) WHERE c.charid={cid} ORDER BY s.spellid").splitlines()]
@@ -126,6 +124,8 @@ class Link:
     def __init__(self,account,char,second=False):
         self.folder=server/'second' if second else server
         self.say=0
+        self.chat_payload=''
+        self.chat_until=0
         self.char=char
         self.token=admit(account,char,self.folder)
         (self.folder/"rill-say.txt").unlink(missing_ok=True)
@@ -141,7 +141,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[3456]) [0-9]{1,9}))$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[345678]) [0-9]{1,9}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -174,8 +174,12 @@ class Link:
                 path.unlink()
                 if msg and msg.isprintable():
                     self.say+=1
-                    payload=f"0 0 0 0 {self.say} {msg.encode().hex()}"
+                    # The map samples a latest-frame file. Repeat using the same
+                    # sequence so a position frame cannot erase a chat message.
+                    self.chat_payload=f"0 0 0 0 {self.say} {msg.encode().hex()}"
+                    self.chat_until=self.sent+.6
             except (OSError,UnicodeError): pass
+            if self.sent<self.chat_until: payload=self.chat_payload
         tmp.write_text(f"{self.token} {self.char} {self.frame} {self.x} {self.y} {self.z} {self.yaw} {self.motion} {payload}\n")
         try: tmp.replace(self.folder/"rill.in")
         except PermissionError: return

@@ -45,6 +45,12 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
                         tile.putalpha(tile.getchannel('A').point(lambda a:min(255,a*2)))
                         sheet.paste(tile,(idx%12*10+5-half,idx//12*13))
                 image=sheet
+                # The full black edge helps world labels, but obscures strokes on dark menu panels.
+                from PIL import ImageChops
+                face=sheet.copy()
+                strength=sheet.convert('L').point(lambda v:min(255,40+2*v))
+                face.putalpha(ImageChops.multiply(sheet.getchannel('A'),strength))
+                face.save(out/'menuface.png')
             image.save(out/(name+'.png'))
 
     for zone,source in [(100,'17/24'),(230,'18/59'),(231,'18/60')]:

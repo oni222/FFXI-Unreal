@@ -213,7 +213,7 @@ struct RillTrade
             std::hypot(a.loc.p.x-b.loc.p.x,a.loc.p.z-b.loc.p.z)<=distance &&
             std::abs(a.loc.p.y-b.loc.p.y)<5;
     }
-    CItem* valid(unsigned i,Offer o)
+    CItem* valid(unsigned i,Offer o,bool listing=false)
     {
         auto& p=*seats[i];
         auto* bag=p.getStorage(LOC_INVENTORY);
@@ -222,9 +222,90 @@ struct RillTrade
         for(int k=0;k<16;++k) if(p.equip[k]==o.slot && !p.equipLoc[k]) return nullptr;
         auto* it=bag->GetItem(uint8(o.slot));
         if(!it || it->getID()!=o.item || (o.qty && it->getQuantity()!=o.qty) ||
-            it->getReserve() || it->getCharPrice() || it->isSubType(ITEM_LOCKED) ||
+            it->getReserve() || (it->getCharPrice() ? !listing : it->isSubType(ITEM_LOCKED)) ||
             (it->getFlag()&(ITEM_FLAG_EX|ITEM_FLAG_RARE))) return nullptr;
         return it;
+    }
+    struct Quote { unsigned id=0,item=0,qty=0,price=0; };
+    Quote prices[2][100]{};
+    unsigned nextQuote=0;
+    void publishMarket()
+    {
+        std::ofstream out(rillFile("rill-market.tsv"),std::ios::trunc);
+        out<<seats[rillSlot]->id<<"\n";
+        for(unsigned i:{rillSlot,1-rillSlot})
+        {
+            if(!seats[i] || (i!=rillSlot && !inRange())) continue;
+            auto* bag=seats[i]->getStorage(LOC_INVENTORY);
+            for(unsigned s=1;s<=bag->GetSize() && s<100;++s)
+            {
+                auto* it=bag->GetItem(uint8(s));
+                auto& q=prices[i][s];
+                if(!it || !it->getCharPrice()){ q={}; continue; }
+                if(q.item!=it->getID() || q.qty!=it->getQuantity() || q.price!=it->getCharPrice())
+                    q={++nextQuote,unsigned(it->getID()),unsigned(it->getQuantity()),unsigned(it->getCharPrice())};
+                out<<(i==rillSlot?0:1)<<' '<<s<<' '<<q.id<<' '<<q.item<<' '<<q.qty<<' '<<q.price<<"\n";
+            }
+        }
+        out<<"END\n";
+    }
+    std::string market(unsigned op,unsigned code)
+    {
+        if(result=="Review") return "Finish your trade first";
+        unsigned seller=op==18?rillSlot:1-rillSlot;
+        unsigned slot=code%100;
+        if(op==17)
+        {
+            if(!inRange()) return "Move closer to the seller";
+            for(slot=1;slot<100;++slot) if(code && prices[seller][slot].id==code) break;
+        }
+        if(!slot || slot>=100) return "Listing changed";
+        auto& owner=*seats[seller];
+        auto* src=owner.getStorage(LOC_INVENTORY);
+        if(slot>src->GetSize()) return "Invalid slot";
+        auto* it=src->GetItem(uint8(slot));
+        if(!it || !valid(seller,{slot,unsigned(it->getID()),0,false},true)) return "Cannot sell this item";
+        auto& q=prices[seller][slot];
+        unsigned price=code/100;
+        if(op==18)
+        {
+            if(price>9999999 || sql->Query("UPDATE char_inventory SET bazaar=%u WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=%u",price,owner.id,slot,unsigned(it->getID()),unsigned(it->getQuantity()),unsigned(it->getCharPrice()))==SQL_ERROR || sql->AffectedRows()!=1) return "Price unchanged";
+            it->setCharPrice(price);
+            it->setSubType(price?ITEM_LOCKED:ITEM_UNLOCKED);
+            q={};
+            return price?"Price set":"Listing removed";
+        }
+        if(q.item!=it->getID() || q.qty!=it->getQuantity() || !q.price || q.price!=it->getCharPrice()) return "Listing changed";
+        auto& buyer=*seats[rillSlot];
+        if(!buyer.health.hp || buyer.GetBattleTargetID() || buyer.animation!=ANIMATION_NONE) return "Cannot buy now";
+        auto* dst=buyer.getStorage(LOC_INVENTORY);
+        unsigned dest=1;
+        while(dest<=dst->GetSize() && dst->GetItem(uint8(dest))) ++dest;
+        if(dest>dst->GetSize()) return "Inventory full";
+        auto* pay=dst->GetItem(0);
+        auto* receive=src->GetItem(0);
+        if(!pay || !receive || !q.qty || q.price>999999999u/q.qty) return "Invalid payment";
+        unsigned total=q.price*q.qty;
+        unsigned debit=pay->getQuantity(), credit=receive->getQuantity();
+        if(debit<total) return "Not enough gil";
+        if(credit>999999999u-total) return "Seller gil limit";
+        bool ok=sql->Query("START TRANSACTION")!=SQL_ERROR &&
+            sql->Query("UPDATE char_inventory SET quantity=%u WHERE charid=%u AND location=0 AND slot=0 AND quantity=%u",debit-total,buyer.id,debit)!=SQL_ERROR && sql->AffectedRows()==1 &&
+            sql->Query("UPDATE char_inventory SET quantity=%u WHERE charid=%u AND location=0 AND slot=0 AND quantity=%u",credit+total,owner.id,credit)!=SQL_ERROR && sql->AffectedRows()==1 &&
+            sql->Query("UPDATE char_inventory SET charid=%u,slot=%u,bazaar=0 WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=%u",buyer.id,dest,owner.id,slot,q.item,q.qty,q.price)!=SQL_ERROR && sql->AffectedRows()==1;
+        if(!ok || sql->Query("COMMIT")==SQL_ERROR)
+        {
+            sql->Query("ROLLBACK");
+            return "Purchase failed";
+        }
+        pay->setQuantity(debit-total);
+        receive->setQuantity(credit+total);
+        it->setCharPrice(0);
+        it->setSubType(ITEM_UNLOCKED);
+        src->InsertItem(nullptr,uint8(slot));
+        dst->InsertItem(it,uint8(dest));
+        q={};
+        return "Purchase complete";
     }
     std::string act(unsigned op,unsigned code)
     {
@@ -306,7 +387,7 @@ template<unsigned Slot> static int32 rillSeat()
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=16) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=18) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
     if (session==key && frame<=last) return 0;
     if (session != key || now - checked > 10s || action)
     {
@@ -319,6 +400,7 @@ template<unsigned Slot> static int32 rillSeat()
             auto& partner=seats[1-rillSlot];
             if (partner && (partner->id==id || partner->accid==rill_db->GetUIntData(0))) return 0;
             tradeDesk.reset("Idle");
+            for(auto& q:tradeDesk.prices[rillSlot]) q={};
             if (player) player->leave();
             player = std::make_unique<RillPlayer>();
             player->id = id;
@@ -358,7 +440,26 @@ template<unsigned Slot> static int32 rillSeat()
         words.size()%2==0 && words.find_first_not_of("0123456789abcdef")==std::string::npos)
     {
         player->saySeq=chatSeq;
-        if(tradeDesk.inRange(20))
+        if(words.rfind("2f6c20",0)==0)
+        {
+            std::string digits;
+            unsigned pos=6;
+            for(;pos+1<words.size() && words.substr(pos,2)!="20";pos+=2)
+            {
+                if(words[pos]!='3' || words[pos+1]>'9' || digits.size()>=10) return 0;
+                digits+=words[pos+1];
+            }
+            if(!digits.empty() && pos+2<words.size() && seats[1-rillSlot])
+            {
+                auto& peer=*seats[1-rillSlot];
+                if(sql->Query("SELECT l.linkshellid FROM linkshells l JOIN char_inventory i ON l.linkshellid=CONV(HEX(REVERSE(LEFT(i.extra,4))),16,10) WHERE l.broken=0 AND l.linkshellid=%s AND i.itemid IN (513,514,515) AND i.charid IN (%u,%u) GROUP BY l.linkshellid HAVING COUNT(DISTINCT i.charid)=2",digits.c_str(),player->id,peer.id)!=SQL_ERROR && sql->NextRow()==SQL_SUCCESS)
+                {
+                    peer.heard="<"+player->GetName()+">:"+words.substr(pos+2);
+                    ++peer.heardSeq;
+                }
+            }
+        }
+        else if(tradeDesk.inRange(20))
         {
             auto& peer=*seats[1-rillSlot];
             peer.heard=player->GetName()+":"+words;
@@ -393,6 +494,7 @@ template<unsigned Slot> static int32 rillSeat()
             player->clearPacketList();
         }
         if (tradeDesk.result=="Review" && (!tradeDesk.inRange() || now>tradeDesk.expires)) tradeDesk.reset("Expired");
+        tradeDesk.publishMarket();
         std::ofstream social(rillFile("rill-peer.tsv"),std::ios::trunc);
         social<<id<<' '<<tradeDesk.revision<<' '<<(tradeDesk.inRange(20)?seats[1-rillSlot]->GetName():"-")<<' ';
         for(unsigned i:{rillSlot,1-rillSlot})
@@ -428,7 +530,8 @@ template<unsigned Slot> static int32 rillSeat()
         handled=seq;
         sol::protected_function interact = lua["RillInteract"];
         std::string reply="Server interaction unavailable";
-        if (op==16)
+        if(op==17 || op==18) reply=tradeDesk.market(op,choice);
+        else if (op==16)
         {
             auto& other=seats[1-rillSlot];
             reply="Both players must be nearby in West Ronfaure";

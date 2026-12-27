@@ -3,10 +3,10 @@
     static double EffectStart=0;
     static float EffectDuration=0;
     static TArray<TWeakObjectPtr<UTextRenderComponent>> Labels;
-    static const TArray<FSlateBrush>& ClientGlyphs()
+    static const TArray<FSlateBrush>& ClientGlyphs(bool Menu=false)
     {
-            static const TArray<FSlateBrush> Glyphs=[](){
-                auto Sheet=Art(TEXT("font"),256,256);
+            auto Make=[](const TCHAR* Source){
+                auto Sheet=Art(Source,256,256);
                 TArray<FSlateBrush> Result;
                 for(int I=0;I<95;++I)
                 {
@@ -16,8 +16,10 @@
                     Result.Add(B);
                 }
                 return Result;
-            }();
-        return Glyphs;
+            };
+        static const auto Glyphs=Make(TEXT("font"));
+        static const auto Face=Make(TEXT("menuface"));
+        return Menu?Face:Glyphs;
     }
     // ROM/119/51 contains a 12-column ASCII sheet with 10 by 13 pixel cells.
     class SClientText final : public SLeafWidget
@@ -46,7 +48,7 @@
         virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geo,const FSlateRect&,FSlateWindowElementList& Out,
             int32 Layer,const FWidgetStyle& Style,bool) const override
         {
-            const auto& Glyphs=ClientGlyphs();
+            const auto& Glyphs=ClientGlyphs(true);
             float X=0,Y=0;
             const float Step=Extent.X>0?FMath::Min(Advance,float(Geo.GetLocalSize().X/Extent.X)*Advance):Advance;
             for(TCHAR Ch:Value)
@@ -102,6 +104,28 @@
                         auto* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
                         FVector Base=Player->GetActorLocation();
                         if(Craft) Base+=Player->GetActorForwardVector()*46;
+                        static FSlateBrush Ring=Art(TEXT("field_ring"),64,64);
+                        static FSlateBrush Flare=Art(TEXT("field_light"),64,64);
+                        const float Strength=FMath::Sin(PI*T);
+                        const float Radius=Craft?42.f:95.f;
+                        FVector2D Origin,Edge;
+                        const FVector EffectCenter=Base+FVector(0,0,Craft?-8:-77);
+                        FVector Right=PC->PlayerCameraManager->GetCameraRotation().RotateVector(FVector::RightVector);
+                        if(PC->ProjectWorldLocationToScreen(EffectCenter,Origin) &&
+                           PC->ProjectWorldLocationToScreen(EffectCenter+Right*Radius,Edge))
+                        {
+                            FVector2f P(Origin.X*Size.X/Width,Origin.Y*Size.Y/Height);
+                            float R=FMath::Clamp(float(FVector2D::Distance(Edge,Origin)*Size.X/Width),8.f,360.f);
+                            for(int I=0;I<2;++I)
+                            {
+                                float Wave=FMath::Frac(T+I*.5f);
+                                float D=R*(.45f+Wave);
+                                FVector2f Half(D,Craft?D:D*.34f);
+                                Draw(&Ring,P-Half,Half*2,Hue.CopyWithNewOpacity(Strength*FMath::Sin(PI*Wave)),0);
+                            }
+                            float D=R*(Burst?1.5f:.88f);
+                            Draw(&Flare,P-FVector2f(D,D),FVector2f(2*D,2*D),Hue.CopyWithNewOpacity(Strength*.7f),0);
+                        }
                         for(int J=0;J<28;++J)
                         {
                             float U=FMath::Frac(T+J*.618f);

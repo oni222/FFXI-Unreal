@@ -16,7 +16,7 @@ class RouteTest:
             self.plan=[(230,'gear'),(230,100),(100,230),(230,'verify'),(230,0)]
         if 'RillFieldTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,100),(100,'field'),(100,230),(230,0)]
-            self.field_steps=['M','Down','Down','Enter','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot',
+            self.field_steps=['N','shot','NumPadEight','shot','Home','Q','M','Down','Down','Enter','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot',
                               'M','Down','Down','Down','Down','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot','shot','shot']
         if 'RillPairTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,'pair')]
@@ -77,12 +77,50 @@ class RouteTest:
                 return
             elif self.step==5: self.step=6
             elif self.step==6:
-                if peer.state=='Completed':
-                    u.log('PairTest complete')
-                    self.step=7
-                    self.ready=now+2
+                if peer.state!='Completed': return
+                m.switch('Bazaar',u.GameplayStatics.get_player_controller(c.world,0))
+                m.shopping=second
+                self.step=7
+                self.ready=now+.8
                 return
             elif self.step==7:
+                from client_market import read_market
+                if second:
+                    if not any(row[0] for row in read_market(peer.folder,m.player)): return
+                else:
+                    m.index=[k for k,it in m.player.inventory.items() if m.player.worn(it) is None].index(21)
+                self.step=8
+            elif self.step==8:
+                if not second:
+                    if m.tab!='Set Price': return
+                    from client_market import price
+                    price(m,c,u.GameplayStatics.get_player_controller(c.world,0),m.player,['say','3'])
+                    self.step=9
+                    return
+                if not m.confirm: return
+                u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                self.step=9
+            elif self.step==9:
+                if m.player.gil!=(7 if second else 13): return
+                m.switch(None,u.GameplayStatics.get_player_controller(c.world,0))
+                self.step=10
+                return
+            elif self.step==10:
+                from client_commands import run
+                if second:
+                    if not any('Shell check' in line for line in m.navigation.history): return
+                    run(m,c,m.player,'/l Shell reply')
+                else:
+                    run(m,c,m.player,'/l Shell check')
+                self.step=11
+                return
+            elif self.step==11:
+                if not second and not any('Shell reply' in line for line in m.navigation.history): return
+                u.log('PairTest complete')
+                self.step=12
+                self.ready=now+2
+                return
+            elif self.step==12:
                 u.SystemLibrary.execute_console_command(c.world,'quit')
                 return
             self.key='Enter'

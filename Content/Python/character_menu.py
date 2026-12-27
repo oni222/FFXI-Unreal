@@ -53,6 +53,8 @@ class Menu:
         self.order=[]
         self.say_until=0
         self.recipe_cache=None
+        self.shell=None
+        self.shopping=False
         self.moving=None
         import json
         try: self.snapshot=json.loads((self.source.path.parent/'rill-status.json').read_text())
@@ -60,7 +62,7 @@ class Menu:
         self.index=self.poll=self.pending=self.until=0
         self.held=set()
         self.keys={}
-        for k in ('F6','F7','F8','F9','V','N','M','I','K','P','Q','Up','Down','Left','Right','Enter'):
+        for k in ('Home','NumPadTwo','NumPadFour','NumPadSix','NumPadEight','F6','F7','F8','F9','V','N','M','I','K','P','Q','Up','Down','Left','Right','Enter'):
             key=u.Key()
             key.import_text(k)
             self.keys[k]=key
@@ -230,8 +232,8 @@ class Menu:
         if chosen=='Currencies 2' and snapshot:
             labels=['Fishing','Woodworking','Smithing','Goldsmithing','Clothcraft','Leathercraft','Bonecraft','Alchemy','Cooking','Allied Notes','Bayld']
             info=[f'{label}   {value:,}' for label,value in zip(labels,snapshot.get('extra',[]))]
-        if chosen=='Merit Points' and snapshot.get('merit'):
-            merits,limits=snapshot['merit'][0]
+        if chosen=='Merit Points':
+            merits,limits=(snapshot.get('merit') or [(0,0)])[0]
             info=[f'Merit Points   {merits}',f'Limit Points   {limits:,}']
         if self.tab in ('Quests','Missions','Key Items','Magic','Abilities'):
             levels={p.job:p.level,p.sub:p.sublevel}
@@ -290,16 +292,19 @@ class Menu:
         if chosen=='Master Levels':
             info=['Master levels unavailable','on this server.']
         if chosen=='Linkshell': helptext='View your linkshells.'
-        if chosen=='Bazaar': helptext='Review items listed for sale.'
-        if self.tab in ('Linkshell','Bazaar'):
-            if self.tab=='Linkshell':
-                lines=[shell+('   Broken' if broken=='1' else '') for shell,broken in snapshot.get('shells',[])]
-            else:
-                lines=[f'{name(str(item))} x{qty}   {price:,} gil each' for item,qty,price in snapshot.get('bazaar',[])]
-            pages=max(1,(len(lines)+9)//10)
-            self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%pages
-            first=self.storage_page*10
-            info=[f'{chosen}   {self.storage_page+1}/{pages}',*(lines[first:first+10] or ['None'])]
+        if chosen=='Bazaar': helptext='Set prices or buy from a nearby seller.'
+        if self.tab=='Linkshell':
+            shells=snapshot.get('shells',[])
+            self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%max(1,len(shells))
+            info=['No linkshells.']
+            if shells:
+                shell,broken,ident=shells[self.storage_page]
+                info=[shell,'Broken' if broken=='1' else 'Enter to send a message','Left / Right changes shell']
+                if key=='Enter' and broken=='0':
+                    self.shell=int(ident)
+                    self.switch('Chat',pc)
+                    u.RillLogin.say_input('',shell+'   /   Linkshell')
+                    return True
         if info and chosen!='Profile': helptext=chosen+'   /   Saved at login'
         if self.tab=='Party':
             info=[p.name,f'HP   {p.vitals[0]} / {p.vitals[1]}']
@@ -408,6 +413,9 @@ class Menu:
         if self.tab:
             click=list(u.RillLogin.consume())
             if click: key=click[0]
+        if self.tab=='Set Price':
+            from client_market import price
+            return price(self,c,pc,p,click)
         if self.tab=='Macro Edit':
             if click:
                 self.switch('Macros',pc)
@@ -426,7 +434,8 @@ class Menu:
                     msg=''.join(ch for ch in click[1] if ch.isprintable()).strip()
                     if msg:
                         from client_commands import run
-                        run(self,c,p,msg)
+                        run(self,c,p,('/l '+msg) if self.shell else msg)
+                self.shell=None
                 self.switch(None,pc)
             return True
         if self.pending: key=''
@@ -488,6 +497,9 @@ class Menu:
             self.switch('View House',pc)
             self.index=self.storage.index
             key=''
+        if key=='Q' and self.tab=='Bazaar' and self.confirm:
+            self.confirm=None
+            key=''
         if key=='Q':
             if self.moving is not None: self.moving=None; key=''
             elif self.confirm: self.confirm=None; key=''
@@ -505,6 +517,9 @@ class Menu:
                 u.RillLogin.character_panel('Waiting for AirSkyBoat',self.tab,[],-1,['Character unavailable'],'Press M to close','','Waiting for AirSkyBoat',[],[],[],-1)
                 self.view='offline'
             return True
+        if self.tab=='Bazaar':
+            from client_market import show
+            return show(self,c,pc,p,key)
         if self.tab=='Target':
             rows=['Chat','Magic','Abilities','Trust','Items','Trade','Check']
             if c.combat and c.combat.target:

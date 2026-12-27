@@ -26,6 +26,8 @@ def paired_game(link,editor,project):
 
 def run():
     users=[]
+    shell_name='QA'+secrets.token_hex(6)
+    shell=int(sql(f"INSERT INTO linkshells(name) VALUES('{shell_name}'); SELECT LAST_INSERT_ID()"))
     links=[]
     def pump(n=6):
         for _ in range(n):
@@ -49,12 +51,15 @@ def run():
             aid=auth(name,pwd)
             users.append((name,aid))
             character(aid,"Test"+"".join(secrets.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(9)),craft=True,white_mage=(i==0))
+            cid=max(roster(aid))
+            sql(f"INSERT INTO char_inventory(charid,location,slot,itemid,quantity,extra) VALUES({cid},0,22,515,1,UNHEX('{shell.to_bytes(4,'little').hex()}' ))")
             if i and '--stream' in sys.argv:
                 from remote import Stream
                 from pathlib import Path
                 folder=server/'qa-stream'/'second'
                 folder.mkdir(exist_ok=True,parents=True)
-                link=Stream(folder,'localhost',[str(Path(__file__).resolve().parents[1]/'Rill-Seat.cmd')])
+                config=os.getenv('RILL_TEST_SSH_CONFIG')
+                link=Stream(folder,'qa-seat',None if config else [str(Path(__file__).resolve().parents[1]/'Rill-Seat.cmd')],config=config)
                 assert link.call('login',name,pwd)[0]==2
                 assert link.call('0')[0]==6
                 link.char=max(roster(aid))
@@ -71,8 +76,10 @@ def run():
         if len([a for a in sys.argv if a!='--stream'])==3:
             with ThreadPoolExecutor(2) as pool:
                 list(pool.map(lambda link: paired_game(link,*sys.argv[1:3]),links))
-            for link,item in zip(links,[688,4098]):
-                assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid={item}")=="2"
+            for link,gil in zip(links,[13,7]):
+                assert sql(f"SELECT quantity FROM char_inventory WHERE charid={link.char} AND location=0 AND slot=0")==str(gil)
+                assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid=688")=="1"
+            assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={links[1].char} AND itemid=4098")=="2"
             return
         pump(12)
         assert peer(0)[2]!="-" and peer(1)[2]!="-"
@@ -90,9 +97,37 @@ def run():
         assert ask(1,14,rev)=="Completed"
         for link,item in zip(links,[688,4098]):
             assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid={item}")=="2"
+        def quote():
+            lines=(links[1].folder/'rill-market.tsv').read_text().splitlines()
+            return int(next(r.split()[2] for r in lines if r.startswith('1 21 ')))
+        def balances():
+            return [int(sql(f'SELECT quantity FROM char_inventory WHERE charid={l.char} AND slot=0 AND location=0')) for l in links]
+        before=balances()
+        assert ask(0,18,9921)=='Price set'
+        old=quote()
+        assert ask(1,17,old)=='Not enough gil'
+        assert ask(0,18,321)=='Price set'
+        assert ask(1,17,old)=='Listing changed'
+        buy=quote()
+        assert ask(1,17,buy)=='Purchase complete'
+        assert balances()==[before[0]+3,before[1]-3]
+        assert ask(1,17,buy)=='Listing changed'
+        print('Bazaar price changes, affordability, purchase and stale quotes passed')
         links[1].x=2400
         pump()
         assert peer(0)[2]=="-"
+        def send_shell(ident):
+            (links[1].folder/'rill-say.txt').write_text(f'/l {ident} hello shell')
+            pump()
+        last=peer(0)[9]
+        send_shell(shell+1)
+        assert peer(0)[9]==last
+        send_shell(shell)
+        assert peer(0)[9]!=last and bytes.fromhex(peer(0)[10].split(':')[1])==b'hello shell'
+        received=peer(0)[9]
+        pump(8)
+        assert peer(0)[9]==received,'Linkshell message delivered twice'
+        print('Linkshell range, membership and deduplication passed')
         assert "closer" in ask(0,13,68821)
         print("Offer revision, two-party exchange, inventory persistence and range passed")
         for link in links:
@@ -122,4 +157,5 @@ def run():
             for table in ("spells","look","stats","exp","jobs","points","unlocks","profile","storage","inventory","equip"):
                 sql(f"DELETE FROM char_{table} WHERE charid IN (SELECT charid FROM chars WHERE accid={aid})")
             sql(f"DELETE FROM chars WHERE accid={aid};DELETE FROM accounts WHERE id={aid} AND login='{name}'")
+        sql(f"DELETE FROM linkshells WHERE linkshellid={shell} AND name='{shell_name}'")
 if __name__=="__main__": run()

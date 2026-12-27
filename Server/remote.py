@@ -4,7 +4,7 @@ from pathlib import Path
 
 FILES = ('rill-dialog.json rill-gear.json rill-status.json rill-zones.tsv '
          'rill-npcs.tsv rill-npcs-100.tsv rill-npcs-231.tsv rill-player.tsv '
-         'rill-peer.tsv rill-storage.tsv rill-battle.tsv rill.reply').split()
+         'rill-peer.tsv rill-market.tsv rill-storage.tsv rill-battle.tsv rill.reply').split()
 WORLD = ['rill-mobs-100.tsv','rill-mobs-231.tsv','rill-look.json']
 
 def paths(folder):
@@ -66,14 +66,15 @@ def host():
             if session.link: session.link.close()
 
 class Stream:
-    def __init__(self,folder,alias,command=None):
+    def __init__(self,folder,alias,command=None,config=None):
         if not re.fullmatch('[A-Za-z0-9][A-Za-z0-9._-]*',alias): raise ValueError('Use an SSH config host alias.')
         self.folder=folder
         self.lock=threading.RLock()
         self.lines=[]
         self.sent=0
         self.look=None
-        self.proc=subprocess.Popen(command or ['ssh','-T','-oBatchMode=yes','-oStrictHostKeyChecking=yes',
+        ssh=['ssh']+(['-F',str(config)] if config else [])
+        self.proc=subprocess.Popen(command or ssh+['-T','-oBatchMode=yes','-oStrictHostKeyChecking=yes',
             '-oConnectTimeout=10','-oServerAliveInterval=10','-oServerAliveCountMax=2',alias,'Rill-Seat.cmd'],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW)
     def call(self,*args):

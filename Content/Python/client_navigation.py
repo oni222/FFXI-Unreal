@@ -5,7 +5,17 @@ from city_travel import names
 
 # 32 pixels per grid square. Town squares span 40 world units and field
 # squares span 160. Origins align the gates, guild entrances and outpost.
-PROJECTION={230:(288,272,.8),231:(304,304,.8),100:(310.5,248.5,.2)}
+def calibration(square,world,pixel):
+    scale=32/square
+    return pixel[0]-world[0]*scale,pixel[1]+world[1]*scale,scale
+
+# Anchor points are in server metres and in the unscaled DAT map, respectively.
+# South auction counter row, North parade ground and West outpost flag.
+PROJECTION={
+    230:calibration(40,(0,-40),(288,304)),
+    231:calibration(40,(0,40),(304,272)),
+    100:calibration(160,(-450.571,-219.970),(220.5,292.5)),
+}
 OPTIONS=['Markers','Wide Scan','Change Map']
 
 def project(zone,x,y):
@@ -25,6 +35,7 @@ class Navigation:
         self.view=None
         self.history=[]
         self.last_zone=None
+        self.offset=(0,0)
 
     def update(self,c,pc,menu,key):
         opened=menu.tab=='Map'
@@ -34,6 +45,7 @@ class Navigation:
         self.next=c.clock+.09
         zone=c.travel.zone
         if self.last_zone!=zone:
+            self.offset=(0,0)
             self.page=zone
             self.scan=False
             self.last_zone=zone
@@ -43,6 +55,7 @@ class Navigation:
             self.page=zone
             self.scan=False
             self.zoom=1
+            self.offset=(0,0)
         self.view=opened
         at=pawn.get_actor_location()
         x,y=project(zone,at.x,at.y)
@@ -54,9 +67,16 @@ class Navigation:
                 key='Enter'
             menu.index=(menu.index+(key=='Down')-(key=='Up'))%3
             self.zoom=(self.zoom+(key=='Right')-(key=='Left'))%3
+            dx,dy=self.offset
+            if key=='Home': dx=dy=0
+            if self.zoom:
+                dx+=16*((key=='NumPadSix')-(key=='NumPadFour'))
+                dy+=16*((key=='NumPadTwo')-(key=='NumPadEight'))
+            self.offset=(max(-512,min(512,dx)),max(-512,min(512,dy)))
             if key=='Enter':
                 if menu.index==2:
                     zones=list(PROJECTION)
+                    self.offset=(0,0)
                     self.page=zones[(zones.index(self.page)+1)%len(zones)]
                     self.scan=False
                 elif self.page==zone:
@@ -87,4 +107,6 @@ class Navigation:
         if opened: clock=''
         zoom=(.999,1.,2.)[self.zoom] if opened else 0.
         center=(x,y) if self.zoom and self.page==zone else (256,256)
+        if opened and self.zoom:
+            center=tuple(max(0,min(512,v+d)) for v,d in zip(center,self.offset))
         u.RillLogin.navigate(self.page,zoom,u.Vector2D(*center),points,clock,yaw)

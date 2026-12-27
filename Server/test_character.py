@@ -115,6 +115,41 @@ class MenuTest(unittest.TestCase):
             self.assertEqual(city.talk.target,17719385)
             u.RillLogin.consume.side_effect=None
 
+    def test_market_and_shell_menus(self):
+        from unittest.mock import MagicMock,patch
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
+            from character_menu import Menu,u
+            from client_market import show,u as market_ui
+            from client_commands import run
+            p=parse(FRAME)
+            m=Menu(tmp)
+            c=MagicMock(clock=1,combat=None)
+            c.talk.seq=10
+            c.talk.item=str
+            m.snapshot={'id':p.id,'shells':[['Social','0','72']]}
+            m.peer.name=None
+            m.shell=72
+            run(m,c,p,'/l out of range')
+            self.assertEqual((Path(tmp)/'rill-say.txt').read_text(),'/l 72 out of range')
+            m.peer.name='Shop'
+            m.shopping=True
+            m.tab='Bazaar'
+            feed=Path(tmp)/'rill-market.tsv'
+            def offer(quote,cost):
+                feed.write_text(f'9\n1 1 {quote} 688 2 {cost}\nEND\n')
+            offer(30,7)
+            show(m,c,None,p,'Enter')
+            self.assertTrue(m.confirm)
+            offer(31,8)
+            show(m,c,None,p,'Enter')
+            self.assertFalse(m.confirm)
+            self.assertFalse(m.pending)
+            show(m,c,None,p,'Enter')
+            show(m,c,None,p,'Enter')
+            self.assertEqual(m.pending,11)
+            market_ui.log.assert_called_with('RillTalk 11 17719296 17 31')
+
     def test_navigation_and_containers(self):
         from unittest.mock import MagicMock,patch
         from tempfile import TemporaryDirectory
@@ -128,6 +163,11 @@ class MenuTest(unittest.TestCase):
             self.assertEqual(grid(*project(230,0,4200)),'I-7')
             self.assertEqual(grid(*project(230,-11046,-5447)),'F-10')
             self.assertEqual(grid(*project(100,-12588,27410)),'I-6')
+            self.assertEqual(grid(*project(230,0,4664)),'I-7')
+            self.assertEqual(grid(*project(230,893,-3103)),'I-9')
+            self.assertEqual(grid(*project(100,-17219,38000)),'I-5')
+            self.assertEqual(grid(*project(231,-24889,4403)),'C-8')
+            self.assertEqual(grid(*project(231,1,-3247)),'J-10')
             for zone,x,y,u,v in [(231,-16925,27437,169,85),(230,-29412,10300,53,190),(100,-45057,-21997,220,292)]:
                 px,py=project(zone,x,y)
                 self.assertAlmostEqual(px,u,delta=1)

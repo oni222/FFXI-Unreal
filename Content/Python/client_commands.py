@@ -43,6 +43,18 @@ def run(menu,city,p,line):
     msg=line
     menu.say_until=city.clock+6
     try:
+        if line.lower().startswith(('/l ','/linkshell ')):
+            shells=[int(row[2]) for row in menu.snapshot.get('shells',[]) if len(row)==3 and row[1]=='0']
+            if not shells: raise ValueError('No active linkshell.')
+            ident=menu.shell or shells[0]
+            if ident not in shells: raise ValueError('Linkshell unavailable.')
+            text=line.split(' ',1)[1].strip()
+            if not text: return
+            prefix=f'/l {ident} '
+            text=text[:120-len(prefix)]
+            menu.peer.say(prefix+text)
+            menu.navigation.history=(menu.navigation.history+textwrap.wrap('<'+p.name+'> '+text,62))[-5:]
+            return
         if line.lower().startswith(('/say ','/s ')):
             msg=line.split(' ',1)[1]
         elif line.startswith('/'):
