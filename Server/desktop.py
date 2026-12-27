@@ -42,7 +42,7 @@ class Session:
             self.page = 3
             return [3, "", []]
         if action == "create":
-            character(self.account, fields[0], fields[1] == "1")
+            character(self.account, fields[0], fields[1] == "1", fields[2:3] == ("1",), fields[3:4] == ("1",))
             action = "roster"
         if action == "roster":
             self.choices = roster(self.account)

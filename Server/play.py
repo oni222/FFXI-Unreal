@@ -32,15 +32,19 @@ def roster(account):
     rows=sql(f"SELECT c.charid,c.charname FROM chars c JOIN char_look l USING(charid) WHERE c.accid={account} AND l.race=1 ORDER BY c.charid")
     return {int(k):n for k,n in (line.split("\t") for line in rows.splitlines())}
 
-def character(account,name,materials=False):
+def character(account,name,materials=False,white_mage=False,craft=False):
     if not re.fullmatch("[A-Z][a-z]{2,13}",name): raise ValueError("Use a capital letter then 2-13 lowercase letters")
     if sql(f"SELECT charid FROM chars WHERE charname='{name}'"): raise ValueError("Name taken")
     cmd=f"""START TRANSACTION;
     SET @id=(SELECT COALESCE(MAX(charid),0)+1 FROM chars);
     INSERT INTO chars(charid,accid,charname,pos_zone,nation) VALUES(@id,{account},'{name}',230,0);
     INSERT INTO char_look(charid,race) VALUES(@id,1);
-    INSERT INTO char_stats(charid,mjob) VALUES(@id,1);
+    INSERT INTO char_stats(charid,mjob) VALUES(@id,{3 if white_mage else 1});
     """
+    if white_mage:
+        cmd+="INSERT INTO char_spells(charid,spellid) VALUES(@id,1);"
+    if craft:
+        cmd+="INSERT INTO char_inventory(charid,location,slot,itemid,quantity) VALUES(@id,0,20,4098,1),(@id,0,21,688,1);"
     if materials:
         cmd+="""INSERT INTO char_inventory (charid,location,slot,itemid,quantity)
                 VALUES (@id,0,1,768,4),(@id,0,2,505,1),(@id,0,3,505,1),(@id,0,4,505,1);"""
@@ -81,8 +85,9 @@ def status_catalog(char):
     data.update(journal(server/'scripts',*(bytes.fromhex(s[1:]) for s in logs.strip().split())))
     extra=rows('char_points','guild_fishing,guild_woodworking,guild_smithing,guild_goldsmithing,guild_weaving,guild_leathercraft,guild_bonecraft,guild_alchemy,guild_cooking,allied_notes,bayld')
     data['extra']=extra[0] if extra else []
-    data['abilities']=[line.split() for line in sql("SELECT job,level,name,recastTime FROM abilities WHERE job BETWEEN 1 AND 22 AND addType=0 ORDER BY level,abilityId").splitlines()]
-    data['spells']=[line.split('\t') for line in sql(f"SELECT s.`group`,s.name,s.mpCost FROM char_spells c JOIN spell_list s USING(spellid) WHERE c.charid={cid} ORDER BY s.spellid").splitlines()]
+    data['abilities']=[line.split('\t') for line in sql("SELECT job,level,name,recastTime,abilityId,validTarget FROM abilities WHERE job BETWEEN 1 AND 22 AND addType=0 ORDER BY level,abilityId").splitlines()]
+    data['recipes']=[r.split('\t') for r in sql("SELECT r.ID,b.name,r.Crystal,r.Ingredient1,r.Ingredient2,r.Ingredient3,r.Ingredient4,r.Ingredient5,r.Ingredient6,r.Ingredient7,r.Ingredient8 FROM synth_recipes r JOIN item_basic b ON b.itemid=r.Result ORDER BY b.name,r.ID").splitlines()]
+    data['spells']=[line.split('\t') for line in sql(f"SELECT s.`group`,s.name,s.mpCost,s.spellid,s.validTargets FROM char_spells c JOIN spell_list s USING(spellid) WHERE c.charid={cid} ORDER BY s.spellid").splitlines()]
     data['traits']=[line.split('\t') for line in sql("SELECT DISTINCT job,level,name FROM traits WHERE meritid=0 AND job BETWEEN 1 AND 22 ORDER BY level").splitlines()]
     data['weapons']=[line.split('\t') for line in sql("SELECT type,skilllevel,name,HEX(jobs),main_only FROM weapon_skills WHERE unlock_id=0 AND skilllevel>0 ORDER BY type,skilllevel").splitlines()]
     data['merit']=rows('char_exp','merits,limits')
@@ -121,7 +126,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 [678] [0-9]{5,9}))$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10) [0-9]{5,9}|17719296 11 [0-9]{1,8}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -180,6 +185,7 @@ def play(editor,project,account,char,test=False):
     if route_test and "--reference" in sys.argv:
         args=[a for a in args if not a.startswith(('-ResX=','-ResY='))]
         args.extend(['-ResX=2560','-ResY=1440','-ForceRes','-RillReferenceTest'])
+    if route_test and "--kit" in sys.argv: args.append("-RillKitTest")
     if route_test and "--armed" in sys.argv: args.append("-RillArmedTest")
     if route_test and "--fight" in sys.argv: args.append("-RillFightTest")
     if route_test and "--gear" in sys.argv: args.append("-RillGearTest")

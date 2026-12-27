@@ -22,6 +22,8 @@ def interactions(account,char):
                 print(n,op,row[2:7],flush=True)
                 return row[2:-1]
         raise TimeoutError("Interaction")
+    if '--cure' in sys.argv:
+        sql(f"UPDATE char_stats SET hp=1 WHERE charid={char}")
     link=Link(account,char)
     for area in (231,100):
         for row in (server/f'rill-npcs-{area}.tsv').read_text(errors='replace').splitlines()[1:-1]:
@@ -36,6 +38,29 @@ def interactions(account,char):
         assert response[:2]==['travel',str(end)]
         assert list(map(float,response[2:5]))==gates[start,end]
     try:
+        if '--actions' in sys.argv or '--cure' in sys.argv:
+            travel(230,100)
+            coords[17719296]=gates[230,100]
+            def wait():
+                for _ in range(46):
+                    link.send()
+                    time.sleep(.1)
+            wait()
+            if '--cure' in sys.argv:
+                def vitals():
+                    return list(map(int,(server/'rill-player.tsv').read_text().splitlines()[0].split('\t')[10:14]))
+                before=vitals()
+                assert ask(17719296,10,10000)[0]=='Casting started'
+                wait()
+                after=vitals()
+                print(before,after)
+                assert before[0]<after[0] and before[2]>after[2]
+            else:
+                assert ask(17719296,11,2)[0].startswith('Synthesis resolved')
+                assert ask(17719296,11,2)[0]=='Missing ingredients'
+                assert ask(17719296,9,160000)[0]=='Ability started'
+                wait()
+            return
         if '--aggro' in sys.argv:
             import math
             travel(230,100)
@@ -192,7 +217,7 @@ def check():
                 menu.link.close()
             return
         for initial in ("A","B"):
-            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A")
+            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A", "--cure" in sys.argv, "--actions" in sys.argv or "--kit" in sys.argv)
         choices=roster(account)
         assert len(choices)==2
         char=max(choices)
@@ -201,7 +226,7 @@ def check():
         if '--combat' in sys.argv:
             sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
             interactions(account,char)
-        elif '--aggro' in sys.argv: interactions(account,char)
+        elif any(arg in sys.argv for arg in ('--aggro','--actions','--cure')): interactions(account,char)
         elif '--talk' in sys.argv: interactions(account,char)
         elif len(sys.argv)>2:
             if "--fight" in sys.argv: sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
@@ -231,12 +256,12 @@ def check():
                 assert len(link.actions)==4
             finally: link.close()
     finally:
-        if any(arg in sys.argv for arg in ("--combat","--aggro","--fight","--gear")): time.sleep(5)
+        if any(arg in sys.argv for arg in ("--actions","--cure","--combat","--aggro","--fight","--gear")): time.sleep(5)
         # Remove only rows created for this randomly named test account.
         aid=sql(f"SELECT id FROM accounts WHERE login='{name}'")
         if aid.isdigit():
             commands=["START TRANSACTION"]
-            for table in ("look","stats","exp","jobs","points","unlocks","profile","storage","inventory","equip"):
+            for table in ("spells","look","stats","exp","jobs","points","unlocks","profile","storage","inventory","equip"):
                 commands.append(f"DELETE FROM char_{table} WHERE charid IN (SELECT charid FROM chars WHERE accid={aid})")
             commands.extend([f"DELETE FROM chars WHERE accid={aid}",f"DELETE FROM accounts WHERE id={aid} AND login='{name}'","COMMIT"])
             sql(";".join(commands))

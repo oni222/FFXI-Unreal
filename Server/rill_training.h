@@ -11,6 +11,8 @@ extern std::unique_ptr<SqlConnection> sql;
 #include "lua/lua_baseentity.h"
 #include "utils/zoneutils.h"
 #include "zone.h"
+#include "trade_container.h"
+#include "utils/synthutils.h"
 
 #include "zone_entities.h"
 #include "treasure_pool.h"
@@ -202,7 +204,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op==6 || op==7 || op==8) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=11) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
     if (session != key || now - checked > 10s || action)
     {
         auto rill_db = std::make_unique<SqlConnection>();
@@ -278,6 +280,66 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         std::string reply="Server interaction unavailable";
         if (op==6) reply=player->changeGear(choice);
         else if (op==7 || op==8) reply=player->transfer(choice,op==7);
+        else if (op==9 || op==10)
+        {
+            unsigned id=choice/10000, target=choice%10000;
+            reply="Action unavailable";
+            if (!player->west) reply="Enter West Ronfaure first.";
+            else if (target && (target>=4096 || !player->SpawnMOBList.count((4196u<<12)+target)))
+                reply="Invalid target";
+            else if (player->health.hp>0 && id && id<1024)
+            {
+                uint16 tid=target ? uint16(target) : player->targid;
+                if (op==9 && charutils::hasAbility(player.get(),uint16(id)))
+                    reply=player->PAI->Ability(tid,uint16(id)) ? "Ability started" : "Cannot use ability";
+                if (op==10 && charutils::hasSpell(player.get(),uint16(id)))
+                    reply=player->PAI->Cast(tid,static_cast<SpellID>(id)) ? "Casting started" : "Cannot cast";
+            }
+        }
+        else if (op==11)
+        {
+            reply="Cannot synthesize now";
+            if (player->west && player->health.hp>0 && !player->GetBattleTargetID() &&
+                player->animation==ANIMATION_NONE && player->PAI->IsStateStackEmpty() &&
+                sql->Query("SELECT Crystal,Ingredient1,Ingredient2,Ingredient3,Ingredient4,Ingredient5,Ingredient6,Ingredient7,Ingredient8 FROM synth_recipes WHERE ID=%u",choice)!=SQL_ERROR &&
+                sql->NextRow()==SQL_SUCCESS)
+            {
+                auto* bag=player->getStorage(LOC_INVENTORY);
+                auto& craft=player->CraftContainer;
+                craft->Clean();
+                unsigned used[256]={};
+                bool ready=true;
+                for (int i=0;i<=8;++i)
+                {
+                    auto id=uint16(sql->GetUIntData(i));
+                    if (!id && i>1) continue;
+                    ready=false;
+                    for (unsigned j=1;j<=bag->GetSize();++j)
+                    {
+                        auto* item=bag->GetItem(uint8(j));
+                        if (item && id && item->getID()==id && !item->isSubType(ITEM_LOCKED) &&
+                            item->getQuantity()>item->getReserve()+used[j])
+                        {
+                            ++used[j];
+                            craft->setItem(i,id,uint8(j),i ? 1 : 0);
+                            ready=true;
+                            break;
+                        }
+                    }
+                    if (!ready) break;
+                }
+                if (!ready) reply="Missing ingredients";
+                else
+                {
+                    synthutils::startSynth(player.get());
+                    if (player->animation==ANIMATION_SYNTH)
+                    {
+                        synthutils::sendSynthDone(player.get(),false);
+                        reply="Synthesis resolved. Check Items.";
+                    }
+                }
+            }
+        }
         else if (op>=4)
         {
             reply="No active target";

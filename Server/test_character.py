@@ -48,12 +48,41 @@ class InventoryTest(unittest.TestCase):
         for line in ("21 17719296 3 10000","22 17187490 6 1234567"):
             link.update("LogPython: RillTalk "+line)
             self.assertEqual(link.request,"20 17187490 2 1")
+        for line in ("23 17719296 9 160000","24 17719296 10 10000","25 17719296 11 2"):
+            link.update("LogPython: RillTalk "+line)
+            self.assertEqual(link.request,line)
         for dest,source in ((16,1),(0,81),(-1,0)):
             with self.assertRaises(ValueError):
                 LocalPlayer.command(17,dest,source,16534)
 
 
 class MenuTest(unittest.TestCase):
+    def test_local_chat_and_trade(self):
+        from unittest.mock import MagicMock,patch
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
+            from character_menu import Menu,u
+            menu=Menu(tmp)
+            menu.player=parse(FRAME)
+            menu.poll=10
+            menu.navigation.update=MagicMock()
+            city=MagicMock(clock=1,combat=None)
+            pc=u.GameplayStatics.get_player_controller.return_value
+            pc.is_input_key_down.return_value=False
+            menu.switch('Target',pc)
+            u.RillLogin.consume.side_effect=[['cmd0'],['say','Hello!'],['cmd5']]
+            menu.tick(city)
+            self.assertEqual(menu.tab,'Chat')
+            menu.tick(city)
+            self.assertEqual(menu.navigation.history,['Example : Hello!'])
+            self.assertIsNone(menu.tab)
+            menu.switch('Target',pc)
+            city.talk.near={17719385:'NPC'}
+            menu.tick(city)
+            city.talk.send.assert_called_once_with()
+            self.assertEqual(city.talk.target,17719385)
+            u.RillLogin.consume.side_effect=None
+
     def test_navigation_and_containers(self):
         from unittest.mock import MagicMock,patch
         from tempfile import TemporaryDirectory
@@ -61,9 +90,16 @@ class MenuTest(unittest.TestCase):
         with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
             import unreal
             from client_navigation import project,grid
+            from character_menu import u as unreal
             from client_storage import read_storage,Storage
             from character_menu import Menu
             self.assertEqual(grid(*project(230,0,4200)),'I-7')
+            self.assertEqual(grid(*project(230,-11046,-5447)),'F-10')
+            self.assertEqual(grid(*project(100,-12588,27410)),'I-6')
+            for zone,x,y,u,v in [(231,-16925,27437,169,85),(230,-29412,10300,53,190),(100,-45057,-21997,220,292)]:
+                px,py=project(zone,x,y)
+                self.assertAlmostEqual(px,u,delta=1)
+                self.assertAlmostEqual(py,v,delta=1)
             self.assertEqual(grid(*project(100,-45057,-21997)),'G-9')
             path=Path(tmp)/'rill-storage.tsv'
             path.write_text('RILLBAG 9 120\n8 0 0 80\nEND 120\n')

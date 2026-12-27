@@ -15,6 +15,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void Dismiss();
     UFUNCTION(BlueprintCallable, Category="Rill")
+    static void SayInput();
+    UFUNCTION(BlueprintCallable, Category="Rill")
     static void PlayerView(APawn* Pawn, const FString& Name);
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void Outfit(USkeletalMeshComponent* Driver, const TArray<USkeletalMesh*>& Pieces);

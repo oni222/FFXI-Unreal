@@ -6,7 +6,7 @@ SIZE=10
 GRID=[0,1,2,3,4,9,11,12,5,6,13,14,15,10,7,8]
 PAGES=['Status|Equipment|Magic|Items|Synthesis|Abilities|Party|Trade|Search|Linkshell|Region Info|Mog House'.split('|'),
        'Missions|Quests|Key Items|View House|Bazaar|Macros|Config|Help Desk|Current Time|Communication|Shut Down|Log Out'.split('|')]
-SUB={'Magic':['White Magic','Black Magic','Songs','Ninjutsu','Summoning','Blue Magic','Geomancy','Trust'],
+SUB={'Synthesis':['Recipes'],'Magic':['White Magic','Black Magic','Songs','Ninjutsu','Summoning','Blue Magic','Geomancy','Trust'],
      'Config':['Compass','NPC Names','Enemy Names'],
      'Quests':["San d'Oria","Bastok","Windurst","Jeuno","Other Areas","Outlands","Aht Urhgan","Crystal War","Abyssea","Adoulin","Coalition"],
      'Key Items':['Key Items'],
@@ -40,6 +40,8 @@ class Menu:
         self.page=self.storage_page=0
         self.settings={k:True for k in SUB['Config']}
         self.order=[]
+        self.say_until=0
+        self.recipe_cache=None
         self.moving=None
         import json
         try: self.snapshot=json.loads((self.source.path.parent/'rill-status.json').read_text())
@@ -57,6 +59,7 @@ class Menu:
             pc.set_ignore_move_input(bool(tab))
             pc.set_ignore_look_input(bool(tab))
         if not tab: u.RillLogin.dismiss()
+        self.actions_list=None
         self.tab=tab
         self.moving=None
         self.until=0
@@ -99,7 +102,41 @@ class Menu:
         if p.level<it.level or JOBS[p.job] not in jobs: return info+['Job or level requirement not met'],''
         return info,'Equip'
 
-    def commands(self,p,pc,key,name):
+    def actions(self,c,pc,key,p):
+        op,options=self.actions_list
+        if key in ('M','Close'):
+            self.switch(None,pc)
+            return True
+        if key=='Q':
+            self.actions_list=None
+            self.view=None
+            return True
+        if key.startswith('cmd'):
+            self.cursor=self.cursor//10*10+int(key[3:])
+            key='Enter'
+        move=(key=='Down')-(key=='Up')+10*((key=='Right')-(key=='Left'))
+        self.cursor=(self.cursor+move)%len(options)
+        label,ident,mask,info=options[self.cursor]
+        enemy=mask&4 and not mask&1
+        target=c.combat.target if enemy and c.combat else None
+        helptext='Select an enemy with Tab first.' if enemy and not target else 'Enter to confirm '+label
+        if key=='Enter' and not (enemy and not target):
+            choice=ident if op==11 else ident*10000+((target or 0)&4095)
+            c.talk.seq+=1
+            self.pending=c.talk.seq
+            self.until=c.clock+4
+            self.actions_list=None
+            u.log(f'RillTalk {self.pending} 17719296 {op} {choice}')
+            return True
+        start=self.cursor//10*10
+        view=(sidebar(p,True),self.tab,[v[0] for v in options[start:start+10]],self.cursor-start,
+              [label,*info], '', 'select', helptext,[],[],[],-1)
+        if self.view!=view:
+            u.RillLogin.character_panel(*view)
+            self.view=view
+        return True
+
+    def commands(self,p,pc,key,name,c):
         rows=PAGES[self.page] if self.tab=='Commands' else SUB[self.tab]
         if key in ('Left','Right') and self.tab=='Commands':
             self.page=1-self.page
@@ -126,9 +163,27 @@ class Menu:
         elif key: self.confirm=None
         helptext=HELP.get(chosen,'Unavailable on this local client.')
         info=[]
+        if chosen=='Communication': helptext='Write a local Say message.'
+        if chosen=='Trade': helptext='Open the nearby NPC interaction.' if c.talk.near else 'Move closer to a supported NPC.'
         if chosen=='Profile':
             info=[p.title,*[f'{k}   {v}' for k,v in zip(ATTRIBUTES[7:],p.attributes[7:])]]
         snapshot=self.snapshot if self.snapshot.get('id')==p.id else {}
+        options=[]
+        if self.tab=='Synthesis':
+            from collections import Counter
+            have=Counter()
+            for item in p.inventory.values(): have[item.id]+=item.count
+            cached=self.recipe_cache and self.recipe_cache[:2]==(p.id,have)
+            if cached:
+                options=self.recipe_cache[2]
+            for ident,label,crystal,*ingredients in (() if cached else snapshot.get('recipes',[])):
+                if not have[int(crystal)]: continue
+                needs=Counter(int(i) for i in [crystal,*ingredients] if i!='0')
+                if all(have[i]>=qty for i,qty in needs.items()):
+                    options.append((label.replace('_',' ').title(),int(ident),0,
+                                    [name(str(i))+' x'+str(qty) for i,qty in needs.items()]))
+            self.recipe_cache=(p.id,have,options)
+            info=[f'{len(options)} recipes with available materials', 'West Ronfaure only']
         if chosen=='Job Levels':
             levels=snapshot.get('jobs',[])[:]
             if levels:
@@ -160,7 +215,7 @@ class Menu:
             elif self.tab=='Key Items': contents=snapshot.get('keys',[])
             elif self.tab=='Magic':
                 group=(6,2,1,4,5,3,7,8)[self.index]
-                contents=[f"{label.replace('_',' ').title()}   {mp} MP" for kind,label,mp in snapshot.get('spells',[]) if int(kind)==group]
+                contents=[f"{label.replace('_',' ').title()}   {mp} MP" for kind,label,mp,*_ in snapshot.get('spells',[]) if int(kind)==group]
             elif chosen=='Job Traits':
                 contents=list(dict.fromkeys(label.replace('_',' ').title() for job,level,label in snapshot.get('traits',[]) if levels.get(int(job),-1)>=int(level)))
             elif chosen=='Weapon Skills':
@@ -171,7 +226,11 @@ class Menu:
                     if mask[p.job-1] or (p.sub and main=='0' and mask[p.sub-1]):
                         contents.append(label.replace('_',' ').title())
             else:
-                contents=[f"{label.replace('_',' ').title()}   {int(sec)//60}:{int(sec)%60:02}" for job,lvl,label,sec in snapshot.get('abilities',[]) if levels.get(int(job),-1)>=int(lvl)]
+                contents=[f"{label.replace('_',' ').title()}   {int(sec)//60}:{int(sec)%60:02}" for job,lvl,label,sec,*_ in snapshot.get('abilities',[]) if levels.get(int(job),-1)>=int(lvl)]
+            if self.tab=='Magic':
+                options=[(label.replace('_',' ').title(),int(ident),int(mask),[mp+' MP']) for kind,label,mp,ident,mask in snapshot.get('spells',[]) if int(kind)==group]
+            elif chosen=='Job Abilities':
+                options=[(label.replace('_',' ').title(),int(ident),int(mask),['Recast '+sec+'s']) for job,lvl,label,sec,ident,mask in snapshot.get('abilities',[]) if levels.get(int(job),-1)>=int(lvl)]
             pages=max(1,(len(contents)+9)//10)
             self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%pages if key in ('Right','Left') else self.storage_page if not key else 0
             start=self.storage_page*10
@@ -194,6 +253,14 @@ class Menu:
         if chosen=='Current Time':
             import time
             info=[time.strftime('%H:%M:%S local time')]
+        if options:
+            helptext='Enter to select an action.'
+            if key=='Enter':
+                self.actions_list=({'Magic':10,'Abilities':9,'Synthesis':11}[self.tab],options)
+                self.cursor=0
+                return self.actions(c,pc,'',p)
+        if self.pending: helptext='Waiting for server...'
+        elif c.clock<self.until: helptext=self.notice
         if self.confirm: helptext='Press Enter again to quit or Q to cancel.'
         view=(sidebar(p,True),self.tab,rows,self.index,info,'','',helptext,[],[],[], -1)
         if view!=self.view:
@@ -228,6 +295,8 @@ class Menu:
                 self.poll=0
                 self.detail=None
                 self.index=self.dest if self.tab=='Equipment' else self.index
+                if self.tab in ('Synthesis','Magic','Abilities'):
+                    self.navigation.history=(self.navigation.history+[self.notice])[-5:]
                 u.log('RillGear '+self.notice)
             elif now>self.until:
                 self.pending=0
@@ -237,7 +306,30 @@ class Menu:
         if self.tab:
             click=list(u.RillLogin.consume())
             if click: key=click[0]
+        if self.tab=='Chat':
+            if click:
+                if click[0]=='say' and len(click)>1 and p:
+                    msg=''.join(ch for ch in click[1] if ch.isprintable()).strip()
+                    if msg:
+                        self.say_until=c.clock+6
+                        import textwrap
+                        self.navigation.history=(self.navigation.history+textwrap.wrap(p.name+' : '+msg,62))[-5:]
+                self.switch(None,pc)
+            return True
         if self.pending: key=''
+        if self.tab and self.actions_list and p: return self.actions(c,pc,key,p)
+        if self.tab=='Commands' and (key=='Enter' or key.startswith('cmd')):
+            idx=int(key[3:]) if key.startswith('cmd') else self.index
+            choice=PAGES[self.page][idx]
+            if choice=='Communication':
+                self.switch('Chat',pc)
+                u.RillLogin.say_input()
+                return True
+            if choice=='Trade' and c.talk.near:
+                self.switch(None,pc)
+                if c.talk.target not in c.talk.near: c.talk.target=next(iter(c.talk.near))
+                c.talk.send()
+                return True
         if key=='V':
             c.talk.close()
             self.switch(None if self.tab=='Target' else 'Target',pc)
@@ -300,16 +392,27 @@ class Menu:
                     c.combat.menu_action=(chosen,c.combat.target)
                     self.switch(None,pc)
                     return True
+                if chosen=='Chat':
+                    self.switch('Chat',pc)
+                    u.RillLogin.say_input()
+                    return True
+                if chosen=='Trade' and c.talk.near:
+                    self.switch(None,pc)
+                    if c.talk.target not in c.talk.near: c.talk.target=next(iter(c.talk.near))
+                    c.talk.send()
+                    return True
                 if chosen in ('Check','Items','Abilities','Magic'):
                     self.switch({'Check':'Status','Items':'Inventory','Abilities':'Abilities','Magic':'Magic'}[chosen],pc)
                     return True
             helptext={'Abilities':'Display abilities and skills listed by type.','Check':'View character information.','Items':'Select an item.','Attack':'Attack selected enemy.','Disengage':'Stop attacking.'}.get(chosen,'Unavailable on this local client.')
+            if chosen=='Chat': helptext='Write a local Say message.'
+            if chosen=='Trade': helptext='Open the nearby NPC interaction.' if c.talk.near else 'Move closer to a supported NPC.'
             panel=('Commands','Target',rows,self.index,[],'','',helptext,[],[],[],-1)
             if panel!=self.view:
                 u.RillLogin.character_panel(*panel)
                 self.view=panel
             return True
-        if self.tab in ('Commands',*SUB): return self.commands(p,pc,key,c.talk.item)
+        if self.tab in ('Commands',*SUB): return self.commands(p,pc,key,c.talk.item,c)
         name=c.talk.item
         if key.startswith('slot') and not self.confirm:
             self.index=GRID[int(key[4:])]

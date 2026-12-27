@@ -113,6 +113,8 @@ class City:
             if not menu_open:
                 if self.travel.tick(self): return
                 self.talk.tick(self.world)
+                if self.clock<self.menu.say_until and not (self.talk.menu or self.talk.lines or self.talk.wait):
+                    u.RillLogin.message_line(0,chr(10).join(self.menu.navigation.history))
             if self.travel.zone==100:
                 if not self.combat:
                     from city_combat import Combat

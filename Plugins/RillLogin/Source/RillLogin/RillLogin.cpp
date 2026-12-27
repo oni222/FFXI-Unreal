@@ -32,7 +32,7 @@ namespace RillUI
 {
     static TSharedPtr<SWidget> Root, Hud;
     static TSharedPtr<SEditableTextBox> User, Pass;
-    static TSharedPtr<SCheckBox> Materials;
+    static TSharedPtr<SCheckBox> Materials, WhiteMage, CraftKit;
     static TArray<FString> Pending;
     static const FLinearColor Gold(.97f,.72f,.35f), Pale(.77f,.87f,.93f);
     static FSlateBrush Art(const TCHAR* Name,int W,int H,float Margin=0)
@@ -113,7 +113,11 @@ namespace RillUI
                 Pending.Add(Pass->GetText().ToString());
                 Pass->SetText(FText::GetEmpty());
             }
-            else Pending.Add(Materials->IsChecked()?TEXT("1"):TEXT("0"));
+            else
+            {
+                for (auto Box : {Materials, WhiteMage, CraftKit})
+                    Pending.Add(Box->IsChecked()?TEXT("1"):TEXT("0"));
+            }
         }
         return FReply::Handled();
     }
@@ -144,7 +148,7 @@ namespace RillUI
     {
         if (Root && GEngine && GEngine->GameViewport)
             GEngine->GameViewport->RemoveViewportWidgetContent(Root.ToSharedRef());
-        Root.Reset(); User.Reset(); Pass.Reset(); Materials.Reset(); Pending.Empty();
+        Root.Reset(); User.Reset(); Pass.Reset(); Materials.Reset(); WhiteMage.Reset(); CraftKit.Reset(); Pending.Empty();
     }
 }
 class FRillLoginModule : public IModuleInterface
@@ -209,7 +213,9 @@ void URillLogin::Present(int32 Page,const FString& Message,const TArray<FString>
         }
         else
         {
-            Add(Label(TEXT("Male Hume   /   Warrior\nUse 3-14 letters, starting with one capital."),11,Pale));
+            Add(Label(TEXT("Male Hume   /   Warrior by default\nUse 3-14 letters, starting with one capital."),11,Pale));
+            Add(SAssignNew(WhiteMage,SCheckBox)[Label(TEXT("  Start as a White Mage with Cure"),11,Pale)]);
+            Add(SAssignNew(CraftKit,SCheckBox)[Label(TEXT("  Include a wind crystal and arrowwood log"),11,Pale)]);
             Add(SAssignNew(Materials,SCheckBox)[Label(TEXT("  Include flint stones and sheepskins"),11,Pale)]);
             Add(Button(TEXT("Create character"),TEXT("create"),true),18);
             Add(Button(TEXT("Back to characters"),TEXT("roster")));
@@ -246,6 +252,36 @@ void URillLogin::Present(int32 Page,const FString& Message,const TArray<FString>
 TArray<FString> URillLogin::Consume()
 {
     return MoveTemp(RillUI::Pending);
+}
+void URillLogin::SayInput()
+{
+    using namespace RillUI;
+    Clear();
+    UGameViewportClient* View=GEngine->GameViewport;
+    auto* PC=View ? View->GetWorld()->GetFirstPlayerController() : nullptr;
+    if (!PC) { Pending.Add(TEXT("Close")); return; }
+    Root=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush"))
+        .VAlign(VAlign_Bottom).Padding(FMargin(20,0,240,20))
+        [SAssignNew(User,SEditableTextBox).Style(InputStyle())
+         .HintText(FText::FromString(TEXT("Say (local)   /   Enter to send")))
+         .RevertTextOnEscape(false)
+         .OnKeyDownHandler_Lambda([](const FGeometry&,const FKeyEvent& Key){
+             if(Key.GetKey()!=EKeys::Escape) return FReply::Unhandled();
+             Pending.Add(TEXT("Close"));
+             return FReply::Handled();
+         })
+         .OnTextCommitted_Lambda([](const FText& Value,ETextCommit::Type How){
+             if (How==ETextCommit::OnEnter)
+             {
+                 Pending.Add(TEXT("say"));
+                 Pending.Add(Value.ToString().Left(120));
+             }
+             else Pending.Add(TEXT("Close"));
+         })];
+    View->AddViewportWidgetContent(Root.ToSharedRef(),5000);
+    FInputModeUIOnly Mode;
+    Mode.SetWidgetToFocus(User);
+    PC->SetInputMode(Mode);
 }
 void URillLogin::Dismiss()
 {
@@ -374,7 +410,7 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
     };
     const bool Storage=Heading==TEXT("Storage");
     const bool Target=Heading==TEXT("Target");
-    const bool Commands=Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
+    const bool Commands=Heading==TEXT("Synthesis") || Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
     const bool Gear=Heading==TEXT("Equipment"), Items=Heading==TEXT("Items");
     Screen->AddSlot().VAlign(VAlign_Top).Padding(130,16,130,0)
         [SNew(SBox).HeightOverride(31)[Window(Label(Help,12,FLinearColor::White),FMargin(7,5))]];
@@ -386,10 +422,21 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
     if (Commands)
     {
         auto Buttons=SNew(SVerticalBox);
-        if(!Target) Buttons->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Heading,9,Pale,true)];
+        const bool ActionList=Action==TEXT("select");
+        if(!Target && !ActionList) Buttons->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Heading,9,Pale,true)];
         for(int i=0;i<Rows.Num();++i)
         {
             bool Active=i==Selected;
+            if(ActionList)
+            {
+                Buttons->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(17)
+                    [SNew(SHorizontalBox)
+                    +SHorizontalBox::Slot().AutoWidth()[Arrow(Active)]
+                    +SHorizontalBox::Slot().FillWidth(1)[SNew(SButton).ButtonStyle(FCoreStyle::Get(), "NoBorder").ContentPadding(0)
+                        .OnClicked_Lambda([i](){return Submit(FString::Printf(TEXT("cmd%d"),i));})
+                        [Label(Rows[i],11,Active?Gold:FLinearColor::White)]]]];
+                continue;
+            }
             Buttons->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(17)
                 [SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().AutoWidth()[Arrow(Active)]
@@ -398,7 +445,8 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                     .OnClicked_Lambda([i](){return Submit(FString::Printf(TEXT("cmd%d"),i));})
                     [Label(Rows[i],Rows[i].Len()>11?8:10,Active?Gold:FLinearColor::White,true)]]]];
         }
-        if(Target) Panel(Buttons,16,151,112,false,true);
+        if(ActionList) Panel(Buttons,16,151,190,false,true);
+        else if(Target) Panel(Buttons,16,151,112,false,true);
         else Panel(Buttons,16,48,112,true);
         if(Heading==TEXT("Status") && Info.Num()>8 && Selected>=1 && Selected<=5)
         {

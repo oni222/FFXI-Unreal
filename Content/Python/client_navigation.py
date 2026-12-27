@@ -3,7 +3,9 @@ import math,time
 import unreal as u
 from city_travel import names
 
-PROJECTION={230:(288,280,1.),231:(304,304,1.),100:(312,248,.2)}
+# 32 pixels per grid square. Town squares span 40 world units and field
+# squares span 160. Origins align the gates, guild entrances and outpost.
+PROJECTION={230:(288,272,.8),231:(304,304,.8),100:(310,248,.2)}
 OPTIONS=['Markers','Wide Scan','Change Map']
 
 def project(zone,x,y):

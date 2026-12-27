@@ -140,7 +140,9 @@ class RouteTest:
                 if now<self.ready: return
                 if self.step==2 and 'RillReferenceTest' in u.SystemLibrary.get_command_line():
                     if not hasattr(self,'field_steps'):
-                        self.field_steps=['N','shot','Q','V','shot','Enter']
+                        self.field_steps=['N','shot','Q','V','Down','Down','Down','Enter','Enter','shot','Enter','shot','M','V','shot','Enter']
+                        if 'RillKitTest' in u.SystemLibrary.get_command_line():
+                            self.field_steps[:0]=['M',*(['Down']*4),'Enter','Enter','shot','Enter','shot','M']
                     cmd=self.field_steps.pop(0)
                     if cmd=='shot': u.SystemLibrary.execute_console_command(c.world,'Shot showui')
                     else:
