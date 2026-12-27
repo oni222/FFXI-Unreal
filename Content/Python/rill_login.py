@@ -16,6 +16,14 @@ class Login:
     def tick(self, dt):
         if self.city:
             self.city.tick(dt)
+            if self.city.menu.logout:
+                import city_live
+                world=self.city.world
+                self.city=city_live.live=None
+                self.world=None
+                self.waiting=True
+                self.pipe.send_bytes(json.dumps(["logout"]).encode())
+                u.GameplayStatics.open_level(world,"/Game/Sandy/SouthernSanDoria")
             return
         if not self.world:
             world = next((w for w in u.ObjectIterator(u.World) if w.get_name()=="SouthernSanDoria"), None)
@@ -38,8 +46,6 @@ class Login:
                     import city_live
                     self.city = city_live.City(os.environ["RILL_FEED"])
                     city_live.live = self.city
-                    self.pipe.close()
-                    self.pipe = None
                     u.RillLogin.dismiss()
                     u.log("Rill entered world")
                     return

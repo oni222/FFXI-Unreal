@@ -16,11 +16,20 @@ extern std::unique_ptr<SqlConnection> sql;
 
 #include "zone_entities.h"
 #include "treasure_pool.h"
+#include "party.h"
 #include "ai/ai_container.h"
 #include "entities/mobentity.h"
 
+static unsigned rillSlot=0;
+static std::string rillFile(const char* file) { return rillSlot ? std::string("second/")+file : std::string(file); }
 struct RillPlayer : CCharEntity
 {
+    unsigned invitedBy=0;
+    time_point inviteUntil=server_clock::now();
+    unsigned area=230;
+    unsigned saySeq=0,heardSeq=0;
+    std::string heard="-";
+    time_point pulse=server_clock::now();
     unsigned swings=0;
     bool west=false;
     bool OnAttack(CAttackState& state, action_t& action) override
@@ -46,7 +55,7 @@ struct RillPlayer : CCharEntity
     }
     void publish(unsigned frame)
     {
-        std::ofstream f("rill-player.tsv",std::ios::trunc);
+        std::ofstream f(rillFile("rill-player.tsv"),std::ios::trunc);
         auto* bag=getStorage(LOC_INVENTORY);
         auto job=GetMJob();
         f<<"RILL1\t"<<frame<<'\t'<<id<<'\t'<<GetName()<<'\t'<<unsigned(job)<<'\t'<<unsigned(GetMLevel())
@@ -66,11 +75,15 @@ struct RillPlayer : CCharEntity
             if (equip[i])
                 if (auto* item=getEquip(static_cast<SLOTTYPE>(i)))
                     f<<"E\t"<<i<<'\t'<<unsigned(equipLoc[i])<<'\t'<<unsigned(equip[i])<<'\t'<<item->getID()<<'\n';
+        f<<"WS";
+        for (uint16 skill=1;skill<256;++skill)
+            if (charutils::hasWeaponSkill(this,skill)) f<<'\t'<<skill;
+        f<<'\n';
         f<<"END\t"<<frame<<'\n';
     }
     void publishStorage(unsigned frame)
     {
-        std::ofstream file("rill-storage.tsv",std::ios::trunc);
+        std::ofstream file(rillFile("rill-storage.tsv"),std::ios::trunc);
         file<<"RILLBAG "<<id<<" "<<frame<<"\n";
         for (uint8 locId=1;locId<=LOC_WARDROBE8;++locId)
         {
@@ -154,7 +167,10 @@ struct RillPlayer : CCharEntity
     void leave()
     {
         charutils::SavePlayTime(this);
+        if (PParty) PParty->DisbandParty();
+        sql->Query("DELETE FROM accounts_sessions WHERE charid=%u AND server_addr=0 AND client_port=49731",id);
         if (!west) return;
+        invitedBy=0;
         west=false;
         PAI->Reset();
         loc.zone->GetZoneEntities()->DecreaseZoneCounter(this);
@@ -170,17 +186,102 @@ struct RillPlayer : CCharEntity
         charutils::SaveCharStats(this);
         charutils::SaveCharExp(this,GetMJob());
         loc.zone=nullptr;
-        std::ofstream("rill-battle.tsv",std::ios::trunc);
+        std::ofstream(rillFile("rill-battle.tsv"),std::ios::trunc);
     }
 };
 
 // One-player development arena. Never write Unreal coordinates into world zones.
-static int32 rill_tick(time_point, CTaskMgr::CTask*)
+static std::unique_ptr<RillPlayer> seats[2];
+struct RillTrade
+{
+    struct Offer { unsigned slot=0,item=0,qty=0; bool ready=false; } offers[2];
+    unsigned revision=1;
+    std::string result="Idle";
+    time_point expires=server_clock::now();
+    void reset(std::string message)
+    {
+        ++revision;
+        offers[0]={}; offers[1]={};
+        result=message;
+    }
+    bool inRange(float distance=6)
+    {
+        if (!seats[0] || !seats[1]) return false;
+        auto& a=*seats[0]; auto& b=*seats[1];
+        auto now=server_clock::now();
+        return a.area==b.area && now-a.pulse<2s && now-b.pulse<2s &&
+            std::hypot(a.loc.p.x-b.loc.p.x,a.loc.p.z-b.loc.p.z)<=distance &&
+            std::abs(a.loc.p.y-b.loc.p.y)<5;
+    }
+    CItem* valid(unsigned i,Offer o)
+    {
+        auto& p=*seats[i];
+        auto* bag=p.getStorage(LOC_INVENTORY);
+        if (!o.slot || o.slot>bag->GetSize() || !p.health.hp || p.GetBattleTargetID() ||
+            p.animation!=ANIMATION_NONE || p.hookedFish) return nullptr;
+        for(int k=0;k<16;++k) if(p.equip[k]==o.slot && !p.equipLoc[k]) return nullptr;
+        auto* it=bag->GetItem(uint8(o.slot));
+        if(!it || it->getID()!=o.item || (o.qty && it->getQuantity()!=o.qty) ||
+            it->getReserve() || it->getCharPrice() || it->isSubType(ITEM_LOCKED) ||
+            (it->getFlag()&(ITEM_FLAG_EX|ITEM_FLAG_RARE))) return nullptr;
+        return it;
+    }
+    std::string act(unsigned op,unsigned code)
+    {
+        auto& mine=offers[rillSlot];
+        if(op==15) { reset("Cancelled"); return result; }
+        if(!inRange()) return "Move closer to the other player";
+        if(op==13)
+        {
+            Offer proposed{code%100,code/100,0,false};
+            auto* it=valid(rillSlot,proposed);
+            if(!it) return "Cannot trade this item";
+            proposed.qty=it->getQuantity();
+            mine=proposed;
+            offers[1-rillSlot].ready=false;
+            ++revision;
+            expires=server_clock::now()+60s;
+            result="Review";
+            return "Offer updated";
+        }
+        if(code!=revision || result!="Review" || server_clock::now()>expires) return "Review the current offers";
+        mine.ready=true;
+        if(!offers[1-rillSlot].ready) return "Waiting for partner";
+        CItem* items[2]={};
+        uint8 dest[2]={};
+        for(unsigned i=0;i<2;++i)
+        {
+            auto o=offers[i];
+            if(!o.slot) continue;
+            items[i]=valid(i,o);
+            auto* bag=seats[1-i]->getStorage(LOC_INVENTORY);
+            for(unsigned j=1;j<=bag->GetSize();++j) if(!bag->GetItem(uint8(j))) {dest[i]=uint8(j);break;}
+            if(!items[i] || !dest[i]) {reset("Changed or full"); return result;}
+        }
+        bool ok=sql->Query("START TRANSACTION")!=SQL_ERROR;
+        for(unsigned i=0;i<2 && ok;++i) if(items[i])
+            ok=sql->Query("UPDATE char_inventory SET charid=%u,slot=%u WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=0",
+                seats[1-i]->id,unsigned(dest[i]),seats[i]->id,offers[i].slot,offers[i].item,offers[i].qty)!=SQL_ERROR && sql->AffectedRows()==1;
+        if(!ok || sql->Query("COMMIT")==SQL_ERROR)
+        {
+            sql->Query("ROLLBACK"); reset("Transfer failed"); return result;
+        }
+        for(unsigned i=0;i<2;++i) if(items[i])
+        {
+            seats[i]->getStorage(LOC_INVENTORY)->InsertItem(nullptr,uint8(offers[i].slot));
+            seats[1-i]->getStorage(LOC_INVENTORY)->InsertItem(items[i],dest[i]);
+        }
+        reset("Completed");
+        return result;
+    }
+};
+static RillTrade tradeDesk;
+template<unsigned Slot> static int32 rillSeat()
 {
     static std::string session;
     static unsigned last = 0;
     static unsigned handled = 0;
-    static std::unique_ptr<RillPlayer> player;
+    auto& player=seats[rillSlot];
     static auto checked = server_clock::now();
     static auto seen = server_clock::now();
     static auto loading = seen;
@@ -189,12 +290,13 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
     {
         session.clear();
         if (player) player->leave();
+        tradeDesk.reset("Offline");
         player.reset();
-        std::ofstream("rill-player.tsv",std::ios::trunc);
+        std::ofstream(rillFile("rill-player.tsv"),std::ios::trunc);
         last = 0;
-        std::ofstream("rill.out", std::ios::trunc) << "offline\n";
+        std::ofstream(rillFile("rill.out"), std::ios::trunc) << "offline\n";
     }
-    std::ifstream input("rill.in");
+    std::ifstream input(rillFile("rill.in"));
     std::string key;
     unsigned id, frame, motion;
     float x, y, z, yaw;
@@ -204,19 +306,31 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=11) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=16) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    if (session==key && frame<=last) return 0;
     if (session != key || now - checked > 10s || action)
     {
         auto rill_db = std::make_unique<SqlConnection>();
-        if (rill_db->Query("SELECT c.accid FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid)", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
+        if (rill_db->Query("SELECT c.accid FROM rill_training t JOIN chars c ON c.accid=t.accid AND c.charid=t.charid WHERE t.ticket='%s' AND c.charid=%u AND t.expires>NOW() AND NOT EXISTS (SELECT 1 FROM accounts_sessions a WHERE a.charid=c.charid AND (a.server_addr<>0 OR a.client_port<>49731))", key.c_str(), id) == SQL_ERROR || rill_db->NextRow() != SQL_SUCCESS)
             return 0;
         checked = now;
         if (session != key)
         {
+            auto& partner=seats[1-rillSlot];
+            if (partner && (partner->id==id || partner->accid==rill_db->GetUIntData(0))) return 0;
+            tradeDesk.reset("Idle");
             if (player) player->leave();
             player = std::make_unique<RillPlayer>();
             player->id = id;
             player->accid = rill_db->GetUIntData(0);
+            // Local seats need real session rows for accounts_parties. Reclaim only our offline marker.
+            sql->Query("DELETE FROM accounts_sessions WHERE accid=%u AND server_addr=0 AND client_port=49731", player->accid);
+            if (sql->Query("INSERT INTO accounts_sessions(accid,charid,client_port) VALUES(%u,%u,49731)",player->accid,id)==SQL_ERROR)
+            {
+                player.reset();
+                session.clear();
+                return 0;
+            }
             player->load();
             handled=0;
             session = key;
@@ -224,6 +338,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         }
     }
     if (!player || player->id != id || frame <= last) return 0;
+    player->pulse=now;
     seen = now;
     loading=now;
     last = frame;
@@ -237,13 +352,26 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         pose.rotation = static_cast<uint8>(static_cast<int>((player->west ? -yaw : yaw) * 256.0f / 360.0f) & 255);
     }
     player->SetLocalVar("RillMotion", motion);
+    unsigned chatSeq=0;
+    std::string words;
+    if (!action && (input>>chatSeq>>words) && chatSeq>player->saySeq && words.size()<=480 &&
+        words.size()%2==0 && words.find_first_not_of("0123456789abcdef")==std::string::npos)
+    {
+        player->saySeq=chatSeq;
+        if(tradeDesk.inRange(20))
+        {
+            auto& peer=*seats[1-rillSlot];
+            peer.heard=player->GetName()+":"+words;
+            ++peer.heardSeq;
+        }
+    }
     // InsertPC does not start a timer. Advance dormant zones
     // on the map thread, deferring to normal zone timers whenever present.
     static auto nextPopulation = now;
     if (now >= nextPopulation)
     {
         nextPopulation=now+200ms;
-        for (uint16 area : {100,231})
+        if (!rillSlot || !seats[0] || now-seats[0]->pulse>1s) for (uint16 area : {100,231})
         {
             auto* zone=zoneutils::GetZone(area);
             if (!zone) continue;
@@ -254,7 +382,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         if (player->west)
         {
             player->loc.zone->GetZoneEntities()->SpawnMOBs(player.get());
-            std::ofstream b("rill-battle.tsv",std::ios::trunc);
+            std::ofstream b(rillFile("rill-battle.tsv"),std::ios::trunc);
             b<<id<<' '<<player->health.hp<<' '<<player->GetMaxHP()<<' '<<unsigned(player->GetMLevel())
              <<' '<<player->jobs.exp[player->GetMJob()]<<' '<<player->GetBattleTargetID()<<' '<<player->swings
              <<' '<<player->GetLocalVar("RillAttacker")<<' '<<player->GetLocalVar("RillIncoming");
@@ -264,6 +392,28 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             b<<" END\n";
             player->clearPacketList();
         }
+        if (tradeDesk.result=="Review" && (!tradeDesk.inRange() || now>tradeDesk.expires)) tradeDesk.reset("Expired");
+        std::ofstream social(rillFile("rill-peer.tsv"),std::ios::trunc);
+        social<<id<<' '<<tradeDesk.revision<<' '<<(tradeDesk.inRange(20)?seats[1-rillSlot]->GetName():"-")<<' ';
+        for(unsigned i:{rillSlot,1-rillSlot})
+        {
+            auto o=tradeDesk.offers[i];
+            social<<o.item<<' '<<o.qty<<' '<<o.ready<<' ';
+        }
+        social<<player->heardSeq<<' '<<player->heard<<' ';
+        auto& other=tradeDesk.inRange(20)?*seats[1-rillSlot]:*player;
+        social<<other.loc.p.x<<' '<<other.loc.p.z<<' '<<other.loc.p.y<<' '<<other.GetLocalVar("RillMotion")<<' ';
+        social<<tradeDesk.inRange()<<' '<<unsigned(other.loc.p.rotation)<<' ';
+        bool paired=player->west && player->PParty && seats[1-rillSlot] && player->PParty==seats[1-rillSlot]->PParty;
+        if (player->inviteUntil<now || !seats[1-rillSlot] || player->invitedBy!=seats[1-rillSlot]->id) player->invitedBy=0;
+        social<<player->invitedBy<<' ';
+        if (paired)
+        {
+            auto& ally=*seats[1-rillSlot];
+            social<<ally.GetName()<<' '<<ally.health.hp<<' '<<ally.GetMaxHP()<<' '<<ally.health.mp<<' '<<ally.health.tp<<' ';
+        }
+        else social<<"- 0 0 0 0 ";
+        social<<tradeDesk.result<<" END\n";
         player->publish(frame);
         player->publishStorage(frame);
         sol::protected_function publish=lua["RillPopulation"];
@@ -278,13 +428,61 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
         handled=seq;
         sol::protected_function interact = lua["RillInteract"];
         std::string reply="Server interaction unavailable";
-        if (op==6) reply=player->changeGear(choice);
+        if (op==16)
+        {
+            auto& other=seats[1-rillSlot];
+            reply="Both players must be nearby in West Ronfaure";
+            if (choice==2 && player->PParty)
+            {
+                player->PParty->DisbandParty();
+                reply="Party disbanded";
+            }
+            else if (choice==3) {player->invitedBy=0;reply="Invitation declined";}
+            else if (tradeDesk.inRange(20) && player->west && other->west &&
+                     player->health.hp>0 && other->health.hp>0 && !player->PParty && !other->PParty)
+            {
+                if (choice==0)
+                {
+                    other->invitedBy=player->id;
+                    other->inviteUntil=now+60s;
+                    reply="Invitation sent";
+                }
+                else if (choice==1 && player->invitedBy==other->id && now<player->inviteUntil)
+                {
+                    auto* party=new CParty(other.get());
+                    party->AddMember(player.get());
+                    player->invitedBy=other->invitedBy=0;
+                    reply="Party formed";
+                }
+                else reply="No active invitation";
+            }
+        }
+        else if (op>=13) reply=tradeDesk.act(op,choice);
+        else if (op==12)
+        {
+            unsigned ws=choice/10000,tid=choice%10000;
+            reply="Weapon skill unavailable";
+            if (player->west && player->health.hp>0 && ws && ws<256 && tid && tid<4096 &&
+                player->SpawnMOBList.count((4196u<<12)+tid) && charutils::hasWeaponSkill(player.get(),uint16(ws)))
+            {
+                if(player->health.tp<1000) reply="Not enough TP";
+                else if(player->GetBattleTargetID()!=tid) reply="Engage the selected enemy first";
+                else reply=player->PAI->WeaponSkill(uint16(tid),uint16(ws)) ? "Weapon skill started" : "Cannot use weapon skill";
+            }
+        }
+        else if (op==6) reply=player->changeGear(choice);
         else if (op==7 || op==8) reply=player->transfer(choice,op==7);
         else if (op==9 || op==10)
         {
             unsigned id=choice/10000, target=choice%10000;
             reply="Action unavailable";
             if (!player->west) reply="Enter West Ronfaure first.";
+            else if (target==9999 && op==10 && id && id<1024 && player->PParty &&
+                     seats[1-rillSlot] && seats[1-rillSlot]->PParty==player->PParty && player->health.hp>0 &&
+                     charutils::hasSpell(player.get(),uint16(id)))
+            {
+                reply=player->PAI->Cast(seats[1-rillSlot]->targid,static_cast<SpellID>(id)) ? "Casting started" : "Cannot cast";
+            }
             else if (target && (target>=4096 || !player->SpawnMOBList.count((4196u<<12)+target)))
                 reply="Invalid target";
             else if (player->health.hp>0 && id && id<1024)
@@ -334,8 +532,9 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
                     synthutils::startSynth(player.get());
                     if (player->animation==ANIMATION_SYNTH)
                     {
+                        bool failed=craft->getQuantity(0)==synthutils::SYNTHESIS_FAIL;
                         synthutils::sendSynthDone(player.get(),false);
-                        reply="Synthesis resolved. Check Items.";
+                        reply=failed?"Synthesis resolved. Crystal lost.":"Synthesis resolved. Check Items.";
                     }
                 }
             }
@@ -367,7 +566,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             }
             bool transaction=op==2 && choice>0;
             if (transaction && sql->Query("START TRANSACTION")==SQL_ERROR) return 0;
-            auto result=interact(CLuaBaseEntity(player.get()),npc,op,choice,pose.x,pose.y,pose.z,key,counts);
+            auto result=interact(rillSlot,CLuaBaseEntity(player.get()),npc,op,choice,pose.x,pose.y,pose.z,key,counts);
             if (result.valid()) reply=result.get<std::string>();
             else { sol::error error=result; ShowError("Rill: %s",error.what()); }
             if (transaction)
@@ -383,6 +582,7 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             }
         }
         player->clearPacketList();
+        if (op==3 && reply.rfind("travel",0)==0) {player->area=choice;tradeDesk.reset("Zone changed");}
         if (reply.rfind("travel\t100\t",0)==0 && !player->west)
         {
             auto& fighter=player;
@@ -404,11 +604,18 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
             session.clear();
         }
         if (op>=6) {player->publish(frame); player->publishStorage(frame);}
-        std::ofstream("rill.reply",std::ios::trunc) << seq << '\t' << npc << '\t' << reply << "\tEND\n";
+        std::ofstream(rillFile("rill.reply"),std::ios::trunc) << seq << '\t' << npc << '\t' << reply << "\tEND\n";
     }
-    std::ofstream out("rill.out", std::ios::trunc);
+    std::ofstream out(rillFile("rill.out"), std::ios::trunc);
     auto& current=player->loc.p;
     out << id << ' ' << frame << ' ' << current.x << ' ' << current.y << ' ' << current.z
         << ' ' << static_cast<unsigned>(current.rotation) << ' ' << player->GetLocalVar("RillMotion") << '\n';
+    return 0;
+}
+
+static int32 rill_tick(time_point, CTaskMgr::CTask*)
+{
+    rillSlot=0; rillSeat<0>();
+    rillSlot=1; rillSeat<1>();
     return 0;
 }

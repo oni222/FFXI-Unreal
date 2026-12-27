@@ -1,5 +1,7 @@
 """Client presentation only. AirSkyBoat owns engagement, hits and rewards."""
 import math
+import json
+from pathlib import Path
 import time
 from collections import Counter
 import unreal as u
@@ -19,6 +21,14 @@ class Combat:
         self.menu_action=None
         self.attacks = {}
         self.clips = {}
+        catalog=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Tools/HumeFrames.json'
+        self.rates={row['code']:row['speed'] for row in json.loads(catalog.read_text())}
+        self.phases=[]
+        self.phase_end=0
+
+    def play_field(self,family,now):
+        self.phases=[f'BattleField_{family}{i}' for i in (0,1,2)]
+        self.phase_end=now
 
     def message(self, city, line):
         city.menu.navigation.history.append(line)
@@ -120,10 +130,23 @@ class Combat:
                 pawn.set_actor_rotation(u.Rotator(yaw=math.degrees(math.atan2(pos[1]-here.y,pos[0]-here.x))),False)
                 if distance>3: label+='   Move closer'
         mode=None
+        if hp<=0 or pawn.get_velocity().length()>=5:
+            self.phases.clear()
+            self.phase_end=0
         if hp<=0:
             mode='A_Death_ded0'
             label='KO   Close the game and log back in to return to town'
             if self.mode!=mode: pawn.character_movement.disable_movement()
+        elif (self.phases or now<self.phase_end) and pawn.get_velocity().length()<5:
+            if now>=self.phase_end:
+                name=self.phases.pop(0)
+                if name not in self.clips:
+                    self.clips[name]=u.load_asset('/Game/HumePolished/Combat/'+name)
+                clip=self.clips[name]
+                self.phase_end=now+clip.get_play_length()/max(.01,self.rates[name[-3:]+'0'])
+                self.phase=name
+                u.log('RillField '+name)
+            mode=self.phase
         elif now<self.swing_end: mode=self.strike
         elif tid and pawn.get_velocity().length()<5: mode=f'Battle{group}_btl'
         if self.mode!=mode:
@@ -135,5 +158,8 @@ class Combat:
                 pawn.mesh.set_animation_mode(u.AnimationMode.ANIMATION_BLUEPRINT)
             self.mode=mode
         line=f'Lv {level}   HP {hp}/{maximum}   XP {xp}    |    '+label
+        if city.menu.peer.party:
+            who,cur,maximum,mp,tp=city.menu.peer.party
+            line+=f'\n{who}   HP {cur}/{maximum}   MP {mp}   TP {tp}'
         if now<self.notice_end: line+='\n'+self.notice
         u.RillLogin.message_line(2,line)

@@ -253,7 +253,7 @@ TArray<FString> URillLogin::Consume()
 {
     return MoveTemp(RillUI::Pending);
 }
-void URillLogin::SayInput()
+void URillLogin::SayInput(const FString& Initial, const FString& Prompt)
 {
     using namespace RillUI;
     Clear();
@@ -263,7 +263,7 @@ void URillLogin::SayInput()
     Root=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush"))
         .VAlign(VAlign_Bottom).Padding(FMargin(20,0,240,20))
         [SAssignNew(User,SEditableTextBox).Style(InputStyle())
-         .HintText(FText::FromString(TEXT("Say (local)   /   Enter to send")))
+         .Text(FText::FromString(Initial)).HintText(FText::FromString(Prompt))
          .RevertTextOnEscape(false)
          .OnKeyDownHandler_Lambda([](const FGeometry&,const FKeyEvent& Key){
              if(Key.GetKey()!=EKeys::Escape) return FReply::Unhandled();
@@ -410,7 +410,7 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
     };
     const bool Storage=Heading==TEXT("Storage");
     const bool Target=Heading==TEXT("Target");
-    const bool Commands=Heading==TEXT("Synthesis") || Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
+    const bool Commands=Heading==TEXT("Party") || Heading==TEXT("Help Desk") || Heading==TEXT("Search") || Heading==TEXT("Macros") || Heading==TEXT("Trade") || Heading==TEXT("Synthesis") || Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
     const bool Gear=Heading==TEXT("Equipment"), Items=Heading==TEXT("Items");
     Screen->AddSlot().VAlign(VAlign_Top).Padding(130,16,130,0)
         [SNew(SBox).HeightOverride(31)[Window(Label(Help,12,FLinearColor::White),FMargin(7,5))]];

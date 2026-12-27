@@ -1,0 +1,106 @@
+"""Exercise two simultaneous loopback sessions with disposable accounts."""
+import secrets,time,os,subprocess,sys
+from concurrent.futures import ThreadPoolExecutor
+from play import Link,auth,character,roster,sql,server
+
+def paired_game(link,editor,project):
+    env=dict(os.environ,RILL_CITY=str(link.folder/"rill-npcs.tsv"))
+    args=[editor,project,"/Game/Sandy/SouthernSanDoria","-game","-windowed","-ResX=1280","-ResY=720","-nop4","-stdout",
+          "-FullStdOutLogOutput","-RillLocal","-RillPairTest","-RillRouteTest","-unattended","-nosound","-ExecCmds=t.MaxFPS 30"]
+    start=time.monotonic()
+    completed=False
+    with subprocess.Popen(args,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace") as game:
+        try:
+            for line in game.stdout:
+                if "PairTest" in line or "LogPython: Error" in line or "RillGear " in line: print(line.strip(),flush=True)
+                if "PairTest complete" in line: completed=True
+                if time.monotonic()-start>140 or "LogPython: Error" in line: raise RuntimeError("Paired route failed")
+                link.update(line)
+            assert completed
+        finally:
+            if game.poll() is None: game.terminate()
+
+def run():
+    users=[]
+    links=[]
+    def pump(n=6):
+        for _ in range(n):
+            for link in links: link.send()
+            time.sleep(.09)
+    def ask(i,op,value):
+        link=links[i]
+        link.seq+=1
+        link.update(f"LogPython: RillTalk {link.seq} 17719296 {op} {value}")
+        pump()
+        row=(link.folder/'rill.reply').read_text().strip().split(chr(9))
+        assert row[:2]==[str(link.seq),'17719296'],row
+        return row[2]
+    def peer(i):
+        return (links[i].folder/'rill-peer.tsv').read_text().split()
+    try:
+        for i in range(2):
+            name="qa"+secrets.token_hex(5)
+            pwd=secrets.token_hex(12)
+            auth(name,pwd,True)
+            aid=auth(name,pwd)
+            users.append((name,aid))
+            character(aid,"Test"+"".join(secrets.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(9)),craft=True,white_mage=(i==0))
+            link=Link(aid,max(roster(aid)),bool(i))
+            if i: sql(f"UPDATE char_stats SET hp=1 WHERE charid={link.char}")
+            links.append(link)
+            link.seq=secrets.randbelow(10000000)
+        if len(sys.argv)==3:
+            with ThreadPoolExecutor(2) as pool:
+                list(pool.map(lambda link: paired_game(link,*sys.argv[1:]),links))
+            for link,item in zip(links,[688,4098]):
+                assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid={item}")=="2"
+            return
+        pump(12)
+        assert peer(0)[2]!="-" and peer(1)[2]!="-"
+        for i in range(2):
+            (links[i].folder/"rill-say.txt").write_text("hello"+str(i))
+            pump()
+            assert bytes.fromhex(peer(1-i)[10].split(":")[1]).decode()=="hello"+str(i)
+        print("Two-way Say passed",flush=True)
+        assert ask(0,13,409820)=="Offer updated"
+        rev=int(peer(0)[1])
+        assert ask(1,13,68821)=="Offer updated"
+        assert ask(0,14,rev)=="Review the current offers"
+        rev=int(peer(0)[1])
+        assert ask(0,14,rev)=="Waiting for partner"
+        assert ask(1,14,rev)=="Completed"
+        for link,item in zip(links,[688,4098]):
+            assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid={item}")=="2"
+        links[1].x=2400
+        pump()
+        assert peer(0)[2]=="-"
+        assert "closer" in ask(0,13,68821)
+        print("Offer revision, two-party exchange, inventory persistence and range passed")
+        for link in links:
+            link.x,link.y,link.z=-11046,-5447,208
+        for i in range(2):
+            assert ask(i,3,100)=='travel'
+            links[i].x,links[i].y,links[i].z=-12588,27410,6464
+        pump(16)
+        assert ask(1,16,1)=='No active invitation'
+        assert ask(0,16,0)=='Invitation sent'
+        assert ask(1,16,1)=='Party formed'
+        pump()
+        assert peer(0)[18]!='-' and peer(1)[18]!='-'
+        hp=int(peer(0)[19])
+        assert ask(0,10,19999)=='Casting started'
+        pump(40)
+        assert int(peer(0)[19])>hp,peer(0)
+        assert ask(1,16,2)=='Party disbanded'
+        pump()
+        assert peer(0)[18]=='-' and peer(1)[18]=='-'
+        print('Party invite, acceptance, ally Cure and disband passed')
+    finally:
+        for link in links: link.close()
+        time.sleep(5)
+        for name,aid in users:
+            if sql(f"SELECT id FROM accounts WHERE login='{name}'")!=str(aid): continue
+            for table in ("spells","look","stats","exp","jobs","points","unlocks","profile","storage","inventory","equip"):
+                sql(f"DELETE FROM char_{table} WHERE charid IN (SELECT charid FROM chars WHERE accid={aid})")
+            sql(f"DELETE FROM chars WHERE accid={aid};DELETE FROM accounts WHERE id={aid} AND login='{name}'")
+if __name__=="__main__": run()

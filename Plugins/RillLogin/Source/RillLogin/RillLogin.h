@@ -15,7 +15,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void Dismiss();
     UFUNCTION(BlueprintCallable, Category="Rill")
-    static void SayInput();
+    static void SayInput(const FString& Initial, const FString& Prompt);
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void PlayerView(APawn* Pawn, const FString& Name);
     UFUNCTION(BlueprintCallable, Category="Rill")

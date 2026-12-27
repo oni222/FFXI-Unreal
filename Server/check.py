@@ -93,6 +93,45 @@ def interactions(account,char):
             link.x,link.y,link.z=coords[n][0]*100,coords[n][2]*100,-coords[n][1]*100
             for _ in range(4): link.send(); time.sleep(.1)
             assert ask(n,4)==['Engaged']
+            if '--combo' in sys.argv:
+                used=set()
+                for _ in range(1600):
+                    link.send()
+                    time.sleep(.1)
+                    try:
+                        head=(server/'rill-player.tsv').read_text().splitlines()[0].split()
+                        battle=(server/'rill-battle.tsv').read_text().split()
+                        tp,tid=int(head[14]),int(battle[5])
+                    except (OSError,ValueError,IndexError): continue
+                    assert int(head[10])>0,'KO'
+                    if tid and tp>=1000:
+                        coords[17719296]=coords[n]
+                        answer=ask(17719296,12,10000+tid)
+                        if answer==['Weapon skill started']:
+                            for _ in range(32):
+                                time.sleep(.1)
+                                link.send()
+                            after=int((server/'rill-player.tsv').read_text().splitlines()[0].split()[14])
+                            print('Combo TP',tp,after,flush=True)
+                            assert after<tp
+                            return
+                    if not tid and int(battle[4])>0:
+                        used.add(n)
+                        mobs=[r.split() for r in (server/'rill-mobs-100.tsv').read_text().splitlines() if 'Wild_Rabbit' in r and int(r.split()[0]) not in used]
+                        if not mobs: continue
+                        mob=mobs[0]
+                        n=int(mob[0])
+                        coords[n]=list(map(float,mob[1:4]))
+                        coords[n][0]-=1
+                        link.x,link.y,link.z=coords[n][0]*100,coords[n][2]*100,-coords[n][1]*100
+                        for _ in range(12): link.send(); time.sleep(.1)
+                        print('Next target at TP',tp,flush=True)
+                        ask(n,4)
+                        for _ in range(8): link.send(); time.sleep(.1)
+                raise TimeoutError('Combo did not execute')
+            if '--ws' in sys.argv:
+                coords[17719296]=coords[n]
+                assert ask(17719296,12,10000+(n&4095))==['Not enough TP']
             last=None
             for _ in range(900):
                 link.send()
@@ -214,10 +253,11 @@ def check():
                 assert menu.link.actions
                 print("Menu registration, login, roster and selected Hume map session passed")
             finally:
-                menu.link.close()
+                assert menu.request('logout')[0]==2
+                assert menu.link is None
             return
         for initial in ("A","B"):
-            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A", "--cure" in sys.argv, "--actions" in sys.argv or "--kit" in sys.argv)
+            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A", "--cure" in sys.argv or "--field" in sys.argv, "--actions" in sys.argv or "--kit" in sys.argv)
         choices=roster(account)
         assert len(choices)==2
         char=max(choices)
@@ -225,6 +265,8 @@ def check():
         assert char not in roster(account+1)
         if '--combat' in sys.argv:
             sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
+            if '--ws' in sys.argv or '--combo' in sys.argv:
+                sql(f"REPLACE INTO char_skills(charid,skillid,value) VALUES({char},1,60)")
             interactions(account,char)
         elif any(arg in sys.argv for arg in ('--aggro','--actions','--cure')): interactions(account,char)
         elif '--talk' in sys.argv: interactions(account,char)
@@ -234,6 +276,8 @@ def check():
             import os
             if "--fight" in sys.argv:
                 assert int(sql(f"SELECT war FROM char_exp WHERE charid={char}"))>0
+            elif "--field" in sys.argv:
+                assert not sql(f"SELECT itemid FROM char_inventory WHERE charid={char} AND itemid=4098")
             elif "--gear" in sys.argv:
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534 AND location=0 AND quantity=1")=='1'
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534")=='1'
@@ -261,7 +305,7 @@ def check():
         aid=sql(f"SELECT id FROM accounts WHERE login='{name}'")
         if aid.isdigit():
             commands=["START TRANSACTION"]
-            for table in ("spells","look","stats","exp","jobs","points","unlocks","profile","storage","inventory","equip"):
+            for table in ("skills","spells","look","stats","exp","jobs","points","unlocks","profile","storage","inventory","equip"):
                 commands.append(f"DELETE FROM char_{table} WHERE charid IN (SELECT charid FROM chars WHERE accid={aid})")
             commands.extend([f"DELETE FROM chars WHERE accid={aid}",f"DELETE FROM accounts WHERE id={aid} AND login='{name}'","COMMIT"])
             sql(";".join(commands))

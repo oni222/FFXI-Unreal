@@ -57,6 +57,38 @@ class InventoryTest(unittest.TestCase):
 
 
 class MenuTest(unittest.TestCase):
+    def test_field_targeting(self):
+        from unittest.mock import MagicMock,patch
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
+            from character_menu import Menu,u
+            m=Menu(tmp)
+            p=parse(FRAME.replace("END\t7","WS\t1\nEND\t7"))
+            self.assertEqual(p.weapon_skills,{1})
+            c=SimpleNamespace(talk=SimpleNamespace(seq=100),clock=1,combat=SimpleNamespace(target=17186822))
+            from client_commands import resolve
+            m.peer.party=('Ally',1,30,0,0)
+            data={'id':p.id,'spells':[['6','cure','8','1','95']],
+                  'weapons':[['1','5','combo','02','0','1']],
+                  'abilities':[['1','1','mighty_strikes','3600','16','1']]}
+            self.assertEqual(resolve('/ws "Combo" <t>',p,data,c,m.peer),(12,10006,None))
+            self.assertEqual(resolve('/ma "Cure" <p1>',p,data,c,m.peer),(10,19999,'mw'))
+            self.assertEqual(resolve('/ja "Mighty Strikes" <me>',p,data,c,m.peer),(9,160000,None))
+            with self.assertRaises(ValueError): resolve('/ma "Fire" <t>',p,data,c,m.peer)
+            m.switch('Abilities',MagicMock())
+            m.actions_list=(12,[('Combo',1,4,[])])
+            m.cursor=0
+            m.actions(c,None,'Enter',p)
+            u.log.assert_called_with('RillTalk 101 17719296 12 10006')
+            m.tab='Magic'
+            m.actions_list=(10,[('Cure',1,95,[]),('Cure II',2,95,[]),('Cure III',3,95,[])])
+            m.peer.party=('Ally',1,30,0,0)
+            m.actions(c,None,'Right',p)
+            self.assertEqual(m.cursor,0)
+            m.actions(c,None,'Enter',p)
+            u.log.assert_called_with('RillTalk 102 17719296 10 19999')
+
     def test_local_chat_and_trade(self):
         from unittest.mock import MagicMock,patch
         from tempfile import TemporaryDirectory

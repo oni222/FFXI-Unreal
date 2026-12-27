@@ -1,4 +1,4 @@
-"""Console-free, single-session launcher. Keep the account state in this process."""
+"""Console-free, two-seat launcher. Keep the account state in this process."""
 import ctypes
 import json
 import msvcrt
@@ -16,12 +16,17 @@ hidden = sp.CREATE_NO_WINDOW
 
 
 class Session:
-    def __init__(self):
+    def __init__(self,second=False):
+        self.second=second
         self.account = self.link = None
         self.choices = {}
         self.page = 0
 
     def request(self, action, *fields):
+        if self.link and action=="logout":
+            link,self.link=self.link,None
+            link.close()
+            action="roster"
         if self.link:
             raise ValueError("Already playing")
         if action in ("back", "signup"):
@@ -50,7 +55,7 @@ class Session:
             return [2, "", list(self.choices.values())]
         if self.page == 2 and action.isdecimal() and int(action) < len(self.choices):
             char = list(self.choices)[int(action)]
-            self.link = Link(self.account, char)
+            self.link = Link(self.account, char, self.second)
             return [6, "", []]
         raise ValueError("Choose a character from this account.")
 
@@ -58,7 +63,7 @@ class Session:
         try:
             with listener.accept() as pipe:
                 ready = False
-                while not self.link:
+                while True:
                     if not ready:
                         ready = startup.wait() == 0
                         if ready and not (server/"rill-dialog.json").exists():
@@ -88,13 +93,17 @@ def start_server():
 
 
 def launch(editor):
-    with (server/"rill.lock").open("a+b") as lock:
-        lock.seek(0)
-        try:
-            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError:
-            raise RuntimeError("A local game is already running.")
-        session = Session()
+    import contextlib
+    with contextlib.ExitStack() as locks:
+        for folder in (server,server/'second'):
+            folder.mkdir(exist_ok=True)
+            lock=locks.enter_context((folder/"rill.lock").open("a+b"))
+            try:
+                msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+                break
+            except OSError: pass
+        else: raise RuntimeError("Both local clients are already running.")
+        session = Session(folder!=server)
         address = r'\\.\pipe\Rill-' + secrets.token_hex(16)
         key = secrets.token_bytes(32)
         with Listener(address, family="AF_PIPE", authkey=key) as listener:
@@ -104,15 +113,16 @@ def launch(editor):
             args = [editor, root/"Rill.uproject", "/Game/Sandy/SouthernSanDoria", "-game",
                     "-windowed", "-ResX=1280", "-ResY=720", "-nop4", "-stdout",
                     "-FullStdOutLogOutput", "-RillLocal", "-RillLogin"]
-            env = dict(os.environ, RILL_PIPE=address, RILL_KEY=key.hex(), RILL_FEED=str(server/"rill-npcs.tsv"))
+            env = dict(os.environ, RILL_PIPE=address, RILL_KEY=key.hex(), RILL_FEED=str(folder/"rill-npcs.tsv"))
             env.pop("RILL_CITY", None)
             try:
                 with sp.Popen(args, env=env, cwd=root, creationflags=hidden, stdin=sp.DEVNULL,
                               stdout=sp.PIPE, stderr=sp.STDOUT, text=True, errors="replace") as game:
                     try:
                         for line in game.stdout:
-                            if session.link:
-                                session.link.update(line)
+                            link=session.link
+                            if link:
+                                link.update(line)
                     except Exception:
                         game.terminate()
                         raise

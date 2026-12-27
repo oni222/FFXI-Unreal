@@ -273,8 +273,12 @@ local function interact(real,id,op,choice,x,y,z,ticket,counts)
     return "No dialogue available"
 end
 
-function RillInteract(...)
+local slots={}
+function RillInteract(slot,...)
+    local state=slots[slot] or {}
+    pending,currentTicket,currentZone=state.pending,state.ticket,state.zone
     local ok,result=pcall(interact,...)
+    slots[slot]={pending=pending,ticket=currentTicket,zone=currentZone}
     if ok then return result end
     print("Rill interaction: "..tostring(result))
     return "This interaction is not supported yet."

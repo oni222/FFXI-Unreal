@@ -38,6 +38,7 @@ class Player:
     gil: int
     inventory: dict
     equipment: dict
+    weapon_skills: set | None = None
 
     @property
     def title(self):
@@ -65,6 +66,8 @@ def parse(text):
             if not it.slot and it.id==65535: p.gil=it.count
             elif 1<=it.slot<=p.capacity and it.slot not in p.inventory: p.inventory[it.slot]=it
             else: raise ValueError("Invalid inventory slot")
+        elif tag=='WS':
+            p.weapon_skills=set(map(int,parts))
         elif tag=='E' and len(parts)==4:
             dest,bag,index,ident=map(int,parts)
             if dest not in range(16) or dest in p.equipment: raise ValueError("Invalid gear")

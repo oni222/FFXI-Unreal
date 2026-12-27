@@ -50,7 +50,7 @@ def character(account,name,materials=False,white_mage=False,craft=False):
                 VALUES (@id,0,1,768,4),(@id,0,2,505,1),(@id,0,3,505,1),(@id,0,4,505,1);"""
     sql(cmd+"COMMIT;")
 
-def gear_catalog():
+def gear_catalog(folder=server):
     """Expose public item definitions once per launch, without character data."""
     import json
     stats={1:"DEF",2:"HP",5:"MP",8:"STR",9:"DEX",10:"VIT",11:"AGI",12:"INT",
@@ -63,12 +63,12 @@ def gear_catalog():
                     ",".join(map(str,stats))+") ORDER BY itemId,modId").splitlines():
         ident,mod,value=line.split("\t")
         gear.setdefault(ident,[]).append(f"{stats[int(mod)]} {int(value):+d}")
-    temp=server/"rill-gear.tmp"
+    temp=folder/"rill-gear.tmp"
     temp.write_text(json.dumps(gear),encoding="ascii")
-    temp.replace(server/"rill-gear.json")
+    temp.replace(folder/"rill-gear.json")
 
 
-def status_catalog(char):
+def status_catalog(char,folder=server):
     """Read-only login snapshot for the selected local character."""
     import json
     cid=int(char)
@@ -89,20 +89,26 @@ def status_catalog(char):
     data['recipes']=[r.split('\t') for r in sql("SELECT r.ID,b.name,r.Crystal,r.Ingredient1,r.Ingredient2,r.Ingredient3,r.Ingredient4,r.Ingredient5,r.Ingredient6,r.Ingredient7,r.Ingredient8 FROM synth_recipes r JOIN item_basic b ON b.itemid=r.Result ORDER BY b.name,r.ID").splitlines()]
     data['spells']=[line.split('\t') for line in sql(f"SELECT s.`group`,s.name,s.mpCost,s.spellid,s.validTargets FROM char_spells c JOIN spell_list s USING(spellid) WHERE c.charid={cid} ORDER BY s.spellid").splitlines()]
     data['traits']=[line.split('\t') for line in sql("SELECT DISTINCT job,level,name FROM traits WHERE meritid=0 AND job BETWEEN 1 AND 22 ORDER BY level").splitlines()]
-    data['weapons']=[line.split('\t') for line in sql("SELECT type,skilllevel,name,HEX(jobs),main_only FROM weapon_skills WHERE unlock_id=0 AND skilllevel>0 ORDER BY type,skilllevel").splitlines()]
+    data['weapons']=[line.split('\t') for line in sql("SELECT type,skilllevel,name,HEX(jobs),main_only,weaponskillid FROM weapon_skills WHERE unlock_id=0 AND skilllevel>0 ORDER BY type,skilllevel").splitlines()]
     data['merit']=rows('char_exp','merits,limits')
-    temp=server/'rill-status.tmp'
+    temp=folder/'rill-status.tmp'
     temp.write_text(json.dumps(data),encoding='ascii')
-    temp.replace(server/'rill-status.json')
+    temp.replace(folder/'rill-status.json')
 
 
-def admit(account,char):
+def admit(account,char,folder=server):
     if char not in roster(account): raise ValueError("Choose a Hume from this account")
-    gear_catalog()
-    status_catalog(char)
+    folder.mkdir(exist_ok=True)
+    gear_catalog(folder)
+    status_catalog(char,folder)
+    if folder!=server:
+        import shutil
+        for filename in ('rill-dialog.json','rill-npcs.tsv','rill-npcs-100.tsv','rill-npcs-231.tsv'):
+            if (server/filename).exists(): shutil.copyfile(server/filename,folder/filename)
     routes=sql("SELECT fromzone,tozone,tox,toy,toz,rotation FROM zonelines WHERE (fromzone=230 AND tozone IN (100,231)) OR (tozone=230 AND fromzone IN (100,231))")
     if len(routes.splitlines())!=4: raise RuntimeError("Missing AirSkyBoat zone links")
     (server/"rill-zones.tsv").write_text(routes+"\n",encoding="ascii")
+    if folder!=server: (folder/"rill-zones.tsv").write_text(routes+"\n",encoding="ascii")
     token=secrets.token_hex(16)
     sql(f"""CREATE TABLE IF NOT EXISTS rill_training(ticket CHAR(32) PRIMARY KEY, accid INT UNSIGNED, charid INT UNSIGNED, expires DATETIME);
     DELETE FROM rill_training WHERE expires<NOW();
@@ -111,9 +117,12 @@ def admit(account,char):
 
 motions=("","Idle","Walk","Run","Jump")
 class Link:
-    def __init__(self,account,char):
+    def __init__(self,account,char,second=False):
+        self.folder=server/'second' if second else server
+        self.say=0
         self.char=char
-        self.token=admit(account,char)
+        self.token=admit(account,char,self.folder)
+        (self.folder/"rill-say.txt").unlink(missing_ok=True)
         self.frame=secrets.randbelow(100000000)+1
         self.acked=self.frame
         self.last=time.monotonic()
@@ -126,7 +135,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10) [0-9]{5,9}|17719296 11 [0-9]{1,8}))$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[3456]) [0-9]{1,9}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -143,19 +152,29 @@ class Link:
         if not self.sent: self.last=time.monotonic()
         self.sent=time.monotonic()
         self.frame+=1
-        tmp=server/"rill.tmp"
+        tmp=self.folder/"rill.tmp"
         if self.sent>self.deadline: self.request=""
         if self.request:
             try:
-                reply=(server/"rill.reply").read_text().strip().split("\t")
+                reply=(self.folder/"rill.reply").read_text().strip().split("\t")
                 if reply[:2]==self.request.split()[:2] and reply[-1]=='END':
                     self.request=""
             except OSError: pass
-        tmp.write_text(f"{self.token} {self.char} {self.frame} {self.x} {self.y} {self.z} {self.yaw} {self.motion} {self.request}\n")
-        try: tmp.replace(server/"rill.in")
+        payload=self.request
+        if not payload:
+            path=self.folder/'rill-say.txt'
+            try:
+                msg=path.read_text(encoding='utf8')[:120].strip()
+                path.unlink()
+                if msg and msg.isprintable():
+                    self.say+=1
+                    payload=f"0 0 0 0 {self.say} {msg.encode().hex()}"
+            except (OSError,UnicodeError): pass
+        tmp.write_text(f"{self.token} {self.char} {self.frame} {self.x} {self.y} {self.z} {self.yaw} {self.motion} {payload}\n")
+        try: tmp.replace(self.folder/"rill.in")
         except PermissionError: return
         try:
-            cid,frame,x,y,z,yaw,state=(server/"rill.out").read_text().split()
+            cid,frame,x,y,z,yaw,state=(self.folder/"rill.out").read_text().split()
             if int(cid)==self.char and self.acked<int(frame)<=self.frame:
                 self.acked=int(frame)
                 self.last=self.sent
@@ -167,9 +186,14 @@ class Link:
         if self.sent-self.last>90: raise TimeoutError("No response from xi_map. Check the server log.")
 
     def close(self):
-        for name in ("rill.in","rill.tmp"):
-            (server/name).unlink(missing_ok=True)
         sql(f"DELETE FROM rill_training WHERE ticket='{self.token}'")
+        for name in ("rill.in","rill.tmp"):
+            for retry in range(20):
+                try:
+                    (self.folder/name).unlink(missing_ok=True)
+                    break
+                except PermissionError:
+                    time.sleep(.05)
 
 def play(editor,project,account,char,test=False):
     if not (server/"rill-dialog.json").exists():
@@ -185,10 +209,12 @@ def play(editor,project,account,char,test=False):
     if route_test and "--reference" in sys.argv:
         args=[a for a in args if not a.startswith(('-ResX=','-ResY='))]
         args.extend(['-ResX=2560','-ResY=1440','-ForceRes','-RillReferenceTest'])
+    if route_test and "--field" in sys.argv: args.append("-RillFieldTest")
     if route_test and "--kit" in sys.argv: args.append("-RillKitTest")
     if route_test and "--armed" in sys.argv: args.append("-RillArmedTest")
     if route_test and "--fight" in sys.argv: args.append("-RillFightTest")
     if route_test and "--gear" in sys.argv: args.append("-RillGearTest")
+    field_clips=[]
     travelled=False
     start=time.monotonic()
     displayed=False
@@ -197,8 +223,10 @@ def play(editor,project,account,char,test=False):
             try:
                 for line in game.stdout:
                     if route_test:
+                        if 'LogPython: Error' in line: raise RuntimeError(line.strip())
+                        if 'LogPython: RillField ' in line: field_clips.append(line.split()[-1])
                         if 'RouteTest complete' in line: travelled=True
-                        if 'RillPanel ' in line or 'RillGear ' in line or 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
+                        if 'RillField ' in line or 'RillPanel ' in line or 'RillGear ' in line or 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
                         if time.monotonic()-start>180: raise TimeoutError("Route test timed out")
                     if dialogue_test and "LogPython: RillDisplayed 17719298 582" in line: displayed=True
                     if test and ("LogPython: Error" in line or "RillTalk " in line): print(line.strip())
@@ -207,6 +235,8 @@ def play(editor,project,account,char,test=False):
             except BaseException:
                 game.terminate()
                 raise
+        if '--field' in sys.argv:
+            assert len(field_clips)==6 and [v[-1] for v in field_clips]==list('012012'),field_clips
         if game.returncode or not link.actions: raise RuntimeError(f"Unreal exited with {game.returncode} after {len(link.actions)} movement states")
         if dialogue_test and not displayed: raise RuntimeError("Missing guard dialogue")
         if route_test and not travelled: raise RuntimeError("Route not completed")

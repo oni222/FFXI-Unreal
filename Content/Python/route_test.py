@@ -14,6 +14,12 @@ class RouteTest:
             if 'RillArmedTest' in u.SystemLibrary.get_command_line(): self.plan.insert(0,(230,'gear'))
         if 'RillGearTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,'gear'),(230,100),(100,230),(230,'verify'),(230,0)]
+        if 'RillFieldTest' in u.SystemLibrary.get_command_line():
+            self.plan=[(230,100),(100,'field'),(100,230),(230,0)]
+            self.field_steps=['M','Down','Down','Enter','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot',
+                              'M','Down','Down','Down','Down','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot','shot','shot']
+        if 'RillPairTest' in u.SystemLibrary.get_command_line():
+            self.plan=[(230,'pair')]
         self.start=time.monotonic()
         self.ready=self.start+1
         self.key=None
@@ -35,6 +41,65 @@ class RouteTest:
         pawn=u.GameplayStatics.get_player_pawn(c.world,0)
         if not pawn: return
         loc=pawn.get_actor_location()
+        if target=='pair':
+            m=c.menu
+            peer=m.peer
+            second=peer.folder.name=='second'
+            self.ready=now+.35
+            if self.step==0:
+                loc.x=150 if second else -150
+                pawn.set_actor_location(loc,False,True)
+                self.step=1
+                return
+            if not peer.name or not peer.can_trade or m.pending: return
+            if self.step==1:
+                peer.say('Hi there')
+                self.step=2
+                self.ready=now+1
+                return
+            if self.step==2:
+                if not peer.heard:
+                    peer.say('Hi there')
+                    return
+                m.switch('Trade',u.GameplayStatics.get_player_controller(c.world,0))
+                self.step=3
+                return
+            if self.step==3:
+                items=[it for it in m.player.inventory.values() if m.player.worn(it) is None]
+                m.index=2+next(i for i,it in enumerate(items) if it.id==(688 if second else 4098))
+                self.step=4
+            elif self.step==4:
+                if not peer.offers[0] or not peer.offers[3]: return
+                u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                m.index=0
+                self.step=5
+                self.ready=now+1
+                return
+            elif self.step==5: self.step=6
+            elif self.step==6:
+                if peer.state=='Completed':
+                    u.log('PairTest complete')
+                    self.step=7
+                    self.ready=now+2
+                return
+            elif self.step==7:
+                u.SystemLibrary.execute_console_command(c.world,'quit')
+                return
+            self.key='Enter'
+            u.SystemLibrary.execute_console_command(c.world,'Input.+key Enter')
+            return
+        if target=='field':
+            if not c.combat or c.menu.pending: return
+            if not self.field_steps:
+                self.plan.pop(0)
+                return
+            cmd=self.field_steps.pop(0)
+            if cmd=='shot': u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+            else:
+                self.key=cmd
+                u.SystemLibrary.execute_console_command(c.world,'Input.+key '+cmd)
+            self.ready=now+.55
+            return
         if target in ('gear','verify'):
             menu=c.menu
             p=menu.player

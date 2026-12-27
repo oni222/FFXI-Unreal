@@ -23,6 +23,7 @@ class City:
         self.enemies={}
         self.blends={}
         self.ground={}
+        self.peer_dress=None
         self.clock=0
         self.combat=None
         from character_menu import Menu
@@ -60,6 +61,10 @@ class City:
         enemy=self.enemies.get(key)
         model=self.fixed.get(enemy[3]) if enemy else self.models[key]
         if not model: return False
+        if key==-1 and model not in self.assets:
+            self.assets[model]=(u.load_asset('/Game/HumePolished/HumeSmooth'),
+                u.load_asset('/Game/HumePolished/Actions/A_Idle_idl0'),
+                {'wlk0':u.load_asset('/Game/Player/A_Walk'),'run0':u.load_asset('/Game/Player/A_Run')})
         if model not in self.assets:
             base='/Game/Residents/'+model+'/'+model
             mesh=u.load_asset(base)
@@ -89,6 +94,16 @@ class City:
             self.appearance[i]=model
             self.assigned[i]=key
             self.used.pop(i,None)
+        if key==-1:
+            peer=self.menu.peer
+            folder=peer.folder.parent if peer.folder.name=='second' else peer.folder/'second'
+            try:
+                who,gear=json.loads((folder/'rill-look.json').read_text())
+                if who==peer.name:
+                    keys,_=self.wardrobe.look({int(k):v for k,v in gear.items()})
+                    if self.peer_dress!=(c,keys) and self.wardrobe.dress(c,keys):
+                        self.peer_dress=(c,keys)
+            except (OSError,ValueError,TypeError,AttributeError): pass
         if self.used.get(i)!=motion:
             c.play_animation(motion,motion!=clips.get('at00'))
             self.used[i]=motion
@@ -107,7 +122,7 @@ class City:
             self.blends.clear()
         if self.slots and self.talk:
             menu_open=self.menu.tick(self)
-            self.wardrobe.update(self.world,self.menu.player)
+            self.wardrobe.update(self.world,self.menu.player,self.menu.peer.folder)
             if menu_open or not self.talk.target:
                 u.RillLogin.message_line(0,chr(10).join(self.menu.navigation.history))
             if not menu_open:
@@ -142,9 +157,17 @@ class City:
         except FileNotFoundError: rows={}
         except (OSError,ValueError): return
         try:
-            self.enemies=read_mobs(self.path.with_name(f'rill-mobs-{self.travel.zone}.tsv'),self.travel.zone) if self.travel.zone!=230 else {}
+            self.enemies=read_mobs((self.path.parent.parent if self.path.parent.name=='second' else self.path.parent)/f'rill-mobs-{self.travel.zone}.tsv',self.travel.zone) if self.travel.zone!=230 else {}
         except (OSError,ValueError): return
         rows.update({k:m[:3] for k,m in self.enemies.items() if m[3] in self.fixed})
+        peer=self.menu.peer
+        if peer.name:
+            x,y,z,_=peer.position
+            pos=(x*100,y*100,-z*100-89)
+            prev=self.locations.get(-1,pos)
+            if math.dist(prev,pos)>1: peer.yaw=math.degrees(math.atan2(pos[1]-prev[1],pos[0]-prev[0]))
+            self.models[-1]='PeerHume'
+            rows[-1]=(peer.name,pos,getattr(peer,'yaw',0))
         nearby=[]
         self.landmarks=[(key,rows[key][0],rows[key][1]) for key in (17719328,17719386,17723397,17187490) if key in rows]
         for key,(name,(x,y,z),yaw) in rows.items():
@@ -153,19 +176,22 @@ class City:
                 nearby.append((dist,key,name,x,y,z,yaw))
         nearby.sort()
         self.radar=nearby
-        if self.talk: self.talk.near={r[1]:r[2] for r in nearby[:32] if r[0]<=600**2 and (self.travel.zone==230 or r[1] in (17723397,17187490))}
-        ids=[r[1] for r in nearby[:32]]
+        if self.talk: self.talk.near={r[1]:r[2] for r in nearby[:32] if r[1]!=-1 and r[0]<=600**2 and (self.travel.zone==230 or r[1] in (17723397,17187490))}
+        # Reserve one actor for the second player so wardrobe followers
+        # cannot be reused as part of an NPC after the player leaves.
+        ids=[r[1] for r in nearby if r[1]!=-1][:31]
+        if peer.name: ids.append(-1)
         if self.previous!=ids:
             u.log("City NPCs nearby "+str(len(ids))+" "+str([r[2] for r in nearby[:3]]))
             self.previous=ids
         # Keep the same component and animation time when distance ordering changes.
-        by_id={row[1]:row for row in nearby[:32]}
+        by_id={row[1]:row for row in nearby if row[1] in ids}
         occupied={i:k for i,k in self.assigned.items() if k in by_id}
-        remaining=iter(k for k in ids if k not in occupied.values())
+        remaining=iter(k for k in ids if k!=-1 and k not in occupied.values())
         for i in range(32):
             body=self.slots['Body'+str(i)]
             label=self.slots['Name'+str(i)]
-            key=occupied.get(i) if i in occupied else next(remaining,None)
+            key=(-1 if peer.name else None) if i==31 else occupied.get(i) if i in occupied else next(remaining,None)
             if key is None:
                 self.blends.pop(i,None)
                 self.assigned.pop(i,None)
@@ -187,7 +213,7 @@ class City:
             if enemy:
                 height=max(75,min(520,body.get_actor_bounds(False)[1].z*2+32))
             if not same: self.blends.pop(i,None)
-            if same and enemy:
+            if same and (enemy or key==-1):
                 pos=body.get_actor_location()
                 origin=pos.x,pos.y,pos.z
                 if 1<math.dist(origin,goal)<600:
