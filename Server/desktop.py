@@ -22,7 +22,13 @@ class Session:
         self.choices = {}
         self.page = 0
 
+    remote=None
     def request(self, action, *fields):
+        if self.remote:
+            result=self.remote.call(action,*fields)
+            self.page=result[0]
+            self.link=self.remote if self.page==6 else None
+            return result
         if self.link and action=="logout":
             link,self.link=self.link,None
             link.close()
@@ -65,8 +71,8 @@ class Session:
                 ready = False
                 while True:
                     if not ready:
-                        ready = startup.wait() == 0
-                        if ready and not (server/"rill-dialog.json").exists():
+                        ready = startup is None or startup.wait() == 0
+                        if ready and not self.remote and not (server/"rill-dialog.json").exists():
                             import runpy
                             runpy.run_path(str(root/"Server/dialog.py"))
                         result = [0, "", []] if ready else [5, "Server startup failed. Check the local server logs.", []]
@@ -95,7 +101,9 @@ def start_server():
 def launch(editor):
     import contextlib
     with contextlib.ExitStack() as locks:
-        for folder in (server,server/'second'):
+        alias=os.getenv('RILL_SSH_HOST')
+        folders=(server/'remote'/'second',) if alias else (server,server/'second')
+        for folder in folders:
             folder.mkdir(exist_ok=True)
             lock=locks.enter_context((folder/"rill.lock").open("a+b"))
             try:
@@ -107,7 +115,13 @@ def launch(editor):
         address = r'\\.\pipe\Rill-' + secrets.token_hex(16)
         key = secrets.token_bytes(32)
         with Listener(address, family="AF_PIPE", authkey=key) as listener:
-            startup = start_server()
+            if alias:
+                from remote import Stream
+                session.remote=Stream(folder,alias)
+                locks.callback(session.remote.close)
+                startup=None
+            else:
+                startup = start_server()
             worker = threading.Thread(target=session.serve, args=(listener, startup), daemon=True)
             worker.start()
             args = [editor, root/"Rill.uproject", "/Game/Sandy/SouthernSanDoria", "-game",
@@ -129,7 +143,7 @@ def launch(editor):
                 if game.returncode:
                     raise RuntimeError("Unreal closed unexpectedly. Check Saved/Logs/Rill.log.")
             finally:
-                if session.link:
+                if session.link and not session.remote:
                     session.link.close()
 
 

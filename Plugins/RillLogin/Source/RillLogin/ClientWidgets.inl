@@ -1,5 +1,7 @@
     static TWeakObjectPtr<APawn> Player;
-    static FString PlayerName;
+    static FString PlayerName,EffectClip;
+    static double EffectStart=0;
+    static float EffectDuration=0;
     static TArray<TWeakObjectPtr<UTextRenderComponent>> Labels;
     static const TArray<FSlateBrush>& ClientGlyphs()
     {
@@ -89,6 +91,32 @@
                 {
                     int Width=0,Height=0;
                     PC->GetViewportSize(Width,Height);
+                    const float Age=float(FPlatformTime::Seconds()-EffectStart);
+                    if(Width && Height && Age<EffectDuration)
+                    {
+                        const float T=Age/EffectDuration;
+                        const bool Craft=EffectClip.StartsWith(TEXT("BattleField_s"));
+                        const bool Burst=EffectClip.EndsWith(TEXT("2"));
+                        const FLinearColor Hue=EffectClip.Contains(TEXT("_sf"))?FLinearColor(1,.18,.04):
+                            Craft?FLinearColor(1,.68,.12):EffectClip.Contains(TEXT("_mb"))?FLinearColor(.55,.2,1):FLinearColor(.32,.92,1);
+                        auto* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
+                        FVector Base=Player->GetActorLocation();
+                        if(Craft) Base+=Player->GetActorForwardVector()*46;
+                        for(int J=0;J<28;++J)
+                        {
+                            float U=FMath::Frac(T+J*.618f);
+                            float A=J*2.4f+T*3;
+                            float R=Burst?T*98:(Craft?22:57)*(1-U*.65f);
+                            FVector2D Screen;
+                            FVector W=Base+FVector(R*FMath::Cos(A),R*FMath::Sin(A),Craft?-42+U*58:-80+U*175);
+                            if(!PC->ProjectWorldLocationToScreen(W,Screen)) continue;
+                            FVector2f P(Screen.X*Size.X/Width,Screen.Y*Size.Y/Height);
+                            float K=FMath::Sin(PI*U)*FMath::Sin(PI*T);
+                            float D=1+K*5;
+                            Draw(Brush,P-FVector2f(D,.6f),FVector2f(D*2,1.2f),Hue.CopyWithNewOpacity(K),0);
+                            Draw(Brush,P-FVector2f(.6f,D),FVector2f(1.2f,D*2),Hue.CopyWithNewOpacity(K),0);
+                        }
+                    }
                     auto Nameplate=[&](FVector World,const FString& Name,FLinearColor Color,bool Self){
                         FVector2D Screen;
                         if(!Width || !Height || !PC->ProjectWorldLocationToScreen(World,Screen)) return;
@@ -99,7 +127,12 @@
                         const auto& Glyphs=ClientGlyphs();
                         for(TCHAR Ch:Name)
                         {
-                            if(Ch>32 && Ch<=126) Draw(&Glyphs[Ch-32],Pos,FVector2f(Step*1.18f,20*Scale),Color,0);
+                            if(Ch>32 && Ch<=126)
+                            {
+                                const FVector2f Cell(Step*1.18f,20*Scale);
+                                Draw(&Glyphs[Ch-32],Pos+FVector2f(1,1),Cell,FLinearColor::Black,0);
+                                Draw(&Glyphs[Ch-32],Pos,Cell,Color,1);
+                            }
                             Pos.X+=Step;
                         }
                     };

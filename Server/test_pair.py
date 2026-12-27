@@ -16,7 +16,11 @@ def paired_game(link,editor,project):
                 if "PairTest complete" in line: completed=True
                 if time.monotonic()-start>140 or "LogPython: Error" in line: raise RuntimeError("Paired route failed")
                 link.update(line)
-            assert completed
+            assert completed,game.returncode
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            raise
         finally:
             if game.poll() is None: game.terminate()
 
@@ -45,13 +49,28 @@ def run():
             aid=auth(name,pwd)
             users.append((name,aid))
             character(aid,"Test"+"".join(secrets.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(9)),craft=True,white_mage=(i==0))
-            link=Link(aid,max(roster(aid)),bool(i))
+            if i and '--stream' in sys.argv:
+                from remote import Stream
+                from pathlib import Path
+                folder=server/'qa-stream'/'second'
+                folder.mkdir(exist_ok=True,parents=True)
+                link=Stream(folder,'localhost',[str(Path(__file__).resolve().parents[1]/'Rill-Seat.cmd')])
+                assert link.call('login',name,pwd)[0]==2
+                assert link.call('0')[0]==6
+                link.char=max(roster(aid))
+                link.x=link.y=link.z=0
+                def send(remote=link):
+                    remote.update(f"LogBlueprintUserMessages: RillPos X={remote.x} Y={remote.y} Z={remote.z}")
+                    remote.update("LogBlueprintUserMessages: RillRot P=0 Y=0 R=0")
+                link.send=send
+            else:
+                link=Link(aid,max(roster(aid)),bool(i))
             if i: sql(f"UPDATE char_stats SET hp=1 WHERE charid={link.char}")
             links.append(link)
             link.seq=secrets.randbelow(10000000)
-        if len(sys.argv)==3:
+        if len([a for a in sys.argv if a!='--stream'])==3:
             with ThreadPoolExecutor(2) as pool:
-                list(pool.map(lambda link: paired_game(link,*sys.argv[1:]),links))
+                list(pool.map(lambda link: paired_game(link,*sys.argv[1:3]),links))
             for link,item in zip(links,[688,4098]):
                 assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid={item}")=="2"
             return

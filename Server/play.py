@@ -85,6 +85,12 @@ def status_catalog(char,folder=server):
     data.update(journal(server/'scripts',*(bytes.fromhex(s[1:]) for s in logs.strip().split())))
     extra=rows('char_points','guild_fishing,guild_woodworking,guild_smithing,guild_goldsmithing,guild_weaving,guild_leathercraft,guild_bonecraft,guild_alchemy,guild_cooking,allied_notes,bayld')
     data['extra']=extra[0] if extra else []
+    data['jobpoints']=rows('char_job_points','jobid,capacity_points,job_points,job_points_spent')
+    data['unity']=rows('char_points','unity_accolades')
+    data['bazaar']=[
+        list(map(int,line.split())) for line in sql(f"SELECT itemid,quantity,bazaar FROM char_inventory WHERE charid={cid} AND location=0 AND bazaar>0 ORDER BY slot").splitlines() if line.strip()]
+    # AirSkyBoat stores the linkshell ID in the first four bytes of item extras.
+    data['shells']=[line.split(chr(9)) for line in sql(f"SELECT DISTINCT l.name,l.broken FROM char_inventory i JOIN linkshells l ON l.linkshellid=CONV(HEX(REVERSE(LEFT(i.extra,4))),16,10) WHERE i.charid={cid} AND i.itemid IN (513,514,515) ORDER BY l.name").splitlines() if line.strip()]
     data['abilities']=[line.split('\t') for line in sql("SELECT job,level,name,recastTime,abilityId,validTarget FROM abilities WHERE job BETWEEN 1 AND 22 AND addType=0 ORDER BY level,abilityId").splitlines()]
     data['recipes']=[r.split('\t') for r in sql("SELECT r.ID,b.name,r.Crystal,r.Ingredient1,r.Ingredient2,r.Ingredient3,r.Ingredient4,r.Ingredient5,r.Ingredient6,r.Ingredient7,r.Ingredient8 FROM synth_recipes r JOIN item_basic b ON b.itemid=r.Result ORDER BY b.name,r.ID").splitlines()]
     data['spells']=[line.split('\t') for line in sql(f"SELECT s.`group`,s.name,s.mpCost,s.spellid,s.validTargets FROM char_spells c JOIN spell_list s USING(spellid) WHERE c.charid={cid} ORDER BY s.spellid").splitlines()]

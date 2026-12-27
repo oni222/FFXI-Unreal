@@ -5,7 +5,7 @@ from city_travel import names
 
 # 32 pixels per grid square. Town squares span 40 world units and field
 # squares span 160. Origins align the gates, guild entrances and outpost.
-PROJECTION={230:(288,272,.8),231:(304,304,.8),100:(310,248,.2)}
+PROJECTION={230:(288,272,.8),231:(304,304,.8),100:(310.5,248.5,.2)}
 OPTIONS=['Markers','Wide Scan','Change Map']
 
 def project(zone,x,y):
@@ -34,6 +34,8 @@ class Navigation:
         self.next=c.clock+.09
         zone=c.travel.zone
         if self.last_zone!=zone:
+            self.page=zone
+            self.scan=False
             self.last_zone=zone
             self.history.append('=== Area: '+names[zone]+' ===')
             self.history=self.history[-5:]
@@ -61,7 +63,7 @@ class Navigation:
                     if menu.index==1: self.scan=not self.scan
                     elif zone in self.pin: del self.pin[zone]
                     else: self.pin[zone]=(x,y)
-            helptext=names[self.page]+'    '+(['Remove marker' if zone in self.pin else 'Mark current position','Hide scan' if self.scan else 'Show nearby actors','Change map'][menu.index] if self.page==zone or menu.index==2 else 'Return to the current zone to use this option.')
+            helptext=names[self.page]+('   ('+grid(x,y)+')' if self.page==zone else '')+'    '+(['Remove marker' if zone in self.pin else 'Mark current position','Hide scan' if self.scan else 'Show nearby actors','Change map'][menu.index] if self.page==zone or menu.index==2 else 'Return to the current zone to use this option.')
             panel=('Map','Map',OPTIONS,menu.index,[],'','',helptext,[],[],[],-1)
             if menu.view!=panel:
                 u.RillLogin.character_panel(*panel)
@@ -82,6 +84,7 @@ class Navigation:
         mins=int((time.time()-1009810800)*25/60)%1440
         clock=f'{mins//60:02}:{mins%60:02} ({grid(x,y)})'
         if menu.tab=='Target' or (not opened and not menu.settings['Compass']): clock=''
+        if opened: clock=''
         zoom=(.999,1.,2.)[self.zoom] if opened else 0.
         center=(x,y) if self.zoom and self.page==zone else (256,256)
-        u.RillLogin.navigate(self.page,zoom,u.Vector2D(*center),points,('Map   ' if opened else '')+clock,yaw)
+        u.RillLogin.navigate(self.page,zoom,u.Vector2D(*center),points,clock,yaw)

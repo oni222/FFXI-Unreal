@@ -6,7 +6,7 @@ SIZE=10
 GRID=[0,1,2,3,4,9,11,12,5,6,13,14,15,10,7,8]
 PAGES=['Status|Equipment|Magic|Items|Synthesis|Abilities|Party|Trade|Search|Linkshell|Region Info|Mog House'.split('|'),
        'Missions|Quests|Key Items|View House|Bazaar|Macros|Config|Help Desk|Current Time|Communication|Shut Down|Log Out'.split('|')]
-SUB={'Party':['Invite','Accept','Leave','Decline'],
+SUB={'Linkshell':['Shells'],'Bazaar':['Items for Sale'],'Party':['Invite','Accept','Leave','Decline'],
      'Help Desk':['Controls','Communication','Battle','Synthesis Help'],
      'Search':['Nearby','Area'],
      'Macros':['F6','F7','F8','F9'],
@@ -282,6 +282,24 @@ class Menu:
             self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%pages if key in ('Right','Left') else self.storage_page if not key else 0
             start=self.storage_page*10
             info=[f'{chosen}     {self.storage_page+1}/{pages}',*(contents[start:start+10] or ['Empty'])]
+        if chosen=='Job Points':
+            cp,jp,spent=next((r[1:] for r in snapshot.get('jobpoints',[]) if r[0]==p.job),(0,0,0))
+            info=[JOBS[p.job],f'Capacity Points   {cp}',f'Job Points   {jp}',f'Spent   {spent}']
+        if chosen=='Unity':
+            info=['Unity Accolades   '+str((snapshot.get('unity') or [[0]])[0][0])]
+        if chosen=='Master Levels':
+            info=['Master levels unavailable','on this server.']
+        if chosen=='Linkshell': helptext='View your linkshells.'
+        if chosen=='Bazaar': helptext='Review items listed for sale.'
+        if self.tab in ('Linkshell','Bazaar'):
+            if self.tab=='Linkshell':
+                lines=[shell+('   Broken' if broken=='1' else '') for shell,broken in snapshot.get('shells',[])]
+            else:
+                lines=[f'{name(str(item))} x{qty}   {price:,} gil each' for item,qty,price in snapshot.get('bazaar',[])]
+            pages=max(1,(len(lines)+9)//10)
+            self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%pages
+            first=self.storage_page*10
+            info=[f'{chosen}   {self.storage_page+1}/{pages}',*(lines[first:first+10] or ['None'])]
         if info and chosen!='Profile': helptext=chosen+'   /   Saved at login'
         if self.tab=='Party':
             info=[p.name,f'HP   {p.vitals[0]} / {p.vitals[1]}']
@@ -618,9 +636,11 @@ class Menu:
         if self.pending: helptext='Waiting for server...'
         elif self.confirm: helptext=info[0]+'   Enter to confirm, Q to cancel.'
         elif self.until>now: helptext=self.notice
-        view=(sidebar(p,False),'Equipment' if self.tab=='Equipment' else 'Items',[text for _,text in shown],
+        title=sidebar(p,False) if self.tab=='Equipment' else f'{len(p.inventory)}/{p.capacity}'
+        quantities=[str(p.inventory[k].count) if k and p.inventory[k].count>1 else '' for k,_ in shown]
+        view=(title,'Equipment' if self.tab=='Equipment' else 'Items',[name(str(p.inventory[k].id)) if self.tab=='Inventory' else text for k,text in shown],
               -1 if grid else self.index-start,info,footer,action if not self.pending else '',helptext,ids,worn,
-              [SLOTS[i][:4] for i in GRID],focus)
+              [SLOTS[i][:4] for i in GRID] if self.tab=='Equipment' else quantities,focus)
         if self.view!=view:
             u.RillLogin.character_panel(*view)
             self.view=view
