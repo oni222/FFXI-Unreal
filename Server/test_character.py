@@ -139,9 +139,12 @@ class MenuTest(unittest.TestCase):
             feed=Path(tmp)/'rill-market.tsv'
             def offer(quote,cost):
                 feed.write_text(f'9\n1 1 {quote} 688 2 {cost}\nEND\n')
+            m.peer.tax=2000
             offer(30,7)
             show(m,c,None,p,'Enter')
             self.assertTrue(m.confirm)
+            self.assertIn('Tax (20%)   2',m.view[4])
+            self.assertIn('Total   16 gil',m.view[4])
             offer(31,8)
             show(m,c,None,p,'Enter')
             self.assertFalse(m.confirm)
@@ -160,7 +163,11 @@ class MenuTest(unittest.TestCase):
         from types import SimpleNamespace
         with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
             import unreal
-            from client_navigation import project,grid
+            from client_navigation import project,grid,radar_offset
+            from math import pi
+            self.assertEqual(radar_offset(0,780,0),(-10,0))
+            self.assertAlmostEqual(radar_offset(780,0,pi/2)[0],10)
+            self.assertAlmostEqual(radar_offset(0,780,pi/2)[1],-5)
             from character_menu import u as unreal
             from client_storage import read_storage,Storage
             from character_menu import Menu

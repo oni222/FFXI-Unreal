@@ -60,7 +60,7 @@ namespace RillUI
     static TSharedRef<SWidget> Window(TSharedRef<SWidget> Contents,FMargin Padding)
     {
         auto Frame=SNew(SOverlay);
-        Frame->AddSlot()[SNew(SBorder).BorderImage(Paper()).BorderBackgroundColor(FLinearColor(.58,.56,.88,.86)).Padding(Padding)[Contents]];
+        Frame->AddSlot()[SNew(SBorder).BorderImage(Paper()).BorderBackgroundColor(FLinearColor(.51,.49,.83,.77)).Padding(Padding)[Contents]];
         for(int I=0;I<2;++I)
         {
             Frame->AddSlot().VAlign(I?VAlign_Bottom:VAlign_Top).Padding(3,0)
@@ -308,9 +308,10 @@ void URillLogin::Dismiss()
 
 void URillLogin::FieldEffect(const FString& Clip,float Seconds)
 {
+    if(Clip!=RillUI::EffectClip || Seconds>RillUI::EffectRemaining)
+        RillUI::EffectDuration=Seconds;
     RillUI::EffectClip=Clip;
-    RillUI::EffectStart=FPlatformTime::Seconds();
-    RillUI::EffectDuration=Seconds;
+    RillUI::EffectRemaining=Seconds;
 }
 
 void URillLogin::Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FVector>& Points,const FString& Clock,float Yaw)
@@ -328,12 +329,12 @@ void URillLogin::Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FV
         if(NavigationFrame) View->RemoveViewportWidgetContent(NavigationFrame.ToSharedRef());
         auto Frame=SNew(SOverlay);
         Frame->AddSlot()[SAssignNew(Navigation,SNavigation)];
-        Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(26,0,0,151)[Label(Clock,10,Pale)];
+        Frame->AddSlot().HAlign(HAlign_Left).VAlign(Zoom>0?VAlign_Top:VAlign_Bottom).Padding(Zoom>0?16:26,Zoom>0?48:0,0,Zoom>0?0:151)[Label(Clock,10,Pale)];
         if(Zoom==0 && !Clock.IsEmpty())
         {
             for(int I=0;I<4;++I)
             {
-                float Angle=FMath::DegreesToRadians(I*90.f-Yaw);
+                float Angle=FMath::DegreesToRadians(Yaw-I*90.f);
                 Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom)
                     .Padding(82+44*FMath::Sin(Angle),0,0,185+20*FMath::Cos(Angle))
                     [Label(FString::Chr(TEXT("ENWS")[I]),10,I==1?FLinearColor(1,.3,.3):Pale)];
@@ -343,7 +344,7 @@ void URillLogin::Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FV
         Frame->SetVisibility(EVisibility::HitTestInvisible);
         View->AddViewportWidgetContent(Frame,170);
     }
-    Navigation->ShowDial=!Clock.IsEmpty();
+    Navigation->ShowDial=Zoom==0 && !Clock.IsEmpty();
     Navigation->Zone=Zone;
     Navigation->Zoom=Zoom;
     Navigation->Center=FVector2f(Center);
@@ -466,7 +467,7 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
             +SHorizontalBox::Slot().AutoWidth()[Label(Count,10,Pale)],16,16,112);
     }
     else if (Heading!=TEXT("Status"))
-        Panel(Label(Heading==TEXT("Commands")&&Rows.IsValidIndex(Selected)?Rows[Selected]:Target?TEXT("Commands"):Storage?Title:Heading,12,Pale,true),16,16,112);
+        Panel(Label(Target?TEXT("Commands"):Heading,12,Pale,true),16,16,112);
     if (Gear || Heading==TEXT("Status"))
         Panel(Label(Title,10,Pale),16,Gear?48:16,112);
     if (Commands)
@@ -482,7 +483,8 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                 Buttons->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(17)
                     [SNew(SHorizontalBox)
                     +SHorizontalBox::Slot().AutoWidth()[Arrow(Active)]
-                    +SHorizontalBox::Slot().FillWidth(1)[SNew(SButton).ButtonStyle(FCoreStyle::Get(), "NoBorder").ContentPadding(0)
+                    +SHorizontalBox::Slot().AutoWidth()[Icon(Ids.IsValidIndex(i)?Ids[i]:0,Ids.IsValidIndex(i)?16:0)]
+                    +SHorizontalBox::Slot().FillWidth(1)[SNew(SButton).ButtonStyle(Controls(true,Active)).ContentPadding(FMargin(2,0))
                         .OnClicked_Lambda([i](){return Submit(FString::Printf(TEXT("cmd%d"),i));})
                         [Label(Rows[i],11,Active?Gold:FLinearColor::White)]]]];
                 continue;
@@ -495,8 +497,8 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                     .OnClicked_Lambda([i](){return Submit(FString::Printf(TEXT("cmd%d"),i));})
                     [Label(Rows[i],Rows[i].Len()>11?8:10,Active?Gold:FLinearColor::White,true)]]]];
         }
-        if(Heading==TEXT("Bazaar")) Panel(Buttons,16,48,184);
-        else if(ActionList) Panel(Buttons,16,151,190,false,true);
+        if(Heading==TEXT("Bazaar")) Panel(SNew(SBox).MinDesiredHeight(181)[Buttons],16,48,184);
+        else if(ActionList) Panel(SNew(SBox).MinDesiredHeight(190)[Buttons],16,151,182,false,true);
         else if(Target) Panel(Buttons,16,151,112,false,true);
         else Panel(Buttons,16,48,112,true);
         if(Heading==TEXT("Status") && Info.Num()>8 && Selected>=1 && Selected<=5)

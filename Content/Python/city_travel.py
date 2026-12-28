@@ -78,6 +78,8 @@ class Travel:
                     talk.near={}
                     talk.target=None
                     world=city.world
+                    u.RillLogin.field_effect('',0.)
+                    city.combat=None
                     city.world=None
                     u.GameplayStatics.open_level(world,'/Game/'+maps[self.zone])
                     return True

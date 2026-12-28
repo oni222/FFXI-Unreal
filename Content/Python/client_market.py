@@ -103,7 +103,7 @@ def show(menu,city,pc,p,key):
     first=menu.index//10*10
     if menu.pending: helptext='Waiting for server...'
     elif city.clock<menu.until: helptext=menu.notice
-    panel=(title,'Bazaar',[r[0] for r in rows[first:first+10]],menu.index-first,info,'','select',helptext,[],[],[],-1)
+    panel=(title,'Bazaar',[r[0] for r in rows[first:first+10]],menu.index-first,info,'','select',helptext,[r[1] for r in rows[first:first+10]],[],[],-1)
     if panel!=menu.view:
         u.RillLogin.character_panel(*panel)
         menu.view=panel

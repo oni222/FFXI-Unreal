@@ -336,8 +336,8 @@ class Menu:
         if self.tab=='Search':
             from city_travel import names
             info=[names[c.travel.zone],p.title]
-            if self.peer.name: info.append(self.peer.name)
-            if self.index: info.extend([f'{r[2]}   {r[0]**.5/100:.0f} m' for r in c.radar if r[1]!=-1][:8])
+            info.extend([f'{r[2]}   {r[0]**.5/100:.0f} m' for r in c.radar
+                         if self.index or (r[1]<0 and r[0]<=2000**2)][:8])
             helptext='Players within Say range.' if not self.index else 'Nearby players, residents and enemies.'
         if self.tab=='Macros':
             j=self.index

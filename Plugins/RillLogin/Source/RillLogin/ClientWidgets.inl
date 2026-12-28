@@ -1,6 +1,6 @@
     static TWeakObjectPtr<APawn> Player;
     static FString PlayerName,EffectClip;
-    static double EffectStart=0;
+    static float EffectRemaining=0;
     static float EffectDuration=0;
     static TArray<TWeakObjectPtr<UTextRenderComponent>> Labels;
     static const TArray<FSlateBrush>& ClientGlyphs(bool Menu=false)
@@ -34,8 +34,8 @@
         {
             Value=MoveTemp(In);
             Tint=Color;
-            Advance=Size*.78f;
-            Height=Size*1.36f;
+            Advance=Size*.76f;
+            Height=Size*1.34f;
             int N=0,Max=0,Lines=1;
             for(TCHAR Ch:Value)
             {
@@ -56,8 +56,11 @@
                 if(Ch=='\n'){X=0;Y+=Height;continue;}
                 if(Ch>32 && Ch<=126)
                 {
-                    auto G=Geo.ToPaintGeometry(FVector2f(Step*1.15f,Height),FSlateLayoutTransform(FVector2f(X,Y)));
-                    FSlateDrawElement::MakeBox(Out,Layer,G,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
+                    auto G=Geo.ToPaintGeometry(FVector2f(Step*1.12f,Height),FSlateLayoutTransform(FVector2f(X,Y)));
+                    const auto Shadow=Geo.ToPaintGeometry(FVector2f(Step*1.12f,Height),FSlateLayoutTransform(FVector2f(X+.72f,Y+.84f)));
+                    FSlateDrawElement::MakeBox(Out,Layer,Shadow,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
+                        FLinearColor(0,0,.025f,.82f)*Style.GetColorAndOpacityTint());
+                    FSlateDrawElement::MakeBox(Out,Layer+1,G,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
                         Tint*Style.GetColorAndOpacityTint());
                 }
                 X+=Step;
@@ -84,6 +87,16 @@
             auto Draw=[&](const FSlateBrush* B,FVector2f P,FVector2f S,FLinearColor C,int L){
                 FSlateDrawElement::MakeBox(Out,Layer+L,Geo.ToPaintGeometry(S,FSlateLayoutTransform(P)),B,ESlateDrawEffect::None,C);
             };
+            // The DAT stores the upper left quarter of both circular sprites.
+            auto Quadrants=[&](const FSlateBrush& Source,FVector2f Mid,FVector2f Half,FLinearColor Color,int L){
+                for(int I=0;I<4;++I)
+                {
+                    auto Tile=Source;
+                    Tile.Mirroring=I==3?ESlateBrushMirrorType::Both:I==2?ESlateBrushMirrorType::Vertical:
+                        I==1?ESlateBrushMirrorType::Horizontal:ESlateBrushMirrorType::NoMirror;
+                    Draw(&Tile,Mid-FVector2f((I&1)?0:Half.X,(I&2)?0:Half.Y),Half,Color,L);
+                }
+            };
             static FSlateBrush Dial=Art(TEXT("compass"),32,32);
             static FSlateBrush Red=Art(TEXT("markred"),8,8),Green=Art(TEXT("markgree"),8,8),Blue=Art(TEXT("markblue"),8,8);
             if(Zoom==0 && Player.IsValid())
@@ -93,7 +106,7 @@
                 {
                     int Width=0,Height=0;
                     PC->GetViewportSize(Width,Height);
-                    const float Age=float(FPlatformTime::Seconds()-EffectStart);
+                    const float Age=EffectDuration-EffectRemaining;
                     if(Width && Height && Age<EffectDuration)
                     {
                         const float T=Age/EffectDuration;
@@ -106,10 +119,12 @@
                         if(Craft) Base+=Player->GetActorForwardVector()*46;
                         static FSlateBrush Ring=Art(TEXT("field_ring"),64,64);
                         static FSlateBrush Flare=Art(TEXT("field_light"),64,64);
-                        const float Strength=FMath::Sin(PI*T);
+                        const float Strength=Burst?FMath::Sin(PI*T):FMath::Sin(PI*(.12f+.76f*T));
+                        const bool Gather=EffectClip.EndsWith(TEXT("0"));
+                        const bool Failed=EffectClip.Contains(TEXT("_sf"));
                         const float Radius=Craft?42.f:95.f;
                         FVector2D Origin,Edge;
-                        const FVector EffectCenter=Base+FVector(0,0,Craft?-8:-77);
+                        const FVector EffectCenter=Base+FVector(0,0,Craft?18:-77);
                         FVector Right=PC->PlayerCameraManager->GetCameraRotation().RotateVector(FVector::RightVector);
                         if(PC->ProjectWorldLocationToScreen(EffectCenter,Origin) &&
                            PC->ProjectWorldLocationToScreen(EffectCenter+Right*Radius,Edge))
@@ -119,7 +134,7 @@
                             for(int I=0;I<2;++I)
                             {
                                 float Wave=FMath::Frac(T+I*.5f);
-                                float D=R*(.45f+Wave);
+                                float D=R*(.45f+(Gather?1.f-Wave:Wave));
                                 FVector2f Half(D,Craft?D:D*.34f);
                                 Draw(&Ring,P-Half,Half*2,Hue.CopyWithNewOpacity(Strength*FMath::Sin(PI*Wave)),0);
                             }
@@ -130,22 +145,37 @@
                         {
                             float U=FMath::Frac(T+J*.618f);
                             float A=J*2.4f+T*3;
-                            float R=Burst?T*98:(Craft?22:57)*(1-U*.65f);
+                            auto OrbitRadius=[&](float Time,float Cycle){
+                                if(Burst) return (Craft?58.f:98.f)*Time*(2.f-Time);
+                                return (Craft?22.f:57.f)*(Gather?1.f-Cycle*.8f:1.f-Cycle*.35f);
+                            };
+                            auto Elevation=[&](float Time,float Cycle){
+                                if(Failed && Burst) return 85.f*Time*(1.f-Time)-68.f*Time*Time;
+                                return Craft?-15.f+Cycle*68.f:-80.f+Cycle*175.f;
+                            };
+                            float R=OrbitRadius(T,U);
                             FVector2D Screen;
-                            FVector W=Base+FVector(R*FMath::Cos(A),R*FMath::Sin(A),Craft?-42+U*58:-80+U*175);
+                            FVector W=Base+FVector(R*FMath::Cos(A),R*FMath::Sin(A),Elevation(T,U));
                             if(!PC->ProjectWorldLocationToScreen(W,Screen)) continue;
                             FVector2f P(Screen.X*Size.X/Width,Screen.Y*Size.Y/Height);
-                            float K=FMath::Sin(PI*U)*FMath::Sin(PI*T);
+                            float K=FMath::Sin(PI*U)*Strength;
                             float D=1+K*5;
+                            static FSlateBrush Dust=Art(TEXT("field_dust"),64,64);
+                            if(J%4==0)
+                            {
+                                const float ExtentPx=D*(Burst?5.f:3.f);
+                                Draw(&Dust,P-FVector2f(ExtentPx,ExtentPx),FVector2f(2*ExtentPx,2*ExtentPx),
+                                    FLinearColor::White.CopyWithNewOpacity(K*.85f),1);
+                            }
                             // Project the earlier positions of each mote along its orbit.
                             for(int Trail=1;Trail<=4;++Trail)
                             {
                                 const float Delay=Trail*.014f;
                                 if(U<Delay || T<Delay) break;
                                 const float Angle=A-Delay*3;
-                                const float Distance=Burst?(T-Delay)*98:(Craft?22:57)*(1-(U-Delay)*.65f);
+                                const float Distance=OrbitRadius(T-Delay,U-Delay);
                                 const FVector Past=Base+FVector(Distance*FMath::Cos(Angle),Distance*FMath::Sin(Angle),
-                                    Craft?-42+(U-Delay)*58:-80+(U-Delay)*175);
+                                    Elevation(T-Delay,U-Delay));
                                 FVector2D Pixel;
                                 if(!PC->ProjectWorldLocationToScreen(Past,Pixel)) continue;
                                 const float Glow=D*(2.5f-Trail*.34f);
@@ -199,17 +229,40 @@
                 Focus.Y=Half.Y>=256?256:FMath::Clamp(Center.Y,Half.Y,512.f-Half.Y);
                 Offset=(Center-Focus)*Scale;
                 Draw(FCoreStyle::Get().GetBrush("WhiteBrush"),FVector2f::ZeroVector,Size,FLinearColor::Black,0);
-                Draw(Zone==100?&West:Zone==230?&South:&North,Size*.5f-Center*Scale+Offset,FVector2f(512,512)*Scale,FLinearColor(.8f,.8f,.8f),1);
+                Draw(Zone==100?&West:Zone==230?&South:&North,Size*.5f-Center*Scale+Offset,FVector2f(512,512)*Scale,FLinearColor(.28f,.28f,.28f),1);
+                if(Zone==100)
+                {
+                    static FSlateBrush Circle=Art(TEXT("scancirc"),64,64);
+                    const auto& Letters=ClientGlyphs();
+                    auto Hunt=[&](FVector2f Spot,float Radius,const FString& Caption,FVector2f Start){
+                        const FVector2f MapOrigin=Size*.5f-Center*Scale+Offset;
+                        Quadrants(Circle,MapOrigin+Spot*Scale,FVector2f(Radius,Radius)*Scale,FLinearColor(.47f,.51f,.64f,.24f),2);
+                        FVector2f At=MapOrigin+Start*Scale;
+                        const FVector2f Cell=FVector2f(7,10)*Scale;
+                        for(TCHAR Ch:Caption)
+                        {
+                            if(Ch>32 && Ch<=126)
+                            {
+                                const auto* Letter=&Letters[Ch-32];
+                                Draw(Letter,At+FVector2f(.45f,.45f)*Scale,Cell,FLinearColor(.7f,.61f,.46f,.5f),2);
+                                Draw(Letter,At,Cell,FLinearColor(.24f,.004f,.003f),3);
+                            }
+                            At.X+=6.1f*Scale;
+                        }
+                    };
+                    Hunt(FVector2f(283.6f,264),17.5f,TEXT("Goliath Beetle"),FVector2f(304,257));
+                    Hunt(FVector2f(256,292),14,TEXT("Jaggedy-Eared Jack"),FVector2f(128,276));
+                }
             }
-            else Draw(&Dial,Origin-FVector2f(40,20),FVector2f(80,40),FLinearColor(1,1,1,.52f),1);
+            else Quadrants(Dial,Origin,FVector2f(40,20),FLinearColor(1,1,1,.52f),1);
             for(const auto& Point:Points)
             {
                 FVector2f P(Point.X,Point.Y);
                 P=Zoom>0?Size*.5f+(P-Center)*Scale+Offset:Origin+P;
                 float R=Zoom>0?6.f:2.6f;
-                Draw(Point.Z==0?&Blue:Point.Z==1?&Green:&Red,P-FVector2f(R,R),FVector2f(R*2,R*2),FLinearColor::White,2);
+                Draw(Point.Z==0 || Point.Z==3?&Blue:Point.Z==1?&Green:&Red,P-FVector2f(R,R),FVector2f(R*2,R*2),FLinearColor::White,4);
             }
-            return Layer+2;
+            return Layer+4;
         }
     };
     static TSharedPtr<SNavigation> Navigation;

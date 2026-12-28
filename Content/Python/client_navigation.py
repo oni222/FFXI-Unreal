@@ -22,6 +22,10 @@ def project(zone,x,y):
     left,top,scale=PROJECTION[zone]
     return left+x*scale/100,top-y*scale/100
 
+def radar_offset(dx,dy,a):
+    # Heading in radians from east. The compass projects a 30 m circle into an ellipse.
+    return (dx*math.sin(a)-dy*math.cos(a))/78, -(dx*math.cos(a)+dy*math.sin(a))/156
+
 def grid(x,y):
     return chr(65+max(0,min(14,int((x-16)//32))))+'-'+str(max(1,min(15,int((y-16)//32)+1)))
 
@@ -83,7 +87,7 @@ class Navigation:
                     if menu.index==1: self.scan=not self.scan
                     elif zone in self.pin: del self.pin[zone]
                     else: self.pin[zone]=(x,y)
-            helptext=names[self.page]+('   ('+grid(x,y)+')' if self.page==zone else '')+'    '+(['Remove marker' if zone in self.pin else 'Mark current position','Hide scan' if self.scan else 'Show nearby actors','Change map'][menu.index] if self.page==zone or menu.index==2 else 'Return to the current zone to use this option.')
+            helptext=names[self.page]+'    '+(['Remove marker' if zone in self.pin else 'Mark current position','Hide scan' if self.scan else 'Show nearby actors','Change map'][menu.index] if self.page==zone or menu.index==2 else 'Return to the current zone to use this option.')
             panel=('Map','Map',OPTIONS,menu.index,[],'','',helptext,[],[],[],-1)
             if menu.view!=panel:
                 u.RillLogin.character_panel(*panel)
@@ -97,14 +101,13 @@ class Navigation:
                     if opened: rx,ry=project(zone,px,py)
                     else:
                         if math.hypot(dx,dy)>3000: continue
-                        rx=(dy*math.cos(a)-dx*math.sin(a))/78
-                        ry=-(dx*math.cos(a)+dy*math.sin(a))/156
-                    points.append(u.Vector(rx,ry,2 if ident in c.enemies else 1))
+                        rx,ry=radar_offset(dx,dy,a)
+                    points.append(u.Vector(rx,ry,2 if ident in c.enemies else 3 if ident<0 else 1))
             points.append(u.Vector(x if opened else 0,y if opened else 0,0))
         mins=int((time.time()-1009810800)*25/60)%1440
         clock=f'{mins//60:02}:{mins%60:02} ({grid(x,y)})'
         if menu.tab=='Target' or (not opened and not menu.settings['Compass']): clock=''
-        if opened: clock=''
+        if opened: clock='('+grid(x,y)+')' if self.page==zone else ''
         zoom=(.999,1.,2.)[self.zoom] if opened else 0.
         center=(x,y) if self.zoom and self.page==zone else (256,256)
         if opened and self.zoom:

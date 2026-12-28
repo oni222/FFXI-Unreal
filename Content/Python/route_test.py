@@ -322,7 +322,13 @@ class RouteTest:
             self.step=2
             self.ready=now+1
         else:
-            if target<1000 or not c.talk.lines: return
+            if target<1000:
+                # A loading frame can swallow the first simulated key event.
+                # Retry only when neither a transfer nor an arrival is pending.
+                self.step=1
+                self.ready=now+.5
+                return
+            if not c.talk.lines: return
             if c.talk.quest:
                 if c.talk.turn=='prince':
                     c.talk.index=int('Prince Trion' in ' '.join(c.talk.lines))

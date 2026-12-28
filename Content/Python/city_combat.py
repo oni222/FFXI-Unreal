@@ -149,11 +149,11 @@ class Combat:
             mode=self.phase
         elif now<self.swing_end: mode=self.strike
         elif tid and pawn.get_velocity().length()<5: mode=f'Battle{group}_btl'
+        if mode and mode.startswith('BattleField_'):
+            u.RillLogin.field_effect(mode,max(0.,self.phase_end-now))
+        elif self.mode and self.mode.startswith('BattleField_'):
+            u.RillLogin.field_effect('',0.)
         if self.mode!=mode:
-            if mode and mode.startswith('BattleField_'):
-                u.RillLogin.field_effect(mode,self.phase_end-now)
-            elif self.mode and self.mode.startswith('BattleField_'):
-                u.RillLogin.field_effect('',0.)
             if mode:
                 if mode not in self.clips:
                     self.clips[mode]=u.load_asset('/Game/HumePolished/'+('Combat/' if mode.startswith('Battle') else 'Actions/')+mode)

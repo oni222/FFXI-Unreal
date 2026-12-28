@@ -1,5 +1,5 @@
 """Exercise six simultaneous loopback sessions with disposable accounts."""
-import secrets,time,sys
+import os,secrets,time,sys
 from test_pair import guest_session
 from play import Link,auth,character,roster,sql,server
 
@@ -60,7 +60,11 @@ def run():
         assert result=='Purchase complete',result
         assert ask(1,17,quote+1)!='Purchase complete'
         assert [count(i,4098) for i in range(2)]==[2,6]
-        assert [count(i,0) for i in range(2)]==[16,4]
+        rate=int((links[1].folder/'rill-group.tsv').read_text().splitlines()[0].split()[3])
+        assert rate==int(os.getenv('RILL_EXPECT_TAX','0')),rate
+        balances=[count(i,0) for i in range(2)]
+        assert balances==[16,4-6*rate//10000],balances
+        print(f'Zone tax {rate/100:g}% on 6 gil, seller and buyer balances {balances}',flush=True)
         print('Partial sale and chat passed',flush=True)
         for link in links: link.x,link.y,link.z=-11046,-5447,208
         for i in range(6):
