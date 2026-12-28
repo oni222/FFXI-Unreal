@@ -351,7 +351,7 @@ void URillLogin::Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FV
     Navigation->Invalidate(EInvalidateWidgetReason::Paint);
 }
 
-void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values)
+void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values, const TArray<FString>& Allies, const TArray<int32>& Health)
 {
     using namespace RillUI;
     UGameViewportClient* View=GEngine->GameViewport;
@@ -360,9 +360,9 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values)
     Hud.Reset();
     if (Values.Num()!=8) return;
     auto Bars=SNew(SVerticalBox);
-    Bars->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(TEXT("Solo"),8,Pale)];
+    Bars->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Allies.Num()?TEXT("Party"):TEXT("Solo"),8,Pale)];
     auto Line=SNew(SHorizontalBox);
-    Line->AddSlot().FillWidth(1)[Label(Name,10,Pale)];
+    Line->AddSlot().FillWidth(1)[Label(Name.Left(9),10,Pale)];
     Line->AddSlot().AutoWidth()[Label(FString::FromInt(Values[0]),10,FLinearColor::White)];
     Bars->AddSlot().AutoHeight()[Line];
     for(int I=0;I<2;++I)
@@ -373,6 +373,18 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values)
                 .FillColorAndOpacity(I?FLinearColor(.24f,.62f,1.f):FLinearColor(1,.3f,.3f))]];
     }
     if(Values[4]>0) Bars->AddSlot().AutoHeight()[Label(FString::Printf(TEXT("TP  %d"),Values[4]),9,Gold)];
+    for(int32 Index=0;Index<Allies.Num() && Index*2+1<Health.Num();++Index)
+    {
+        const int32 HP=Health[Index*2];
+        const float Ratio=FMath::Clamp(float(HP)/FMath::Max(1,Health[Index*2+1]),0.f,1.f);
+        auto Member=SNew(SHorizontalBox);
+        Member->AddSlot().FillWidth(1)[Label(Allies[Index].Left(9),10,Pale)];
+        Member->AddSlot().AutoWidth()[Label(FString::FromInt(HP),10,Ratio<.25f?Gold:Pale)];
+        Bars->AddSlot().AutoHeight().Padding(0,2,0,0)[Member];
+        Bars->AddSlot().AutoHeight().Padding(20,0,4,0)
+            [SNew(SBox).HeightOverride(6)[SNew(SProgressBar).Style(Gauge()).Percent(Ratio)
+                .FillColorAndOpacity(FLinearColor(1,.3f,.3f))]];
+    }
     auto Log=SNew(SHorizontalBox)
         +SHorizontalBox::Slot().FillWidth(.37f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(92)[Label(TEXT("Window 1-Say"),9,Pale,true)]],FMargin(8,3))]
         +SHorizontalBox::Slot().FillWidth(.63f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(92)[Label(TEXT("Window 2"),9,Pale,true)]],FMargin(8,3))];
@@ -483,7 +495,8 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                     .OnClicked_Lambda([i](){return Submit(FString::Printf(TEXT("cmd%d"),i));})
                     [Label(Rows[i],Rows[i].Len()>11?8:10,Active?Gold:FLinearColor::White,true)]]]];
         }
-        if(ActionList) Panel(Buttons,16,151,190,false,true);
+        if(Heading==TEXT("Bazaar")) Panel(Buttons,16,48,184);
+        else if(ActionList) Panel(Buttons,16,151,190,false,true);
         else if(Target) Panel(Buttons,16,151,112,false,true);
         else Panel(Buttons,16,48,112,true);
         if(Heading==TEXT("Status") && Info.Num()>8 && Selected>=1 && Selected<=5)
@@ -497,7 +510,7 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                 Panel(Skills,130+Column*195,48,194);
             }
         }
-        else if (Info.Num()) Panel(Label(FString::Join(Info,TEXT("\n")),11,Pale),130,48,260);
+        else if (Info.Num()) Panel(Label(FString::Join(Info,TEXT("\n")),11,Pale),Heading==TEXT("Bazaar")?202:130,48,Heading==TEXT("Party")?350:260);
     }
     if (Gear && GearIds.Num()==16)
     {

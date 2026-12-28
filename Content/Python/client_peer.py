@@ -1,4 +1,4 @@
-"""The second authenticated seat on the same map server."""
+"""Nearby players, party members and the selected interaction partner."""
 import textwrap
 import unreal as u
 
@@ -7,6 +7,9 @@ class Peer:
         from pathlib import Path
         self.folder=Path(folder)
         self.name=None
+        self.group={}
+        self.seat=self.tax=0
+        self.focus=-1
         self.can_trade=False
         self.party=None
         self.invite=0
@@ -19,6 +22,15 @@ class Peer:
     def poll(self,menu,p,now):
         if not p or now<self.next: return
         self.next=now+.12
+        try:
+            lines=(self.folder/'rill-group.tsv').read_text().splitlines()
+            if lines and lines[-1]=='END':
+                owner,seat,focus,tax=map(int,lines[0].split())
+                rows=[line.split() for line in lines[1:-1]]
+                if owner==p.id and all(len(r)==13 for r in rows):
+                    self.group={int(r[0]):r for r in rows}
+                    self.seat,self.focus,self.tax=seat,focus,tax
+        except (OSError,ValueError): pass
         try:
             file=self.folder/'rill-peer.tsv'
             if not file.exists(): return
@@ -52,7 +64,7 @@ class Peer:
         except (OSError,ValueError): pass
 
     def say(self,msg):
-        if not self.name and not msg.startswith('/l '): return
+        if not self.name and not self.group and not msg.startswith('/l '): return
         temp=self.folder/'rill-say.tmp'
         temp.write_text(msg,encoding='utf8')
         temp.replace(self.folder/'rill-say.txt')

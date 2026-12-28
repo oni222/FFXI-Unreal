@@ -24,6 +24,22 @@ def paired_game(link,editor,project):
         finally:
             if game.poll() is None: game.terminate()
 
+def guest_session(name,pwd,aid,folder):
+    from remote import Stream
+    from pathlib import Path
+    folder.mkdir(exist_ok=True,parents=True)
+    config=os.getenv('RILL_TEST_SSH_CONFIG')
+    link=Stream(folder,'qa-seat',None if config else [str(Path(__file__).resolve().parents[1]/'Rill-Seat.cmd')],config=config)
+    assert link.call('login',name,pwd)[0]==2
+    assert link.call('0')[0]==6
+    link.char=max(roster(aid))
+    link.x=link.y=link.z=0
+    def send(remote=link):
+        remote.update(f"LogBlueprintUserMessages: RillPos X={remote.x} Y={remote.y} Z={remote.z}")
+        remote.update("LogBlueprintUserMessages: RillRot P=0 Y=0 R=0")
+    link.send=send
+    return link
+
 def run():
     users=[]
     shell_name='QA'+secrets.token_hex(6)
@@ -54,20 +70,7 @@ def run():
             cid=max(roster(aid))
             sql(f"INSERT INTO char_inventory(charid,location,slot,itemid,quantity,extra) VALUES({cid},0,22,515,1,UNHEX('{shell.to_bytes(4,'little').hex()}' ))")
             if i and '--stream' in sys.argv:
-                from remote import Stream
-                from pathlib import Path
-                folder=server/'qa-stream'/'second'
-                folder.mkdir(exist_ok=True,parents=True)
-                config=os.getenv('RILL_TEST_SSH_CONFIG')
-                link=Stream(folder,'qa-seat',None if config else [str(Path(__file__).resolve().parents[1]/'Rill-Seat.cmd')],config=config)
-                assert link.call('login',name,pwd)[0]==2
-                assert link.call('0')[0]==6
-                link.char=max(roster(aid))
-                link.x=link.y=link.z=0
-                def send(remote=link):
-                    remote.update(f"LogBlueprintUserMessages: RillPos X={remote.x} Y={remote.y} Z={remote.z}")
-                    remote.update("LogBlueprintUserMessages: RillRot P=0 Y=0 R=0")
-                link.send=send
+                link=guest_session(name,pwd,aid,server/'qa-stream'/'second')
             else:
                 link=Link(aid,max(roster(aid)),bool(i))
             if i: sql(f"UPDATE char_stats SET hp=1 WHERE charid={link.char}")
@@ -99,7 +102,7 @@ def run():
             assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid={item}")=="2"
         def quote():
             lines=(links[1].folder/'rill-market.tsv').read_text().splitlines()
-            return int(next(r.split()[2] for r in lines if r.startswith('1 21 ')))
+            return int(next(r.split()[2] for r in lines if r.startswith('1 21 ')))*1000+1
         def balances():
             return [int(sql(f'SELECT quantity FROM char_inventory WHERE charid={l.char} AND slot=0 AND location=0')) for l in links]
         before=balances()

@@ -29,5 +29,5 @@ public:
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FVector>& Points,const FString& Clock,float Yaw);
     UFUNCTION(BlueprintCallable, Category="Rill")
-    static void Vitals(const FString& Name, const TArray<int32>& Values);
+    static void Vitals(const FString& Name, const TArray<int32>& Values, const TArray<FString>& Allies, const TArray<int32>& Health);
 };

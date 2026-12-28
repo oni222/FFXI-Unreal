@@ -308,15 +308,20 @@ class Menu:
         if info and chosen!='Profile': helptext=chosen+'   /   Saved at login'
         if self.tab=='Party':
             info=[p.name,f'HP   {p.vitals[0]} / {p.vitals[1]}']
-            helptext='Invite a player within 20 m in West Ronfaure.'
-            if self.peer.party:
-                who,hp,maximum,mp,tp=self.peer.party
-                info.extend([who,f'HP   {hp} / {maximum}',f'MP   {mp}    TP   {tp}'])
-                helptext='Leave disbands this two-player party.'
-            elif self.peer.invite:
-                info.append('Invitation from '+(self.peer.name or 'another player'))
-                helptext='Accept or decline the invitation.'
-            elif self.peer.name: info.append('Nearby   '+self.peer.name)
+            group=self.peer.group
+            targets=sorted(group)
+            helptext='Left or Right selects a player. Invite within 20 m in West Ronfaure.'
+            if targets and key in ('Left','Right') and not self.pending:
+                index=targets.index(self.peer.focus) if self.peer.focus in targets else 0
+                target=targets[(index+(1 if key=='Right' else -1))%len(targets)]
+                c.talk.seq+=1
+                self.pending=c.talk.seq
+                self.until=c.clock+4
+                u.log(f'RillTalk {self.pending} 17719296 19 {target}')
+            for slot,r in group.items():
+                marker='> ' if slot==self.peer.focus else '  '
+                info.append(marker+r[1]+(f'  HP {r[4]}  MP {r[6]}  TP {r[7]}' if r[2]=='1' else '  Nearby'))
+            if self.peer.invite: helptext='Accept or decline the invitation from '+(self.peer.name or 'another player')+'.'
             if key=='Enter':
                 c.talk.seq+=1
                 self.pending=c.talk.seq
@@ -382,7 +387,9 @@ class Menu:
             try: self.player=self.source.read()
             except ValueError: pass
             except OSError: self.player=None
-            hud=(self.player.name,self.player.vitals) if self.player else ('',[])
+            allies=[r for r in self.peer.group.values() if r[2]=='1']
+            hud=(self.player.name,self.player.vitals,[r[1] for r in allies],
+                 [int(v) for r in allies for v in r[4:6]]) if self.player else ('',[],[],[])
             if hud!=self.hud:
                 u.RillLogin.vitals(*hud)
                 self.hud=hud

@@ -120,9 +120,12 @@ def admit(account,char,folder=server):
     return token
 
 motions=("","Idle","Walk","Run","Jump")
+def seat_folder(index):
+    return server if not index else server/('second' if index==1 else f'seat{index+1}')
+
 class Link:
     def __init__(self,account,char,second=False):
-        self.folder=server/'second' if second else server
+        self.folder=seat_folder(int(second))
         self.say=0
         self.chat_payload=''
         self.chat_until=0
@@ -141,7 +144,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[345678]) [0-9]{1,9}))$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[3456789]) [0-9]{1,9}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2

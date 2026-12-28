@@ -33,7 +33,15 @@ def price(menu,city,pc,player,click):
         menu.until=city.clock+3
     return True
 
+def totals(cost,qty,rate):
+    subtotal=cost*qty
+    tax=subtotal*rate//10000
+    return subtotal,tax,subtotal+tax
+
 def show(menu,city,pc,p,key):
+    if menu.confirm and key in ('Left','Right','Up','Down'):
+        menu.amount=max(1,min(menu.confirm[0][2],menu.amount+(1 if key in ('Right','Up') else -1)))
+        key=''
     if key in ('Left','Right'):
         menu.shopping=not menu.shopping
         menu.index=0
@@ -71,17 +79,19 @@ def show(menu,city,pc,p,key):
         label,item,qty,cost,ident=row
         info.extend([label,f'Quantity   {qty}',f'{cost:,} gil each' if cost else 'Not for sale'])
         if menu.shopping:
-            total=cost*qty
-            info.append(f'Total   {total:,} gil')
-            if menu.confirm and menu.confirm!=row:
+            rate=getattr(menu.peer,'tax',0)
+            if menu.confirm and menu.confirm!=(row,rate):
                 menu.confirm=None
                 key=''
+            if not menu.confirm: menu.amount=qty
+            subtotal,tax,total=totals(cost,menu.amount,rate)
+            info.extend([f'Buy   {menu.amount} / {qty}',f'Subtotal   {subtotal:,}',f'Tax ({rate/100:g}%)   {tax:,}',f'Total   {total:,} gil'])
             if key=='Enter':
-                if menu.confirm==row:
-                    submit(menu,city,17,ident)
+                if menu.confirm:
+                    submit(menu,city,17,ident*1000+menu.amount)
                     menu.confirm=None
-                else: menu.confirm=row
-            if menu.confirm: helptext=f'Buy {qty} for {total:,} gil? Enter confirms. Q cancels.'
+                else: menu.confirm=(row,rate)
+            if menu.confirm: helptext=f'Buy {menu.amount} for {total:,} gil? Arrows change quantity. Enter confirms. Q cancels.'
         elif key=='Enter':
             menu.pricing=ident,item
             menu.switch('Set Price',pc)

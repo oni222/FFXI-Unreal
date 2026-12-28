@@ -7,6 +7,7 @@
 #include "items/item.h"
 extern std::unique_ptr<SqlConnection> sql;
 #include "utils/charutils.h"
+#include "utils/itemutils.h"
 #include "lua/luautils.h"
 #include "lua/lua_baseentity.h"
 #include "utils/zoneutils.h"
@@ -20,8 +21,10 @@ extern std::unique_ptr<SqlConnection> sql;
 #include "ai/ai_container.h"
 #include "entities/mobentity.h"
 
-static unsigned rillSlot=0;
-static std::string rillFile(const char* file) { return rillSlot ? std::string("second/")+file : std::string(file); }
+static constexpr unsigned seatCount=6;
+static unsigned rillSlot=0, rillPeer=1;
+static unsigned selected[seatCount]={1,0,0,0,0,0};
+static std::string rillFile(const char* file) { return rillSlot==0 ? std::string(file) : (rillSlot==1 ? "second/" : "seat"+std::to_string(rillSlot+1)+"/")+file; }
 struct RillPlayer : CCharEntity
 {
     unsigned invitedBy=0;
@@ -167,7 +170,7 @@ struct RillPlayer : CCharEntity
     void leave()
     {
         charutils::SavePlayTime(this);
-        if (PParty) PParty->DisbandParty();
+        if (PParty) { if (PParty->members.size()>2) PParty->RemoveMember(this); else PParty->DisbandParty(); }
         sql->Query("DELETE FROM accounts_sessions WHERE charid=%u AND server_addr=0 AND client_port=49731",id);
         if (!west) return;
         invitedBy=0;
@@ -191,23 +194,28 @@ struct RillPlayer : CCharEntity
 };
 
 // One-player development arena. Never write Unreal coordinates into world zones.
-static std::unique_ptr<RillPlayer> seats[2];
+static std::unique_ptr<RillPlayer> seats[seatCount];
+static unsigned taxRate(unsigned area)
+{
+    auto* zone=zoneutils::GetZone(uint16(area));
+    return zone ? zone->GetTax() : 0;
+}
 struct RillTrade
 {
-    struct Offer { unsigned slot=0,item=0,qty=0; bool ready=false; } offers[2];
+    struct Offer { unsigned slot=0,item=0,qty=0; bool ready=false; } offers[seatCount];
     unsigned revision=1;
     std::string result="Idle";
     time_point expires=server_clock::now();
     void reset(std::string message)
     {
         ++revision;
-        offers[0]={}; offers[1]={};
+        for(auto& offer:offers) offer={};
         result=message;
     }
-    bool inRange(float distance=6)
+    bool inRange(float distance=6,unsigned peer=rillPeer)
     {
-        if (!seats[0] || !seats[1]) return false;
-        auto& a=*seats[0]; auto& b=*seats[1];
+        if (!seats[rillSlot] || !seats[peer]) return false;
+        auto& a=*seats[rillSlot]; auto& b=*seats[peer];
         auto now=server_clock::now();
         return a.area==b.area && now-a.pulse<2s && now-b.pulse<2s &&
             std::hypot(a.loc.p.x-b.loc.p.x,a.loc.p.z-b.loc.p.z)<=distance &&
@@ -227,13 +235,13 @@ struct RillTrade
         return it;
     }
     struct Quote { unsigned id=0,item=0,qty=0,price=0; };
-    Quote prices[2][100]{};
-    unsigned nextQuote=0;
+    static Quote prices[seatCount][100];
+    static unsigned nextQuote;
     void publishMarket()
     {
         std::ofstream out(rillFile("rill-market.tsv"),std::ios::trunc);
         out<<seats[rillSlot]->id<<"\n";
-        for(unsigned i:{rillSlot,1-rillSlot})
+        for(unsigned i:{rillSlot,rillPeer})
         {
             if(!seats[i] || (i!=rillSlot && !inRange())) continue;
             auto* bag=seats[i]->getStorage(LOC_INVENTORY);
@@ -252,12 +260,12 @@ struct RillTrade
     std::string market(unsigned op,unsigned code)
     {
         if(result=="Review") return "Finish your trade first";
-        unsigned seller=op==18?rillSlot:1-rillSlot;
+        unsigned seller=op==18?rillSlot:rillPeer;
         unsigned slot=code%100;
         if(op==17)
         {
             if(!inRange()) return "Move closer to the seller";
-            for(slot=1;slot<100;++slot) if(code && prices[seller][slot].id==code) break;
+            for(slot=1;slot<100;++slot) if(code && prices[seller][slot].id==code/1000 && code/1000!=0) break;
         }
         if(!slot || slot>=100) return "Listing changed";
         auto& owner=*seats[seller];
@@ -285,24 +293,44 @@ struct RillTrade
         auto* pay=dst->GetItem(0);
         auto* receive=src->GetItem(0);
         if(!pay || !receive || !q.qty || q.price>999999999u/q.qty) return "Invalid payment";
-        unsigned total=q.price*q.qty;
+        unsigned amount=code%1000;
+        if(!amount || amount>q.qty) return "Invalid quantity";
+        unsigned total=q.price*amount;
+        auto charge=uint64(total)+uint64(total)*taxRate(buyer.area)/10000;
+        std::unique_ptr<CItem> split;
+        if(amount<q.qty)
+        {
+            split.reset(itemutils::GetItem(it));
+            if(!split) return "Cannot split this stack";
+            split->setQuantity(amount);
+        }
         unsigned debit=pay->getQuantity(), credit=receive->getQuantity();
-        if(debit<total) return "Not enough gil";
+        if(debit<charge) return "Not enough gil";
         if(credit>999999999u-total) return "Seller gil limit";
         bool ok=sql->Query("START TRANSACTION")!=SQL_ERROR &&
-            sql->Query("UPDATE char_inventory SET quantity=%u WHERE charid=%u AND location=0 AND slot=0 AND quantity=%u",debit-total,buyer.id,debit)!=SQL_ERROR && sql->AffectedRows()==1 &&
-            sql->Query("UPDATE char_inventory SET quantity=%u WHERE charid=%u AND location=0 AND slot=0 AND quantity=%u",credit+total,owner.id,credit)!=SQL_ERROR && sql->AffectedRows()==1 &&
-            sql->Query("UPDATE char_inventory SET charid=%u,slot=%u,bazaar=0 WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=%u",buyer.id,dest,owner.id,slot,q.item,q.qty,q.price)!=SQL_ERROR && sql->AffectedRows()==1;
+            sql->Query("UPDATE char_inventory SET quantity=%u WHERE charid=%u AND location=0 AND slot=0 AND quantity=%u",debit-unsigned(charge),buyer.id,debit)!=SQL_ERROR && sql->AffectedRows()==1 &&
+            sql->Query("UPDATE char_inventory SET quantity=%u WHERE charid=%u AND location=0 AND slot=0 AND quantity=%u",credit+total,owner.id,credit)!=SQL_ERROR && sql->AffectedRows()==1;
+        if(ok && split)
+        {
+            ok=sql->Query("INSERT INTO char_inventory(charid,location,slot,itemid,quantity,bazaar,signature,extra) SELECT %u,0,%u,itemid,%u,0,signature,extra FROM char_inventory WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=%u",buyer.id,dest,amount,owner.id,slot,q.item,q.qty,q.price)!=SQL_ERROR && sql->AffectedRows()==1 &&
+                sql->Query("UPDATE char_inventory SET quantity=quantity-%u WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=%u",amount,owner.id,slot,q.item,q.qty,q.price)!=SQL_ERROR && sql->AffectedRows()==1;
+        }
+        else if(ok) ok=sql->Query("UPDATE char_inventory SET charid=%u,slot=%u,bazaar=0 WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=%u",buyer.id,dest,owner.id,slot,q.item,q.qty,q.price)!=SQL_ERROR && sql->AffectedRows()==1;
         if(!ok || sql->Query("COMMIT")==SQL_ERROR)
         {
             sql->Query("ROLLBACK");
             return "Purchase failed";
         }
-        pay->setQuantity(debit-total);
+        pay->setQuantity(debit-unsigned(charge));
         receive->setQuantity(credit+total);
+        if(split)
+        {
+            it->setQuantity(q.qty-amount);
+            it=split.release();
+        }
+        else src->InsertItem(nullptr,uint8(slot));
         it->setCharPrice(0);
         it->setSubType(ITEM_UNLOCKED);
-        src->InsertItem(nullptr,uint8(slot));
         dst->InsertItem(it,uint8(dest));
         q={};
         return "Purchase complete";
@@ -312,6 +340,7 @@ struct RillTrade
         auto& mine=offers[rillSlot];
         if(op==15) { reset("Cancelled"); return result; }
         if(!inRange()) return "Move closer to the other player";
+        if(selected[rillPeer]!=rillSlot) return "Ask partner to select you";
         if(op==13)
         {
             Offer proposed{code%100,code/100,0,false};
@@ -319,7 +348,7 @@ struct RillTrade
             if(!it) return "Cannot trade this item";
             proposed.qty=it->getQuantity();
             mine=proposed;
-            offers[1-rillSlot].ready=false;
+            offers[rillPeer].ready=false;
             ++revision;
             expires=server_clock::now()+60s;
             result="Review";
@@ -327,42 +356,51 @@ struct RillTrade
         }
         if(code!=revision || result!="Review" || server_clock::now()>expires) return "Review the current offers";
         mine.ready=true;
-        if(!offers[1-rillSlot].ready) return "Waiting for partner";
-        CItem* items[2]={};
-        uint8 dest[2]={};
-        for(unsigned i=0;i<2;++i)
+        if(!offers[rillPeer].ready) return "Waiting for partner";
+        CItem* items[seatCount]={};
+        uint8 dest[seatCount]={};
+        for(unsigned i:{rillSlot,rillPeer})
         {
             auto o=offers[i];
             if(!o.slot) continue;
             items[i]=valid(i,o);
-            auto* bag=seats[1-i]->getStorage(LOC_INVENTORY);
+            auto* bag=seats[i==rillSlot?rillPeer:rillSlot]->getStorage(LOC_INVENTORY);
             for(unsigned j=1;j<=bag->GetSize();++j) if(!bag->GetItem(uint8(j))) {dest[i]=uint8(j);break;}
             if(!items[i] || !dest[i]) {reset("Changed or full"); return result;}
         }
         bool ok=sql->Query("START TRANSACTION")!=SQL_ERROR;
-        for(unsigned i=0;i<2 && ok;++i) if(items[i])
+        for(unsigned i:{rillSlot,rillPeer}) if(ok && items[i])
             ok=sql->Query("UPDATE char_inventory SET charid=%u,slot=%u WHERE charid=%u AND location=0 AND slot=%u AND itemid=%u AND quantity=%u AND bazaar=0",
-                seats[1-i]->id,unsigned(dest[i]),seats[i]->id,offers[i].slot,offers[i].item,offers[i].qty)!=SQL_ERROR && sql->AffectedRows()==1;
+                seats[i==rillSlot?rillPeer:rillSlot]->id,unsigned(dest[i]),seats[i]->id,offers[i].slot,offers[i].item,offers[i].qty)!=SQL_ERROR && sql->AffectedRows()==1;
         if(!ok || sql->Query("COMMIT")==SQL_ERROR)
         {
             sql->Query("ROLLBACK"); reset("Transfer failed"); return result;
         }
-        for(unsigned i=0;i<2;++i) if(items[i])
+        for(unsigned i:{rillSlot,rillPeer}) if(items[i])
         {
             seats[i]->getStorage(LOC_INVENTORY)->InsertItem(nullptr,uint8(offers[i].slot));
-            seats[1-i]->getStorage(LOC_INVENTORY)->InsertItem(items[i],dest[i]);
+            seats[i==rillSlot?rillPeer:rillSlot]->getStorage(LOC_INVENTORY)->InsertItem(items[i],dest[i]);
         }
         reset("Completed");
         return result;
     }
 };
-static RillTrade tradeDesk;
+RillTrade::Quote RillTrade::prices[seatCount][100]{};
+unsigned RillTrade::nextQuote=0;
+static RillTrade desks[seatCount][seatCount];
+static RillTrade& desk(unsigned a,unsigned b){return desks[std::min(a,b)][std::max(a,b)];}
+static void resetPairs(const char* state)
+{
+    for(unsigned i=0;i<seatCount;++i) if(i!=rillSlot) desk(rillSlot,i).reset(state);
+}
 template<unsigned Slot> static int32 rillSeat()
 {
     static std::string session;
     static unsigned last = 0;
     static unsigned handled = 0;
     auto& player=seats[rillSlot];
+    rillPeer=selected[rillSlot];
+    auto& tradeDesk=desk(rillSlot,rillPeer);
     static auto checked = server_clock::now();
     static auto seen = server_clock::now();
     static auto loading = seen;
@@ -371,7 +409,7 @@ template<unsigned Slot> static int32 rillSeat()
     {
         session.clear();
         if (player) player->leave();
-        tradeDesk.reset("Offline");
+        resetPairs("Offline");
         player.reset();
         std::ofstream(rillFile("rill-player.tsv"),std::ios::trunc);
         last = 0;
@@ -387,7 +425,7 @@ template<unsigned Slot> static int32 rillSeat()
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=18) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=19) && npc==17719296) || ((op==4 || op==5) && (npc>>12)==4196) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
     if (session==key && frame<=last) return 0;
     if (session != key || now - checked > 10s || action)
     {
@@ -397,9 +435,8 @@ template<unsigned Slot> static int32 rillSeat()
         checked = now;
         if (session != key)
         {
-            auto& partner=seats[1-rillSlot];
-            if (partner && (partner->id==id || partner->accid==rill_db->GetUIntData(0))) return 0;
-            tradeDesk.reset("Idle");
+            for(auto& partner:seats) if (partner && partner.get()!=player.get() && (partner->id==id || partner->accid==rill_db->GetUIntData(0))) return 0;
+            resetPairs("Idle");
             for(auto& q:tradeDesk.prices[rillSlot]) q={};
             if (player) player->leave();
             player = std::make_unique<RillPlayer>();
@@ -449,9 +486,9 @@ template<unsigned Slot> static int32 rillSeat()
                 if(words[pos]!='3' || words[pos+1]>'9' || digits.size()>=10) return 0;
                 digits+=words[pos+1];
             }
-            if(!digits.empty() && pos+2<words.size() && seats[1-rillSlot])
+            for(unsigned i=0;i<seatCount;++i) if(i!=rillSlot && !digits.empty() && pos+2<words.size() && seats[i])
             {
-                auto& peer=*seats[1-rillSlot];
+                auto& peer=*seats[i];
                 if(sql->Query("SELECT l.linkshellid FROM linkshells l JOIN char_inventory i ON l.linkshellid=CONV(HEX(REVERSE(LEFT(i.extra,4))),16,10) WHERE l.broken=0 AND l.linkshellid=%s AND i.itemid IN (513,514,515) AND i.charid IN (%u,%u) GROUP BY l.linkshellid HAVING COUNT(DISTINCT i.charid)=2",digits.c_str(),player->id,peer.id)!=SQL_ERROR && sql->NextRow()==SQL_SUCCESS)
                 {
                     peer.heard="<"+player->GetName()+">:"+words.substr(pos+2);
@@ -459,9 +496,9 @@ template<unsigned Slot> static int32 rillSeat()
                 }
             }
         }
-        else if(tradeDesk.inRange(20))
+        else for(unsigned i=0;i<seatCount;++i) if(i!=rillSlot && tradeDesk.inRange(20,i))
         {
-            auto& peer=*seats[1-rillSlot];
+            auto& peer=*seats[i];
             peer.heard=player->GetName()+":"+words;
             ++peer.heardSeq;
         }
@@ -472,7 +509,9 @@ template<unsigned Slot> static int32 rillSeat()
     if (now >= nextPopulation)
     {
         nextPopulation=now+200ms;
-        if (!rillSlot || !seats[0] || now-seats[0]->pulse>1s) for (uint16 area : {100,231})
+        bool first=true;
+        for(unsigned i=0;i<rillSlot;++i) if(seats[i] && now-seats[i]->pulse<1s) first=false;
+        if(first) for (uint16 area : {100,231})
         {
             auto* zone=zoneutils::GetZone(area);
             if (!zone) continue;
@@ -495,23 +534,35 @@ template<unsigned Slot> static int32 rillSeat()
         }
         if (tradeDesk.result=="Review" && (!tradeDesk.inRange() || now>tradeDesk.expires)) tradeDesk.reset("Expired");
         tradeDesk.publishMarket();
+        std::ofstream roster(rillFile("rill-group.tsv"),std::ios::trunc);
+        roster<<id<<' '<<rillSlot<<' '<<rillPeer<<' '<<taxRate(player->area)<<"\n";
+        for(unsigned i=0;i<seatCount;++i) if(i!=rillSlot && seats[i])
+        {
+            auto& p=*seats[i];
+            bool member=player->PParty && player->PParty==p.PParty;
+            bool nearby=tradeDesk.inRange(35,i);
+            if(!nearby && !member) continue;
+            roster<<i<<' '<<p.GetName()<<' '<<member<<' '<<nearby<<' '<<p.health.hp<<' '<<p.GetMaxHP()<<' '<<p.health.mp<<' '<<p.health.tp<<' '
+                  <<(nearby?p.loc.p.x:0)<<' '<<(nearby?p.loc.p.z:0)<<' '<<(nearby?p.loc.p.y:0)<<' '<<p.GetLocalVar("RillMotion")<<' '<<unsigned(p.loc.p.rotation)<<"\n";
+        }
+        roster<<"END\n";
         std::ofstream social(rillFile("rill-peer.tsv"),std::ios::trunc);
-        social<<id<<' '<<tradeDesk.revision<<' '<<(tradeDesk.inRange(20)?seats[1-rillSlot]->GetName():"-")<<' ';
-        for(unsigned i:{rillSlot,1-rillSlot})
+        social<<id<<' '<<tradeDesk.revision<<' '<<(tradeDesk.inRange(20)?seats[rillPeer]->GetName():"-")<<' ';
+        for(unsigned i:{rillSlot,rillPeer})
         {
             auto o=tradeDesk.offers[i];
             social<<o.item<<' '<<o.qty<<' '<<o.ready<<' ';
         }
         social<<player->heardSeq<<' '<<player->heard<<' ';
-        auto& other=tradeDesk.inRange(20)?*seats[1-rillSlot]:*player;
+        auto& other=tradeDesk.inRange(20)?*seats[rillPeer]:*player;
         social<<other.loc.p.x<<' '<<other.loc.p.z<<' '<<other.loc.p.y<<' '<<other.GetLocalVar("RillMotion")<<' ';
         social<<tradeDesk.inRange()<<' '<<unsigned(other.loc.p.rotation)<<' ';
-        bool paired=player->west && player->PParty && seats[1-rillSlot] && player->PParty==seats[1-rillSlot]->PParty;
-        if (player->inviteUntil<now || !seats[1-rillSlot] || player->invitedBy!=seats[1-rillSlot]->id) player->invitedBy=0;
+        bool paired=player->west && player->PParty && seats[rillPeer] && player->PParty==seats[rillPeer]->PParty;
+        if (player->inviteUntil<now || !seats[rillPeer] || player->invitedBy!=seats[rillPeer]->id) player->invitedBy=0;
         social<<player->invitedBy<<' ';
         if (paired)
         {
-            auto& ally=*seats[1-rillSlot];
+            auto& ally=*seats[rillPeer];
             social<<ally.GetName()<<' '<<ally.health.hp<<' '<<ally.GetMaxHP()<<' '<<ally.health.mp<<' '<<ally.health.tp<<' ';
         }
         else social<<"- 0 0 0 0 ";
@@ -530,29 +581,41 @@ template<unsigned Slot> static int32 rillSeat()
         handled=seq;
         sol::protected_function interact = lua["RillInteract"];
         std::string reply="Server interaction unavailable";
-        if(op==17 || op==18) reply=tradeDesk.market(op,choice);
+        if(op==19)
+        {
+            if(choice>=seatCount || choice==rillSlot || !seats[choice] || !tradeDesk.inRange(35,choice)) reply="Player unavailable";
+            else
+            {
+                if(tradeDesk.result=="Review") tradeDesk.reset("Cancelled");
+                selected[rillSlot]=choice;
+                reply="Player selected";
+            }
+        }
+        else if(op==17 || op==18) reply=tradeDesk.market(op,choice);
         else if (op==16)
         {
-            auto& other=seats[1-rillSlot];
+            auto& other=seats[rillPeer];
             reply="Both players must be nearby in West Ronfaure";
             if (choice==2 && player->PParty)
             {
-                player->PParty->DisbandParty();
-                reply="Party disbanded";
+                if(player->PParty->members.size()>2) {player->PParty->RemoveMember(player.get());reply="Left party";}
+                else {player->PParty->DisbandParty();reply="Party disbanded";}
             }
             else if (choice==3) {player->invitedBy=0;reply="Invitation declined";}
             else if (tradeDesk.inRange(20) && player->west && other->west &&
-                     player->health.hp>0 && other->health.hp>0 && !player->PParty && !other->PParty)
+                     player->health.hp>0 && other->health.hp>0 && !(player->PParty && other->PParty))
             {
-                if (choice==0)
+                if (choice==0 && !other->PParty && (!player->PParty || player->PParty->GetLeader()==player.get()))
                 {
+                    if(desk(rillPeer,selected[rillPeer]).result=="Review") return 0;
+                    selected[rillPeer]=rillSlot;
                     other->invitedBy=player->id;
                     other->inviteUntil=now+60s;
                     reply="Invitation sent";
                 }
-                else if (choice==1 && player->invitedBy==other->id && now<player->inviteUntil)
+                else if (choice==1 && !player->PParty && (!other->PParty || other->PParty->GetLeader()==other.get()) && player->invitedBy==other->id && now<player->inviteUntil)
                 {
-                    auto* party=new CParty(other.get());
+                    auto* party=other->PParty ? other->PParty : new CParty(other.get());
                     party->AddMember(player.get());
                     player->invitedBy=other->invitedBy=0;
                     reply="Party formed";
@@ -581,10 +644,10 @@ template<unsigned Slot> static int32 rillSeat()
             reply="Action unavailable";
             if (!player->west) reply="Enter West Ronfaure first.";
             else if (target==9999 && op==10 && id && id<1024 && player->PParty &&
-                     seats[1-rillSlot] && seats[1-rillSlot]->PParty==player->PParty && player->health.hp>0 &&
+                     seats[rillPeer] && seats[rillPeer]->PParty==player->PParty && player->health.hp>0 &&
                      charutils::hasSpell(player.get(),uint16(id)))
             {
-                reply=player->PAI->Cast(seats[1-rillSlot]->targid,static_cast<SpellID>(id)) ? "Casting started" : "Cannot cast";
+                reply=player->PAI->Cast(seats[rillPeer]->targid,static_cast<SpellID>(id)) ? "Casting started" : "Cannot cast";
             }
             else if (target && (target>=4096 || !player->SpawnMOBList.count((4196u<<12)+target)))
                 reply="Invalid target";
@@ -685,7 +748,7 @@ template<unsigned Slot> static int32 rillSeat()
             }
         }
         player->clearPacketList();
-        if (op==3 && reply.rfind("travel",0)==0) {player->area=choice;tradeDesk.reset("Zone changed");}
+        if (op==3 && reply.rfind("travel",0)==0) {player->area=choice;resetPairs("Zone changed");}
         if (reply.rfind("travel\t100\t",0)==0 && !player->west)
         {
             auto& fighter=player;
@@ -720,5 +783,9 @@ static int32 rill_tick(time_point, CTaskMgr::CTask*)
 {
     rillSlot=0; rillSeat<0>();
     rillSlot=1; rillSeat<1>();
+    rillSlot=2; rillSeat<2>();
+    rillSlot=3; rillSeat<3>();
+    rillSlot=4; rillSeat<4>();
+    rillSlot=5; rillSeat<5>();
     return 0;
 }

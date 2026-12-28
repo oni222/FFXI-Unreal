@@ -1,18 +1,22 @@
-"""Second-seat JSON stream over an existing trusted OpenSSH connection."""
+"""Guest JSON stream over an existing trusted OpenSSH connection."""
 import base64, contextlib, json, msvcrt, os, re, subprocess, sys, threading, time
 from pathlib import Path
 
 FILES = ('rill-dialog.json rill-gear.json rill-status.json rill-zones.tsv '
          'rill-npcs.tsv rill-npcs-100.tsv rill-npcs-231.tsv rill-player.tsv '
-         'rill-peer.tsv rill-market.tsv rill-storage.tsv rill-battle.tsv rill.reply').split()
+         'rill-peer.tsv rill-group.tsv rill-market.tsv rill-storage.tsv rill-battle.tsv rill.reply').split()
 WORLD = ['rill-mobs-100.tsv','rill-mobs-231.tsv','rill-look.json']
 
-def paths(folder):
-    return {name:(folder.parent if name in WORLD else folder)/name for name in FILES+WORLD}
+def paths(folder,hosting=False):
+    looks={f'look{i}.json':folder/f'look{i}.json' for i in range(6)}
+    if hosting:
+        from play import seat_folder
+        looks={f'look{i}.json':seat_folder(i)/'rill-look.json' for i in range(6)}
+    return looks | {name:(folder.parent if name in WORLD else folder)/name for name in FILES+WORLD}
 
 def changes(folder,seen):
     result={}
-    for name,path in paths(folder).items():
+    for name,path in paths(folder,True).items():
         try:
             stamp=path.stat().st_mtime_ns
             if seen.get(name)==stamp: continue
@@ -34,12 +38,18 @@ def write(path,data):
 
 def host():
     from desktop import Session,server
-    session=Session(True)
-    folder=server/'second'
-    folder.mkdir(exist_ok=True)
+    from play import seat_folder
     seen={}
-    with (folder/'rill.lock').open('a+b') as lock:
-        msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+    with contextlib.ExitStack() as locks:
+        for index in range(1,6):
+            folder=seat_folder(index)
+            folder.mkdir(exist_ok=True)
+            lock=locks.enter_context((folder/'rill.lock').open('a+b'))
+            try: msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            except OSError: continue
+            session=Session(index)
+            break
+        else: raise RuntimeError('No guest seats available')
         try:
             while True:
                 line=sys.stdin.buffer.readline(16384)

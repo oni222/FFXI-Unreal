@@ -137,6 +137,21 @@
                             FVector2f P(Screen.X*Size.X/Width,Screen.Y*Size.Y/Height);
                             float K=FMath::Sin(PI*U)*FMath::Sin(PI*T);
                             float D=1+K*5;
+                            // Project the earlier positions of each mote along its orbit.
+                            for(int Trail=1;Trail<=4;++Trail)
+                            {
+                                const float Delay=Trail*.014f;
+                                if(U<Delay || T<Delay) break;
+                                const float Angle=A-Delay*3;
+                                const float Distance=Burst?(T-Delay)*98:(Craft?22:57)*(1-(U-Delay)*.65f);
+                                const FVector Past=Base+FVector(Distance*FMath::Cos(Angle),Distance*FMath::Sin(Angle),
+                                    Craft?-42+(U-Delay)*58:-80+(U-Delay)*175);
+                                FVector2D Pixel;
+                                if(!PC->ProjectWorldLocationToScreen(Past,Pixel)) continue;
+                                const float Glow=D*(2.5f-Trail*.34f);
+                                Draw(&Flare,FVector2f(Pixel.X*Size.X/Width-Glow,Pixel.Y*Size.Y/Height-Glow),
+                                    FVector2f(2*Glow,2*Glow),Hue.CopyWithNewOpacity(K*(5-Trail)*.12f),0);
+                            }
                             Draw(Brush,P-FVector2f(D,.6f),FVector2f(D*2,1.2f),Hue.CopyWithNewOpacity(K),0);
                             Draw(Brush,P-FVector2f(.6f,D),FVector2f(1.2f,D*2),Hue.CopyWithNewOpacity(K),0);
                         }

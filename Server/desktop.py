@@ -1,4 +1,4 @@
-"""Console-free, two-seat launcher. Keep the account state in this process."""
+"""Console-free, six-seat launcher. Keep the account state in this process."""
 import ctypes
 import json
 import msvcrt
@@ -9,7 +9,7 @@ import secrets
 import subprocess as sp
 import sys
 import threading
-from play import Link, auth, character, roster, server
+from play import Link, auth, character, roster, server, seat_folder
 
 root = Path(__file__).resolve().parents[1]
 hidden = sp.CREATE_NO_WINDOW
@@ -102,7 +102,7 @@ def launch(editor):
     import contextlib
     with contextlib.ExitStack() as locks:
         alias=os.getenv('RILL_SSH_HOST')
-        folders=(server/'remote'/'second',) if alias else (server,server/'second')
+        folders=(server/'remote'/'second',) if alias else tuple(map(seat_folder,range(6)))
         for folder in folders:
             folder.mkdir(exist_ok=True)
             lock=locks.enter_context((folder/"rill.lock").open("a+b"))
@@ -110,8 +110,8 @@ def launch(editor):
                 msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
                 break
             except OSError: pass
-        else: raise RuntimeError("Both local clients are already running.")
-        session = Session(folder!=server)
+        else: raise RuntimeError("All available seats are occupied.")
+        session = Session(folders.index(folder))
         address = r'\\.\pipe\Rill-' + secrets.token_hex(16)
         key = secrets.token_bytes(32)
         with Listener(address, family="AF_PIPE", authkey=key) as listener:

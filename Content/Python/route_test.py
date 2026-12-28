@@ -129,6 +129,7 @@ class RouteTest:
         if target=='field':
             if not c.combat or c.menu.pending: return
             if not self.field_steps:
+                if c.combat.phases or (c.combat.mode or '').startswith('BattleField_'): return
                 self.plan.pop(0)
                 return
             cmd=self.field_steps.pop(0)

@@ -42,7 +42,7 @@ async def main():
             config=path/'config'
             config.write_text(f'Host qa-seat\n HostName 127.0.0.1\n Port {port}\n User qa\n'
                 f' IdentitiesOnly yes\n IdentityFile "{path.as_posix()}/identity"\n UserKnownHostsFile "{path.as_posix()}/known"\n')
-            proc=await asyncio.create_subprocess_exec(sys.executable,'-u',str(root/'Server/test_pair.py'),
+            proc=await asyncio.create_subprocess_exec(sys.executable,'-u',str(root/('Server/test_group.py' if '--group' in sys.argv else 'Server/test_pair.py')),
                 *sys.argv[1:],'--stream',env=dict(os.environ,RILL_TEST_SSH_CONFIG=str(config)))
             return await proc.wait()
 if __name__=='__main__':

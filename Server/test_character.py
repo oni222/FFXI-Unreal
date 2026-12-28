@@ -120,7 +120,8 @@ class MenuTest(unittest.TestCase):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
             from character_menu import Menu,u
-            from client_market import show,u as market_ui
+            from client_market import show,totals,u as market_ui
+            self.assertEqual(totals(333,3,500),(999,49,1048))
             from client_commands import run
             p=parse(FRAME)
             m=Menu(tmp)
@@ -148,7 +149,10 @@ class MenuTest(unittest.TestCase):
             show(m,c,None,p,'Enter')
             show(m,c,None,p,'Enter')
             self.assertEqual(m.pending,11)
-            market_ui.log.assert_called_with('RillTalk 11 17719296 17 31')
+            market_ui.log.assert_called_with('RillTalk 11 17719296 17 31002')
+            m.pending=m.until=0
+            for key in ('Enter','Left','Left','Enter'): show(m,c,None,p,key)
+            market_ui.log.assert_called_with('RillTalk 12 17719296 17 31001')
 
     def test_navigation_and_containers(self):
         from unittest.mock import MagicMock,patch
