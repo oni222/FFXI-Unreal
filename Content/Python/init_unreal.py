@@ -23,3 +23,7 @@ if os.environ.get("RILL_PIPE"):
     import unreal, rill_login
     rill_login.live = rill_login.Login()
     rill_login.handle = unreal.register_slate_post_tick_callback(rill_login.live.tick)
+
+if os.environ.get("RILL_WORLD"):
+    import unreal, world_preview
+    world_preview.handle=unreal.register_slate_post_tick_callback(world_preview.tick)

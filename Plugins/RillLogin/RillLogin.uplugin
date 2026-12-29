@@ -1,1 +1,1 @@
-{"FileVersion":3,"Version":1,"VersionName":"1.0","FriendlyName":"Rill Login","EnabledByDefault":true,"Modules":[{"Name":"RillLogin","Type":"Runtime","LoadingPhase":"Default"}]}
+{"FileVersion":3,"Version":1,"VersionName":"1.0","FriendlyName":"Rill Login","EnabledByDefault":true,"Plugins":[{"Name":"ProceduralMeshComponent","Enabled":true}],"Modules":[{"Name":"RillLogin","Type":"Runtime","LoadingPhase":"Default"}]}

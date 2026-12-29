@@ -1,0 +1,147 @@
+#include "RillLogin.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "ImageUtils.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "ProceduralMeshComponent.h"
+#include <charconv>
+
+// Read Noesis' triangulated, positive, unified v/vt/vn export. Build just the
+// current zone. Group disconnected OBJ chunks using the same DAT texture.
+namespace
+{
+struct FZoneSection
+{
+    TArray<int32> Indices;
+    TArray<FVector> Positions;
+    TArray<FVector2D> UVs;
+    TArray<FVector> Normals;
+};
+template<class T> bool NextNumber(const char*& P,const char* End,T& Value)
+{
+    while(P<End && (*P==' ' || *P=='\t')) ++P;
+    auto Result=std::from_chars(P,End,Value);
+    P=Result.ptr;
+    return Result.ec==std::errc{};
+}
+}
+int32 URillLogin::LoadLandscape(APawn* Pawn,int32 Zone)
+{
+    if(!Pawn || Zone<1 || Zone>299) return 0;
+    const FString Folder=FPaths::ProjectSavedDir()/TEXT("ZoneCache")/FString::FromInt(Zone);
+    if(!FPaths::FileExists(Folder/TEXT("ready.json"))) return 0;
+    auto* Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Player/M_ZoneLandscape.M_ZoneLandscape"));
+    if(!Master) return 0;
+    TArray<uint8> Raw;
+    if(!FFileHelper::LoadFileToArray(Raw,*(Folder/TEXT("City.obj")))) return 0;
+    const char* P=reinterpret_cast<const char*>(Raw.GetData());
+    const char* End=P+Raw.Num();
+    TArray<FVector> Vertices,Normals;
+    TArray<FVector2D> Coordinates;
+    TMap<FString,FZoneSection> Sections;
+    FZoneSection* Part=nullptr;
+    TMap<int32,int32> Local;
+    int32 Triangles=0;
+    while(P<End)
+    {
+        const char* E=static_cast<const char*>(memchr(P,'\n',End-P));
+        if(!E) E=End;
+        if(E-P>=3 && P[0]=='v')
+        {
+            char Kind=P[1];
+            P+=2;
+            float X,Y,Z;
+            if(!NextNumber(P,E,X)||!NextNumber(P,E,Y)) return 0;
+            if(Kind=='t') Coordinates.Emplace(X,1.f-Y);
+            else
+            {
+                if(!NextNumber(P,E,Z)) return 0;
+                if(Kind=='n') Normals.Emplace(X,Z,-Y);
+                else Vertices.Emplace(X*100,Z*100,-Y*100);
+            }
+        }
+        else if(E-P>7 && !memcmp(P,"usemtl ",7))
+        {
+            // Padding is part of the DAT texture name, even before .png.
+            FString Key=FString(int32(E-P-7),P+7);
+            Key.RemoveFromEnd(TEXT("\r"));
+            if(Key.Contains(TEXT("/"))||Key.Contains(TEXT("\\"))) return 0;
+            Part=Key.TrimStartAndEnd().Equals(TEXT("_explicitnoblend"))?nullptr:&Sections.FindOrAdd(Key);
+            Local.Reset();
+        }
+        else if(Part && E-P>2 && P[0]=='f' && P[1]==' ')
+        {
+            ++P;
+            for(int Corner=0;Corner<3;++Corner)
+            {
+                int32 Id;
+                if(!NextNumber(P,E,Id) || Id<1 || Id>Vertices.Num() || Id>Coordinates.Num()) return 0;
+                while(P<E && *P!=' ' && *P!='\t') ++P;
+                --Id;
+                if(int32* Index=Local.Find(Id)) Part->Indices.Add(*Index);
+                else
+                {
+                    const int32 N=Part->Positions.Add(Vertices[Id]);
+                    Local.Add(Id,N);
+                    Part->Indices.Add(N);
+                    Part->UVs.Add(Coordinates[Id]);
+                    Part->Normals.Add(Normals.IsValidIndex(Id)?Normals[Id]:FVector::UpVector);
+                }
+            }
+            ++Triangles;
+        }
+        if(E==End) break;
+        P=E+1;
+    }
+    if(!Triangles) return 0;
+    Raw.Empty(); Vertices.Empty(); Coordinates.Empty(); Normals.Empty(); Local.Empty();
+    UWorld* World=Pawn->GetWorld();
+    auto* Owner=World->SpawnActor<AActor>();
+    if(!Owner) return 0;
+    auto* Mesh=NewObject<UProceduralMeshComponent>(Owner);
+    Owner->SetRootComponent(Mesh);
+    Mesh->bUseComplexAsSimpleCollision=true;
+    Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+    Mesh->RegisterComponent();
+    int32 Index=0,Textured=0;
+    for(auto& Entry:Sections)
+    {
+        auto& Data=Entry.Value;
+        if(Data.Indices.IsEmpty()) continue;
+        auto* Material=UMaterialInstanceDynamic::Create(Master,Mesh);
+        if(auto* Texture=FImageUtils::ImportFileAsTexture2D(Folder/(Entry.Key+TEXT(".png"))))
+        {
+            Material->SetTextureParameterValue(TEXT("Diffuse"),Texture);
+            // The dungeon stone textures store shading in alpha.
+            if(((Zone==42 || Zone==26) && Entry.Key.StartsWith(TEXT("model   "))) ||
+               Entry.Key.Contains(TEXT("ron_jim")) || Entry.Key.Contains(TEXT("ron_kab")) ||
+               Entry.Key.Contains(TEXT("ron_ro")))
+                Material->SetScalarParameterValue(TEXT("Opaque"),1.f);
+            ++Textured;
+        }
+        Mesh->CreateMeshSection_LinearColor(Index,Data.Positions,Data.Indices,Data.Normals,Data.UVs,
+            TArray<FLinearColor>(),TArray<FProcMeshTangent>(),false);
+        Mesh->SetMaterial(Index++,Material);
+        Data=FZoneSection();
+    }
+    if(!Index){ Owner->Destroy(); return 0; }
+    // Cook once after all material sections have been populated.
+    for(int32 I=0;I<Index;++I) Mesh->GetProcMeshSection(I)->bEnableCollision=true;
+    FProcMeshSection Last=*Mesh->GetProcMeshSection(Index-1);
+    Mesh->SetProcMeshSection(Index-1,Last);
+    for(TActorIterator<AStaticMeshActor> It(World);It;++It)
+    {
+        UStaticMesh* Asset=It->GetStaticMeshComponent()->GetStaticMesh();
+        if(Asset && Asset->GetPathName().StartsWith(TEXT("/Game/Sandy/")))
+        {
+            It->SetActorHiddenInGame(true);
+            It->SetActorEnableCollision(false);
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("RillLandscape zone=%d triangles=%d textures=%d/%d"),Zone,Triangles,Textured,Index);
+    return Triangles;
+}

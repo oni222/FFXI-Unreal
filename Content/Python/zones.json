@@ -1,0 +1,2574 @@
+{
+  "1": {
+    "name": "Phanauet_Channel",
+    "source": "ROM3/0/0.DAT",
+    "entry": [
+      4.066,
+      -3.5,
+      -10.45
+    ]
+  },
+  "2": {
+    "name": "Carpenters_Landing",
+    "source": "ROM3/0/1.DAT",
+    "entry": [
+      6.509,
+      -9.163,
+      -819.333
+    ]
+  },
+  "3": {
+    "name": "Manaclipper",
+    "source": "ROM3/0/2.DAT",
+    "entry": [
+      0.033,
+      -3.0,
+      2.725
+    ]
+  },
+  "4": {
+    "name": "Bibiki_Bay",
+    "source": "ROM3/0/3.DAT",
+    "entry": [
+      669.917,
+      -23.138,
+      911.655
+    ]
+  },
+  "5": {
+    "name": "Uleguerand_Range",
+    "source": "ROM3/0/4.DAT",
+    "entry": [
+      363.025,
+      16.0,
+      -60.0
+    ]
+  },
+  "6": {
+    "name": "Bearclaw_Pinnacle",
+    "source": "ROM3/0/5.DAT",
+    "entry": [
+      -680.0,
+      16.0,
+      -540.0
+    ]
+  },
+  "7": {
+    "name": "Attohwa_Chasm",
+    "source": "ROM3/0/6.DAT",
+    "entry": [
+      -194.486,
+      -11.58,
+      339.829
+    ]
+  },
+  "8": {
+    "name": "Boneyard_Gully",
+    "source": "ROM3/0/7.DAT",
+    "entry": [
+      -709.507,
+      20.434,
+      457.366
+    ]
+  },
+  "9": {
+    "name": "PsoXja",
+    "source": "ROM3/0/8.DAT",
+    "entry": [
+      -29.956,
+      -1.903,
+      212.521
+    ]
+  },
+  "10": {
+    "name": "The_Shrouded_Maw",
+    "source": "ROM3/0/9.DAT",
+    "entry": [
+      -300.0,
+      -1.5,
+      -220.0
+    ]
+  },
+  "11": {
+    "name": "Oldton_Movalpolos",
+    "source": "ROM3/0/10.DAT",
+    "entry": [
+      70.956,
+      5.99,
+      139.843
+    ]
+  },
+  "12": {
+    "name": "Newton_Movalpolos",
+    "source": "ROM3/0/11.DAT",
+    "entry": [
+      -261.858,
+      10.858,
+      180.559
+    ]
+  },
+  "13": {
+    "name": "Mine_Shaft_2716",
+    "source": "ROM3/0/12.DAT",
+    "entry": [
+      -116.599,
+      -122.103,
+      -620.01
+    ]
+  },
+  "14": {
+    "name": "Hall_of_Transference",
+    "source": "ROM3/0/13.DAT",
+    "entry": [
+      -216.449,
+      -8.635,
+      280.0
+    ]
+  },
+  "15": {
+    "name": "Abyssea-Konschtat",
+    "source": "ROM/240/106.DAT",
+    "entry": [
+      360.0,
+      -16.043,
+      -400.0
+    ]
+  },
+  "16": {
+    "name": "Promyvion-Holla",
+    "source": "ROM3/0/15.DAT",
+    "entry": [
+      179.973,
+      -2.1,
+      -23.145
+    ]
+  },
+  "17": {
+    "name": "Spire_of_Holla",
+    "source": "ROM3/0/16.DAT",
+    "entry": [
+      -0.039,
+      -4.083,
+      -293.741
+    ]
+  },
+  "18": {
+    "name": "Promyvion-Dem",
+    "source": "ROM3/0/17.DAT",
+    "entry": [
+      20.0,
+      -2.1,
+      63.031
+    ]
+  },
+  "19": {
+    "name": "Spire_of_Dem",
+    "source": "ROM3/0/18.DAT",
+    "entry": [
+      -0.039,
+      -4.083,
+      293.641
+    ]
+  },
+  "20": {
+    "name": "Promyvion-Mea",
+    "source": "ROM3/0/19.DAT",
+    "entry": [
+      100.0,
+      -2.059,
+      183.068
+    ]
+  },
+  "21": {
+    "name": "Spire_of_Mea",
+    "source": "ROM3/0/20.DAT",
+    "entry": [
+      -0.039,
+      -4.083,
+      293.641
+    ]
+  },
+  "22": {
+    "name": "Promyvion-Vahzl",
+    "source": "ROM3/0/21.DAT",
+    "entry": [
+      -140.0,
+      -2.1,
+      -56.893
+    ]
+  },
+  "23": {
+    "name": "Spire_of_Vahzl",
+    "source": "ROM3/0/22.DAT",
+    "entry": [
+      -0.039,
+      -4.083,
+      293.641
+    ]
+  },
+  "24": {
+    "name": "Lufaise_Meadows",
+    "source": "ROM3/0/23.DAT",
+    "entry": [
+      -475.825,
+      -20.461,
+      281.149
+    ]
+  },
+  "25": {
+    "name": "Misareaux_Coast",
+    "source": "ROM3/0/24.DAT",
+    "entry": [
+      567.624,
+      -20.0,
+      280.775
+    ]
+  },
+  "26": {
+    "name": "Tavnazian_Safehold",
+    "source": "ROM3/0/25.DAT",
+    "entry": [
+      7.424,
+      -31.201,
+      155.009
+    ]
+  },
+  "27": {
+    "name": "Phomiuna_Aqueducts",
+    "source": "ROM3/0/26.DAT",
+    "entry": [
+      260.02,
+      -2.12,
+      -290.461
+    ]
+  },
+  "28": {
+    "name": "Sacrarium",
+    "source": "ROM3/0/27.DAT",
+    "entry": [
+      -219.996,
+      -18.587,
+      82.795
+    ]
+  },
+  "29": {
+    "name": "Riverne-Site_B01",
+    "source": "ROM3/0/28.DAT",
+    "entry": [
+      309.5,
+      -1.5,
+      -706.5
+    ]
+  },
+  "30": {
+    "name": "Riverne-Site_A01",
+    "source": "ROM3/0/29.DAT",
+    "entry": [
+      184.5,
+      1.0,
+      359.5
+    ]
+  },
+  "31": {
+    "name": "Monarch_Linn",
+    "source": "ROM3/0/30.DAT",
+    "entry": [
+      5.589,
+      1.835,
+      -0.426
+    ]
+  },
+  "32": {
+    "name": "Sealions_Den",
+    "source": "ROM3/0/31.DAT",
+    "entry": [
+      600.101,
+      130.355,
+      797.612
+    ]
+  },
+  "33": {
+    "name": "AlTaieu",
+    "source": "ROM3/0/32.DAT",
+    "entry": [
+      0.0,
+      -12.5,
+      -464.781
+    ]
+  },
+  "34": {
+    "name": "Grand_Palace_of_HuXzoi",
+    "source": "ROM3/0/33.DAT",
+    "entry": [
+      -20.0,
+      -1.5,
+      -355.482
+    ]
+  },
+  "35": {
+    "name": "The_Garden_of_RuHmet",
+    "source": "ROM3/0/34.DAT",
+    "entry": [
+      -420.0,
+      -2.216,
+      243.491
+    ]
+  },
+  "36": {
+    "name": "Empyreal_Paradox",
+    "source": "ROM3/0/35.DAT",
+    "entry": [
+      540.042,
+      -1.181,
+      -597.685
+    ]
+  },
+  "37": {
+    "name": "Temenos",
+    "source": "ROM3/3/82.DAT",
+    "entry": [
+      580.0,
+      -1.5,
+      4.452
+    ]
+  },
+  "38": {
+    "name": "Apollyon",
+    "source": "ROM3/5/1.DAT",
+    "entry": [
+      -400.0,
+      -0.55,
+      -527.0
+    ]
+  },
+  "39": {
+    "name": "Dynamis-Valkurm",
+    "source": "ROM3/5/2.DAT",
+    "entry": [
+      125.0,
+      -7.689,
+      110.0
+    ]
+  },
+  "40": {
+    "name": "Dynamis-Buburimu",
+    "source": "ROM3/5/3.DAT",
+    "entry": [
+      158.0,
+      0.899,
+      -178.0
+    ]
+  },
+  "41": {
+    "name": "Dynamis-Qufim",
+    "source": "ROM3/5/4.DAT",
+    "entry": [
+      -19.0,
+      -17.3,
+      104.0
+    ]
+  },
+  "42": {
+    "name": "Dynamis-Tavnazia",
+    "source": "ROM3/5/5.DAT",
+    "entry": [
+      -98.199,
+      -26.751,
+      0.039
+    ]
+  },
+  "43": {
+    "name": "Diorama_Abdhaljs-Ghelsba",
+    "source": "ROM3/5/6.DAT",
+    "entry": [
+      -172.612,
+      -20.6,
+      395.973
+    ]
+  },
+  "44": {
+    "name": "Abdhaljs_Isle-Purgonorgo",
+    "source": "ROM3/5/7.DAT",
+    "entry": [
+      516.223,
+      -3.038,
+      545.258
+    ]
+  },
+  "45": {
+    "name": "Abyssea-Tahrongi",
+    "source": "ROM/240/107.DAT",
+    "entry": [
+      -234.814,
+      15.467,
+      -603.425
+    ]
+  },
+  "46": {
+    "name": "Open_sea_route_to_Al_Zahbi",
+    "source": "ROM4/0/0.DAT",
+    "entry": [
+      0.24,
+      -9.671,
+      28.534
+    ]
+  },
+  "47": {
+    "name": "Open_sea_route_to_Mhaura",
+    "source": "ROM4/0/1.DAT",
+    "entry": [
+      0.34,
+      -12.232,
+      -4.12
+    ]
+  },
+  "48": {
+    "name": "Al_Zahbi",
+    "source": "ROM4/0/2.DAT",
+    "entry": [
+      120.0,
+      -3.816,
+      40.0
+    ]
+  },
+  "49": {
+    "name": "49",
+    "source": "ROM/0/40.DAT"
+  },
+  "50": {
+    "name": "Aht_Urhgan_Whitegate",
+    "source": "ROM4/0/3.DAT",
+    "entry": [
+      -155.854,
+      0.225,
+      -0.004
+    ]
+  },
+  "51": {
+    "name": "Wajaom_Woodlands",
+    "source": "ROM4/1/99.DAT",
+    "entry": [
+      610.542,
+      -28.547,
+      356.247
+    ]
+  },
+  "52": {
+    "name": "Bhaflau_Thickets",
+    "source": "ROM4/7/55.DAT",
+    "entry": [
+      432.986,
+      -11.075,
+      -40.041
+    ]
+  },
+  "53": {
+    "name": "Nashmau",
+    "source": "ROM4/0/6.DAT",
+    "entry": [
+      40.658,
+      -7.527,
+      -24.001
+    ]
+  },
+  "54": {
+    "name": "Arrapago_Reef",
+    "source": "ROM4/0/7.DAT",
+    "entry": [
+      -180.028,
+      -10.335,
+      -559.987
+    ]
+  },
+  "55": {
+    "name": "Ilrusi_Atoll",
+    "source": "ROM4/0/8.DAT",
+    "entry": [
+      509.0,
+      -7.0,
+      100.0
+    ]
+  },
+  "56": {
+    "name": "Periqia",
+    "source": "ROM4/0/9.DAT",
+    "entry": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "57": {
+    "name": "Talacca_Cove",
+    "source": "ROM4/0/10.DAT",
+    "entry": [
+      64.007,
+      -9.281,
+      -99.988
+    ]
+  },
+  "58": {
+    "name": "Silver_Sea_route_to_Nashmau",
+    "source": "ROM4/0/11.DAT",
+    "entry": [
+      0.34,
+      -12.232,
+      -4.12
+    ]
+  },
+  "59": {
+    "name": "Silver_Sea_route_to_Al_Zahbi",
+    "source": "ROM4/0/12.DAT",
+    "entry": [
+      0.34,
+      -12.232,
+      -4.12
+    ]
+  },
+  "60": {
+    "name": "The_Ashu_Talif",
+    "source": "ROM4/0/13.DAT",
+    "entry": [
+      -2.0,
+      -22.0,
+      18.0
+    ]
+  },
+  "61": {
+    "name": "Mount_Zhayolm",
+    "source": "ROM4/0/14.DAT",
+    "entry": [
+      897.992,
+      -10.195,
+      182.576
+    ]
+  },
+  "62": {
+    "name": "Halvung",
+    "source": "ROM4/0/15.DAT",
+    "entry": [
+      119.515,
+      -32.0,
+      -379.987
+    ]
+  },
+  "63": {
+    "name": "Lebros_Cavern",
+    "source": "ROM4/0/16.DAT",
+    "entry": [
+      -476.615,
+      -10.461,
+      -355.162
+    ]
+  },
+  "64": {
+    "name": "Navukgo_Execution_Chamber",
+    "source": "ROM4/0/17.DAT",
+    "entry": [
+      -660.185,
+      -12.079,
+      -199.532
+    ]
+  },
+  "65": {
+    "name": "Mamook",
+    "source": "ROM4/0/18.DAT",
+    "entry": [
+      397.473,
+      -32.284,
+      -219.999
+    ]
+  },
+  "66": {
+    "name": "Mamool_Ja_Training_Grounds",
+    "source": "ROM4/0/19.DAT",
+    "entry": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "67": {
+    "name": "Jade_Sepulcher",
+    "source": "ROM4/0/20.DAT",
+    "entry": [
+      340.383,
+      -13.625,
+      -157.447
+    ]
+  },
+  "68": {
+    "name": "Aydeewa_Subterrane",
+    "source": "ROM4/0/21.DAT",
+    "entry": [
+      356.503,
+      -0.364,
+      -179.607
+    ]
+  },
+  "69": {
+    "name": "Leujaoam_Sanctum",
+    "source": "ROM4/0/22.DAT",
+    "entry": [
+      476.0,
+      8.479,
+      39.0
+    ]
+  },
+  "70": {
+    "name": "Chocobo_Circuit",
+    "source": "ROM4/5/106.DAT",
+    "entry": [
+      -499.454,
+      0.0,
+      -369.042
+    ]
+  },
+  "71": {
+    "name": "The_Colosseum",
+    "source": "ROM4/0/24.DAT",
+    "entry": [
+      -604.0,
+      -1.949,
+      40.0
+    ]
+  },
+  "72": {
+    "name": "Alzadaal_Undersea_Ruins",
+    "source": "ROM4/0/25.DAT",
+    "entry": [
+      325.0,
+      -6.5,
+      -620.0
+    ]
+  },
+  "73": {
+    "name": "Zhayolm_Remnants",
+    "source": "ROM4/0/26.DAT",
+    "entry": [
+      340.0,
+      -8.5,
+      -460.0
+    ]
+  },
+  "74": {
+    "name": "Arrapago_Remnants",
+    "source": "ROM4/0/27.DAT",
+    "entry": [
+      340.0,
+      -8.5,
+      -380.0
+    ]
+  },
+  "75": {
+    "name": "Bhaflau_Remnants",
+    "source": "ROM4/0/28.DAT",
+    "entry": [
+      340.0,
+      15.5,
+      -500.0
+    ]
+  },
+  "76": {
+    "name": "Silver_Sea_Remnants",
+    "source": "ROM4/0/29.DAT",
+    "entry": [
+      340.0,
+      15.5,
+      -220.0
+    ]
+  },
+  "77": {
+    "name": "Nyzul_Isle",
+    "source": "ROM4/0/30.DAT",
+    "entry": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "78": {
+    "name": "Hazhalm_Testing_Grounds",
+    "source": "ROM4/0/31.DAT",
+    "entry": [
+      652.174,
+      -272.632,
+      -104.92
+    ]
+  },
+  "79": {
+    "name": "Caedarva_Mire",
+    "source": "ROM4/0/32.DAT",
+    "entry": [
+      25.965,
+      2.535,
+      -700.0
+    ]
+  },
+  "80": {
+    "name": "Southern_San_dOria_[S]",
+    "source": "ROM5/0/0.DAT",
+    "entry": [
+      103.978,
+      -1.0,
+      -47.951
+    ]
+  },
+  "81": {
+    "name": "East_Ronfaure_[S]",
+    "source": "ROM5/0/1.DAT",
+    "entry": [
+      86.131,
+      -65.817,
+      273.861
+    ]
+  },
+  "82": {
+    "name": "Jugner_Forest_[S]",
+    "source": "ROM5/0/2.DAT",
+    "entry": [
+      -339.471,
+      -6.782,
+      462.074
+    ]
+  },
+  "83": {
+    "name": "Vunkerl_Inlet_[S]",
+    "source": "ROM5/0/3.DAT",
+    "entry": [
+      -393.238,
+      -50.034,
+      741.199
+    ]
+  },
+  "84": {
+    "name": "Batallia_Downs_[S]",
+    "source": "ROM5/0/4.DAT",
+    "entry": [
+      -439.393,
+      -11.765,
+      -239.958
+    ]
+  },
+  "85": {
+    "name": "La_Vaule_[S]",
+    "source": "ROM5/0/5.DAT",
+    "entry": [
+      236.547,
+      -2.25,
+      20.0
+    ]
+  },
+  "86": {
+    "name": "Everbloom_Hollow",
+    "source": "ROM5/0/6.DAT",
+    "entry": [
+      -240.0,
+      6.649,
+      -220.246
+    ]
+  },
+  "87": {
+    "name": "Bastok_Markets_[S]",
+    "source": "ROM5/0/7.DAT",
+    "entry": [
+      -233.879,
+      -2.0,
+      94.0
+    ]
+  },
+  "88": {
+    "name": "North_Gustaberg_[S]",
+    "source": "ROM5/0/8.DAT",
+    "entry": [
+      380.038,
+      -2.25,
+      147.627
+    ]
+  },
+  "89": {
+    "name": "Grauberg_[S]",
+    "source": "ROM5/0/9.DAT",
+    "entry": [
+      -675.0,
+      41.209,
+      -880.0
+    ]
+  },
+  "90": {
+    "name": "Pashhow_Marshlands_[S]",
+    "source": "ROM5/0/10.DAT",
+    "entry": [
+      -219.445,
+      22.5,
+      -490.542
+    ]
+  },
+  "91": {
+    "name": "Rolanberry_Fields_[S]",
+    "source": "ROM5/0/11.DAT",
+    "entry": [
+      -417.175,
+      1.512,
+      337.204
+    ]
+  },
+  "92": {
+    "name": "Beadeaux_[S]",
+    "source": "ROM5/0/12.DAT",
+    "entry": [
+      -297.109,
+      0.008,
+      96.002
+    ]
+  },
+  "93": {
+    "name": "Ruhotz_Silvermines",
+    "source": "ROM5/0/13.DAT",
+    "entry": [
+      80.0,
+      0.5,
+      434.0
+    ]
+  },
+  "94": {
+    "name": "Windurst_Waters_[S]",
+    "source": "ROM5/0/14.DAT",
+    "entry": [
+      -39.996,
+      -7.64,
+      235.0
+    ]
+  },
+  "95": {
+    "name": "West_Sarutabaruta_[S]",
+    "source": "ROM5/0/15.DAT",
+    "entry": [
+      320.018,
+      -6.684,
+      -45.166
+    ]
+  },
+  "96": {
+    "name": "Fort_Karugo-Narugo_[S]",
+    "source": "ROM5/0/16.DAT",
+    "entry": [
+      -572.103,
+      -7.774,
+      -731.53
+    ]
+  },
+  "97": {
+    "name": "Meriphataud_Mountains_[S]",
+    "source": "ROM5/0/17.DAT",
+    "entry": [
+      540.0,
+      -19.355,
+      -599.0
+    ]
+  },
+  "98": {
+    "name": "Sauromugue_Champaign_[S]",
+    "source": "ROM5/0/18.DAT",
+    "entry": [
+      -454.218,
+      -2.923,
+      206.263
+    ]
+  },
+  "99": {
+    "name": "Castle_Oztroja_[S]",
+    "source": "ROM5/0/19.DAT",
+    "entry": [
+      -239.447,
+      -1.813,
+      -19.98
+    ]
+  },
+  "100": {
+    "name": "West_Ronfaure",
+    "source": "ROM/0/120.DAT",
+    "entry": [
+      -24.427,
+      -53.107,
+      140.0
+    ]
+  },
+  "101": {
+    "name": "East_Ronfaure",
+    "source": "ROM/0/121.DAT",
+    "entry": [
+      -16.472,
+      -54.18,
+      140.003
+    ]
+  },
+  "102": {
+    "name": "La_Theine_Plateau",
+    "source": "ROM/0/115.DAT",
+    "entry": [
+      -559.978,
+      -3.098,
+      680.592
+    ]
+  },
+  "103": {
+    "name": "Valkurm_Dunes",
+    "source": "ROM/0/102.DAT",
+    "entry": [
+      760.069,
+      -9.949,
+      409.269
+    ]
+  },
+  "104": {
+    "name": "Jugner_Forest",
+    "source": "ROM/0/114.DAT",
+    "entry": [
+      342.0,
+      -5.0,
+      15.117
+    ]
+  },
+  "105": {
+    "name": "Batallia_Downs",
+    "source": "ROM/0/122.DAT",
+    "entry": [
+      -439.393,
+      -11.765,
+      -239.958
+    ]
+  },
+  "106": {
+    "name": "North_Gustaberg",
+    "source": "ROM/0/123.DAT",
+    "entry": [
+      575.589,
+      -16.677,
+      692.864
+    ]
+  },
+  "107": {
+    "name": "South_Gustaberg",
+    "source": "ROM/0/124.DAT",
+    "entry": [
+      0.84,
+      -5.027,
+      76.838
+    ]
+  },
+  "108": {
+    "name": "Konschtat_Highlands",
+    "source": "ROM/0/90.DAT",
+    "entry": [
+      -160.124,
+      68.25,
+      883.812
+    ]
+  },
+  "109": {
+    "name": "Pashhow_Marshlands",
+    "source": "ROM/0/125.DAT",
+    "entry": [
+      -543.423,
+      22.197,
+      -647.55
+    ]
+  },
+  "110": {
+    "name": "Rolanberry_Fields",
+    "source": "ROM/0/126.DAT",
+    "entry": [
+      -39.23,
+      21.178,
+      635.328
+    ]
+  },
+  "111": {
+    "name": "Beaucedine_Glacier",
+    "source": "ROM/0/72.DAT",
+    "entry": [
+      242.292,
+      4.95,
+      -20.0
+    ]
+  },
+  "112": {
+    "name": "Xarcabard",
+    "source": "ROM/0/57.DAT",
+    "entry": [
+      -136.287,
+      -23.268,
+      137.302
+    ]
+  },
+  "113": {
+    "name": "Cape_Teriggan",
+    "source": "ROM2/0/0.DAT",
+    "entry": [
+      315.644,
+      -1.517,
+      -60.633
+    ]
+  },
+  "114": {
+    "name": "Eastern_Altepa_Desert",
+    "source": "ROM2/0/1.DAT",
+    "entry": [
+      260.09,
+      6.013,
+      320.454
+    ]
+  },
+  "115": {
+    "name": "West_Sarutabaruta",
+    "source": "ROM/0/127.DAT",
+    "entry": [
+      501.209,
+      -12.111,
+      134.432
+    ]
+  },
+  "116": {
+    "name": "East_Sarutabaruta",
+    "source": "ROM/1/0.DAT",
+    "entry": [
+      -341.494,
+      -12.089,
+      106.469
+    ]
+  },
+  "117": {
+    "name": "Tahrongi_Canyon",
+    "source": "ROM/1/1.DAT",
+    "entry": [
+      -65.655,
+      44.371,
+      -737.096
+    ]
+  },
+  "118": {
+    "name": "Buburimu_Peninsula",
+    "source": "ROM/0/71.DAT",
+    "entry": [
+      -276.529,
+      16.403,
+      -324.519
+    ]
+  },
+  "119": {
+    "name": "Meriphataud_Mountains",
+    "source": "ROM/0/101.DAT",
+    "entry": [
+      -121.85,
+      -30.722,
+      -616.268
+    ]
+  },
+  "120": {
+    "name": "Sauromugue_Champaign",
+    "source": "ROM/1/2.DAT",
+    "entry": [
+      -475.679,
+      -3.228,
+      201.675
+    ]
+  },
+  "121": {
+    "name": "The_Sanctuary_of_ZiTah",
+    "source": "ROM2/0/2.DAT",
+    "entry": [
+      -459.974,
+      1.075,
+      -480.899
+    ]
+  },
+  "122": {
+    "name": "RoMaeve",
+    "source": "ROM2/0/3.DAT",
+    "entry": [
+      -0.012,
+      -9.889,
+      -146.43
+    ]
+  },
+  "123": {
+    "name": "Yuhtunga_Jungle",
+    "source": "ROM2/0/4.DAT",
+    "entry": [
+      116.825,
+      6.613,
+      100.0
+    ]
+  },
+  "124": {
+    "name": "Yhoator_Jungle",
+    "source": "ROM2/0/5.DAT",
+    "entry": [
+      -357.024,
+      6.386,
+      139.422
+    ]
+  },
+  "125": {
+    "name": "Western_Altepa_Desert",
+    "source": "ROM2/0/6.DAT",
+    "entry": [
+      379.256,
+      6.954,
+      -7.993
+    ]
+  },
+  "126": {
+    "name": "Qufim_Island",
+    "source": "ROM/0/58.DAT",
+    "entry": [
+      -638.714,
+      16.865,
+      459.966
+    ]
+  },
+  "127": {
+    "name": "Behemoths_Dominion",
+    "source": "ROM/1/3.DAT",
+    "entry": [
+      358.134,
+      24.806,
+      -60.001
+    ]
+  },
+  "128": {
+    "name": "Valley_of_Sorrows",
+    "source": "ROM2/0/7.DAT",
+    "entry": [
+      45.25,
+      -2.115,
+      -140.562
+    ]
+  },
+  "129": {
+    "name": "Ghoyus_Reverie",
+    "source": "ROM5/0/20.DAT",
+    "entry": [
+      -37.993,
+      -0.5,
+      -361.987
+    ]
+  },
+  "130": {
+    "name": "RuAun_Gardens",
+    "source": "ROM2/12/107.DAT",
+    "entry": [
+      -90.952,
+      -25.676,
+      -431.084
+    ]
+  },
+  "131": {
+    "name": "Mordion_Gaol",
+    "source": "ROM/1/4.DAT"
+  },
+  "132": {
+    "name": "Abyssea-La_Theine",
+    "source": "ROM/240/108.DAT",
+    "entry": [
+      696.896,
+      40.844,
+      283.068
+    ]
+  },
+  "133": {
+    "name": "Outer_RaKaznar_[U2]",
+    "source": "ROM9/0/22.DAT"
+  },
+  "134": {
+    "name": "Dynamis-Beaucedine",
+    "source": "ROM2/12/108.DAT",
+    "entry": [
+      -262.0,
+      -40.913,
+      -414.0
+    ]
+  },
+  "135": {
+    "name": "Dynamis-Xarcabard",
+    "source": "ROM2/12/109.DAT",
+    "entry": [
+      560.0,
+      -0.87,
+      -290.0
+    ]
+  },
+  "136": {
+    "name": "Beaucedine_Glacier_[S]",
+    "source": "ROM5/0/21.DAT",
+    "entry": [
+      17.331,
+      -2.813,
+      -654.23
+    ]
+  },
+  "137": {
+    "name": "Xarcabard_[S]",
+    "source": "ROM5/0/22.DAT",
+    "entry": [
+      680.0,
+      -2.495,
+      -300.0
+    ]
+  },
+  "138": {
+    "name": "Castle_Zvahl_Baileys_[S]",
+    "source": "ROM5/0/23.DAT",
+    "entry": [
+      412.02,
+      -13.611,
+      -19.964
+    ]
+  },
+  "139": {
+    "name": "Horlais_Peak",
+    "source": "ROM/1/6.DAT",
+    "entry": [
+      -536.363,
+      157.713,
+      -210.819
+    ]
+  },
+  "140": {
+    "name": "Ghelsba_Outpost",
+    "source": "ROM/0/95.DAT",
+    "entry": [
+      100.002,
+      -2.062,
+      -38.021
+    ]
+  },
+  "141": {
+    "name": "Fort_Ghelsba",
+    "source": "ROM/1/7.DAT",
+    "entry": [
+      -161.497,
+      -21.977,
+      19.986
+    ]
+  },
+  "142": {
+    "name": "Yughott_Grotto",
+    "source": "ROM/1/8.DAT",
+    "entry": [
+      439.814,
+      -42.481,
+      169.755
+    ]
+  },
+  "143": {
+    "name": "Palborough_Mines",
+    "source": "ROM/0/88.DAT",
+    "entry": [
+      4.923,
+      -2.383,
+      59.551
+    ]
+  },
+  "144": {
+    "name": "Waughroon_Shrine",
+    "source": "ROM/0/89.DAT",
+    "entry": [
+      -361.434,
+      101.798,
+      -259.996
+    ]
+  },
+  "145": {
+    "name": "Giddeus",
+    "source": "ROM/0/104.DAT",
+    "entry": [
+      -100.05,
+      -2.664,
+      406.818
+    ]
+  },
+  "146": {
+    "name": "Balgas_Dais",
+    "source": "ROM/0/105.DAT",
+    "entry": [
+      -259.648,
+      113.723,
+      -358.869
+    ]
+  },
+  "147": {
+    "name": "Beadeaux",
+    "source": "ROM/0/61.DAT",
+    "entry": [
+      -297.109,
+      0.008,
+      96.002
+    ]
+  },
+  "148": {
+    "name": "Qulun_Dome",
+    "source": "ROM/0/62.DAT",
+    "entry": [
+      337.901,
+      38.091,
+      20.087
+    ]
+  },
+  "149": {
+    "name": "Davoi",
+    "source": "ROM/0/99.DAT",
+    "entry": [
+      218.468,
+      -2.302,
+      -3.871
+    ]
+  },
+  "150": {
+    "name": "Monastic_Cavern",
+    "source": "ROM/0/100.DAT",
+    "entry": [
+      261.354,
+      -8.792,
+      23.124
+    ]
+  },
+  "151": {
+    "name": "Castle_Oztroja",
+    "source": "ROM/0/63.DAT",
+    "entry": [
+      -239.447,
+      -1.813,
+      -19.98
+    ]
+  },
+  "152": {
+    "name": "Altar_Room",
+    "source": "ROM/0/64.DAT",
+    "entry": [
+      -247.998,
+      12.609,
+      -100.008
+    ]
+  },
+  "153": {
+    "name": "The_Boyahda_Tree",
+    "source": "ROM2/0/8.DAT",
+    "entry": [
+      397.158,
+      3.59,
+      -59.985
+    ]
+  },
+  "154": {
+    "name": "Dragons_Aery",
+    "source": "ROM2/0/9.DAT",
+    "entry": [
+      118.378,
+      -11.935,
+      140.068
+    ]
+  },
+  "155": {
+    "name": "Castle_Zvahl_Keep_[S]",
+    "source": "ROM5/0/24.DAT",
+    "entry": [
+      62.014,
+      -1.907,
+      -19.989
+    ]
+  },
+  "156": {
+    "name": "Throne_Room_[S]",
+    "source": "ROM5/0/25.DAT",
+    "entry": [
+      114.308,
+      -7.639,
+      0.022
+    ]
+  },
+  "157": {
+    "name": "Middle_Delkfutts_Tower",
+    "source": "ROM/0/56.DAT",
+    "entry": [
+      -40.0,
+      -47.852,
+      90.0
+    ]
+  },
+  "158": {
+    "name": "Upper_Delkfutts_Tower",
+    "source": "ROM/1/9.DAT",
+    "entry": [
+      12.098,
+      -102.408,
+      27.683
+    ]
+  },
+  "159": {
+    "name": "Temple_of_Uggalepih",
+    "source": "ROM2/0/10.DAT",
+    "entry": [
+      179.986,
+      -9.694,
+      41.971
+    ]
+  },
+  "160": {
+    "name": "Den_of_Rancor",
+    "source": "ROM2/12/110.DAT",
+    "entry": [
+      260.019,
+      -15.728,
+      319.871
+    ]
+  },
+  "161": {
+    "name": "Castle_Zvahl_Baileys",
+    "source": "ROM/0/60.DAT",
+    "entry": [
+      412.02,
+      -13.611,
+      -19.964
+    ]
+  },
+  "162": {
+    "name": "Castle_Zvahl_Keep",
+    "source": "ROM/0/73.DAT",
+    "entry": [
+      62.014,
+      -1.907,
+      -19.989
+    ]
+  },
+  "163": {
+    "name": "Sacrificial_Chamber",
+    "source": "ROM2/12/111.DAT",
+    "entry": [
+      -363.97,
+      -13.233,
+      -341.473
+    ]
+  },
+  "164": {
+    "name": "Garlaige_Citadel_[S]",
+    "source": "ROM5/0/26.DAT",
+    "entry": [
+      -300.0,
+      -13.548,
+      157.0
+    ]
+  },
+  "165": {
+    "name": "Throne_Room",
+    "source": "ROM/0/74.DAT",
+    "entry": [
+      114.308,
+      -7.639,
+      0.022
+    ]
+  },
+  "166": {
+    "name": "Ranguemont_Pass",
+    "source": "ROM/1/10.DAT",
+    "entry": [
+      -139.986,
+      2.162,
+      -321.508
+    ]
+  },
+  "167": {
+    "name": "Bostaunieux_Oubliette",
+    "source": "ROM/0/108.DAT",
+    "entry": [
+      -380.0,
+      -9.351,
+      -237.249
+    ]
+  },
+  "168": {
+    "name": "Chamber_of_Oracles",
+    "source": "ROM2/0/11.DAT",
+    "entry": [
+      -177.804,
+      -2.765,
+      -37.893
+    ]
+  },
+  "169": {
+    "name": "Toraimarai_Canal",
+    "source": "ROM/0/65.DAT",
+    "entry": [
+      -259.98,
+      21.794,
+      81.887
+    ]
+  },
+  "170": {
+    "name": "Full_Moon_Fountain",
+    "source": "ROM2/0/12.DAT",
+    "entry": [
+      -260.136,
+      2.09,
+      -325.702
+    ]
+  },
+  "171": {
+    "name": "Crawlers_Nest_[S]",
+    "source": "ROM5/0/27.DAT",
+    "entry": [
+      380.617,
+      -34.61,
+      4.581
+    ]
+  },
+  "172": {
+    "name": "Zeruhn_Mines",
+    "source": "ROM/1/11.DAT",
+    "entry": [
+      -270.707,
+      14.159,
+      -20.268
+    ]
+  },
+  "173": {
+    "name": "Korroloka_Tunnel",
+    "source": "ROM2/0/13.DAT",
+    "entry": [
+      -500.0,
+      -21.824,
+      0.358
+    ]
+  },
+  "174": {
+    "name": "Kuftal_Tunnel",
+    "source": "ROM2/0/14.DAT",
+    "entry": [
+      20.37,
+      -21.104,
+      275.782
+    ]
+  },
+  "175": {
+    "name": "The_Eldieme_Necropolis_[S]",
+    "source": "ROM5/0/28.DAT",
+    "entry": [
+      420.035,
+      -58.114,
+      -119.51
+    ]
+  },
+  "176": {
+    "name": "Sea_Serpent_Grotto",
+    "source": "ROM2/0/15.DAT",
+    "entry": [
+      228.391,
+      -28.16,
+      335.129
+    ]
+  },
+  "177": {
+    "name": "VeLugannon_Palace",
+    "source": "ROM2/12/112.DAT",
+    "entry": [
+      -100.01,
+      -25.752,
+      -399.468
+    ]
+  },
+  "178": {
+    "name": "The_Shrine_of_RuAvitau",
+    "source": "ROM2/12/113.DAT",
+    "entry": [
+      -40.005,
+      -3.398,
+      -232.0
+    ]
+  },
+  "179": {
+    "name": "Stellar_Fulcrum",
+    "source": "ROM2/0/16.DAT",
+    "entry": [
+      -528.941,
+      0.254,
+      0.889
+    ]
+  },
+  "180": {
+    "name": "LaLoff_Amphitheater",
+    "source": "ROM2/12/114.DAT",
+    "entry": [
+      189.849,
+      -176.455,
+      346.531
+    ]
+  },
+  "181": {
+    "name": "The_Celestial_Nexus",
+    "source": "ROM2/12/115.DAT",
+    "entry": [
+      -697.114,
+      -6.656,
+      -32.351
+    ]
+  },
+  "182": {
+    "name": "Walk_of_Echoes",
+    "source": "ROM5/0/29.DAT",
+    "entry": [
+      -420.0,
+      11.35,
+      -120.65
+    ]
+  },
+  "183": {
+    "name": "Maquette_Abdhaljs-Legion_A",
+    "source": "ROM/1/12.DAT",
+    "entry": [
+      -20.0,
+      12.0,
+      68.0
+    ]
+  },
+  "184": {
+    "name": "Lower_Delkfutts_Tower",
+    "source": "ROM/1/13.DAT",
+    "entry": [
+      460.022,
+      -1.77,
+      -103.442
+    ]
+  },
+  "185": {
+    "name": "Dynamis-San_dOria",
+    "source": "ROM2/12/116.DAT",
+    "entry": [
+      150.0,
+      -2.0,
+      152.0
+    ]
+  },
+  "186": {
+    "name": "Dynamis-Bastok",
+    "source": "ROM2/12/117.DAT",
+    "entry": [
+      118.0,
+      0.996,
+      -56.0
+    ]
+  },
+  "187": {
+    "name": "Dynamis-Windurst",
+    "source": "ROM2/12/118.DAT",
+    "entry": [
+      -226.0,
+      -0.25,
+      -125.0
+    ]
+  },
+  "188": {
+    "name": "Dynamis-Jeuno",
+    "source": "ROM2/12/119.DAT",
+    "entry": [
+      55.0,
+      10.0,
+      -74.0
+    ]
+  },
+  "189": {
+    "name": "Outer_RaKaznar_[U3]",
+    "source": "ROM9/0/22.DAT"
+  },
+  "190": {
+    "name": "King_Ranperres_Tomb",
+    "source": "ROM/1/14.DAT",
+    "entry": [
+      -129.996,
+      -2.529,
+      256.499
+    ]
+  },
+  "191": {
+    "name": "Dangruf_Wadi",
+    "source": "ROM/0/52.DAT",
+    "entry": [
+      2.871,
+      -2.986,
+      619.342
+    ]
+  },
+  "192": {
+    "name": "Inner_Horutoto_Ruins",
+    "source": "ROM/0/112.DAT",
+    "entry": [
+      -200.937,
+      -11.573,
+      59.994
+    ]
+  },
+  "193": {
+    "name": "Ordelles_Caves",
+    "source": "ROM/0/92.DAT",
+    "entry": [
+      -76.839,
+      -1.696,
+      659.969
+    ]
+  },
+  "194": {
+    "name": "Outer_Horutoto_Ruins",
+    "source": "ROM/1/15.DAT",
+    "entry": [
+      -316.779,
+      -9.68,
+      860.009
+    ]
+  },
+  "195": {
+    "name": "The_Eldieme_Necropolis",
+    "source": "ROM/0/77.DAT",
+    "entry": [
+      -438.878,
+      -26.091,
+      540.004
+    ]
+  },
+  "196": {
+    "name": "Gusgen_Mines",
+    "source": "ROM/1/16.DAT",
+    "entry": [
+      100.007,
+      -61.63,
+      -237.441
+    ]
+  },
+  "197": {
+    "name": "Crawlers_Nest",
+    "source": "ROM/0/76.DAT",
+    "entry": [
+      380.617,
+      -34.61,
+      4.581
+    ]
+  },
+  "198": {
+    "name": "Maze_of_Shakhrami",
+    "source": "ROM/0/75.DAT",
+    "entry": [
+      -140.246,
+      -12.738,
+      160.709
+    ]
+  },
+  "199": {
+    "name": "Residential_Area",
+    "source": "ROM5/0/31.DAT"
+  },
+  "200": {
+    "name": "Garlaige_Citadel",
+    "source": "ROM/1/17.DAT",
+    "entry": [
+      -380.035,
+      -13.548,
+      398.032
+    ]
+  },
+  "201": {
+    "name": "Cloister_of_Gales",
+    "source": "ROM2/0/17.DAT",
+    "entry": [
+      -399.541,
+      -1.697,
+      -420.0
+    ]
+  },
+  "202": {
+    "name": "Cloister_of_Storms",
+    "source": "ROM2/0/18.DAT",
+    "entry": [
+      517.957,
+      -18.013,
+      540.045
+    ]
+  },
+  "203": {
+    "name": "Cloister_of_Frost",
+    "source": "ROM2/0/19.DAT",
+    "entry": [
+      499.993,
+      -1.696,
+      523.343
+    ]
+  },
+  "204": {
+    "name": "FeiYin",
+    "source": "ROM/1/18.DAT",
+    "entry": [
+      -180.003,
+      -25.671,
+      -196.945
+    ]
+  },
+  "205": {
+    "name": "Ifrits_Cauldron",
+    "source": "ROM2/0/20.DAT",
+    "entry": [
+      -418.664,
+      28.916,
+      231.701
+    ]
+  },
+  "206": {
+    "name": "QuBia_Arena",
+    "source": "ROM/1/19.DAT",
+    "entry": [
+      -241.046,
+      -25.86,
+      19.991
+    ]
+  },
+  "207": {
+    "name": "Cloister_of_Flames",
+    "source": "ROM2/0/21.DAT",
+    "entry": [
+      -698.729,
+      -1.045,
+      -646.659
+    ]
+  },
+  "208": {
+    "name": "Quicksand_Caves",
+    "source": "ROM2/12/120.DAT",
+    "entry": [
+      940.0,
+      -17.591,
+      -357.759
+    ]
+  },
+  "209": {
+    "name": "Cloister_of_Tremors",
+    "source": "ROM2/0/22.DAT",
+    "entry": [
+      -636.001,
+      -16.563,
+      -500.023
+    ]
+  },
+  "210": {
+    "name": "GM_Home",
+    "source": "ROM/0/40.DAT"
+  },
+  "211": {
+    "name": "Cloister_of_Tides",
+    "source": "ROM2/0/23.DAT",
+    "entry": [
+      564.776,
+      34.297,
+      500.819
+    ]
+  },
+  "212": {
+    "name": "Gustav_Tunnel",
+    "source": "ROM2/12/121.DAT",
+    "entry": [
+      280.502,
+      -51.82,
+      100.019
+    ]
+  },
+  "213": {
+    "name": "Labyrinth_of_Onzozo",
+    "source": "ROM2/12/122.DAT",
+    "entry": [
+      -58.808,
+      -21.364,
+      -286.654
+    ]
+  },
+  "214": {
+    "name": "Residential_Area",
+    "source": "ROM4/0/33.DAT"
+  },
+  "215": {
+    "name": "Abyssea-Attohwa",
+    "source": "ROM/254/7.DAT",
+    "entry": [
+      401.489,
+      19.73,
+      -282.864
+    ]
+  },
+  "216": {
+    "name": "Abyssea-Misareaux",
+    "source": "ROM/254/8.DAT",
+    "entry": [
+      521.284,
+      15.978,
+      -270.679
+    ]
+  },
+  "217": {
+    "name": "Abyssea-Vunkerl",
+    "source": "ROM/254/9.DAT",
+    "entry": [
+      -115.911,
+      -40.034,
+      -201.988
+    ]
+  },
+  "218": {
+    "name": "Abyssea-Altepa",
+    "source": "ROM/258/110.DAT",
+    "entry": [
+      -744.0,
+      -17.0,
+      -696.0
+    ]
+  },
+  "219": {
+    "name": "Residential_Area",
+    "source": "ROM5/0/32.DAT"
+  },
+  "220": {
+    "name": "Ship_bound_for_Selbina",
+    "source": "ROM/1/24.DAT",
+    "entry": [
+      0.34,
+      -12.232,
+      -4.12
+    ]
+  },
+  "221": {
+    "name": "Ship_bound_for_Mhaura",
+    "source": "ROM/1/25.DAT",
+    "entry": [
+      0.34,
+      -12.232,
+      -4.12
+    ]
+  },
+  "222": {
+    "name": "Provenance",
+    "source": "ROM/280/2.DAT",
+    "entry": [
+      -632.0,
+      -19.85,
+      -480.0
+    ]
+  },
+  "223": {
+    "name": "San_dOria-Jeuno_Airship",
+    "source": "ROM/1/26.DAT",
+    "entry": [
+      -9.491,
+      -4.967,
+      -13.372
+    ]
+  },
+  "224": {
+    "name": "Bastok-Jeuno_Airship",
+    "source": "ROM/1/27.DAT",
+    "entry": [
+      -0.004,
+      -7.391,
+      19.384
+    ]
+  },
+  "225": {
+    "name": "Windurst-Jeuno_Airship",
+    "source": "ROM/1/28.DAT"
+  },
+  "226": {
+    "name": "Kazham-Jeuno_Airship",
+    "source": "ROM2/0/24.DAT",
+    "entry": [
+      -0.004,
+      -7.391,
+      19.384
+    ]
+  },
+  "227": {
+    "name": "Ship_bound_for_Selbina_Pirates",
+    "source": "ROM/1/29.DAT",
+    "entry": [
+      0.34,
+      -12.232,
+      -4.12
+    ]
+  },
+  "228": {
+    "name": "Ship_bound_for_Mhaura_Pirates",
+    "source": "ROM/1/30.DAT",
+    "entry": [
+      0.34,
+      -12.232,
+      -4.12
+    ]
+  },
+  "229": {
+    "name": "Throne_Room_[V]",
+    "source": "ROM/373/34.DAT"
+  },
+  "230": {
+    "name": "Southern_San_dOria",
+    "source": "ROM/1/31.DAT",
+    "entry": [
+      -110.465,
+      -2.083,
+      -54.469
+    ]
+  },
+  "231": {
+    "name": "Northern_San_dOria",
+    "source": "ROM/1/32.DAT",
+    "entry": [
+      -127.472,
+      10.5,
+      195.478
+    ]
+  },
+  "232": {
+    "name": "Port_San_dOria",
+    "source": "ROM/0/113.DAT",
+    "entry": [
+      -107.682,
+      -10.301,
+      -132.215
+    ]
+  },
+  "233": {
+    "name": "Chateau_dOraguille",
+    "source": "ROM/1/33.DAT",
+    "entry": [
+      14.872,
+      8.918,
+      24.002
+    ]
+  },
+  "234": {
+    "name": "Bastok_Mines",
+    "source": "ROM/1/34.DAT",
+    "entry": [
+      -16.039,
+      -4.217,
+      -132.804
+    ]
+  },
+  "235": {
+    "name": "Bastok_Markets",
+    "source": "ROM/1/35.DAT",
+    "entry": [
+      -363.536,
+      -12.108,
+      -183.525
+    ]
+  },
+  "236": {
+    "name": "Port_Bastok",
+    "source": "ROM/1/36.DAT",
+    "entry": [
+      142.002,
+      4.969,
+      -2.008
+    ]
+  },
+  "237": {
+    "name": "Metalworks",
+    "source": "ROM/1/37.DAT",
+    "entry": [
+      -9.168,
+      -1.595,
+      0.001
+    ]
+  },
+  "238": {
+    "name": "Windurst_Waters",
+    "source": "ROM/0/78.DAT",
+    "entry": [
+      -39.996,
+      -7.64,
+      244.035
+    ]
+  },
+  "239": {
+    "name": "Windurst_Walls",
+    "source": "ROM/0/79.DAT",
+    "entry": [
+      -16.436,
+      -1.94,
+      255.546
+    ]
+  },
+  "240": {
+    "name": "Port_Windurst",
+    "source": "ROM/0/80.DAT",
+    "entry": [
+      -244.532,
+      -10.765,
+      199.974
+    ]
+  },
+  "241": {
+    "name": "Windurst_Woods",
+    "source": "ROM/0/81.DAT",
+    "entry": [
+      124.043,
+      -7.704,
+      -39.992
+    ]
+  },
+  "242": {
+    "name": "Heavens_Tower",
+    "source": "ROM/1/38.DAT",
+    "entry": [
+      11.132,
+      0.499,
+      -19.497
+    ]
+  },
+  "243": {
+    "name": "RuLude_Gardens",
+    "source": "ROM/1/39.DAT",
+    "entry": [
+      -0.025,
+      -1.585,
+      -107.26
+    ]
+  },
+  "244": {
+    "name": "Upper_Jeuno",
+    "source": "ROM/1/40.DAT",
+    "entry": [
+      -104.576,
+      -2.286,
+      187.365
+    ]
+  },
+  "245": {
+    "name": "Lower_Jeuno",
+    "source": "ROM/1/41.DAT",
+    "entry": [
+      -121.659,
+      -2.053,
+      -198.247
+    ]
+  },
+  "246": {
+    "name": "Port_Jeuno",
+    "source": "ROM/1/42.DAT",
+    "entry": [
+      52.497,
+      -1.579,
+      -0.004
+    ]
+  },
+  "247": {
+    "name": "Rabao",
+    "source": "ROM2/12/123.DAT",
+    "entry": [
+      -20.052,
+      6.074,
+      -122.408
+    ]
+  },
+  "248": {
+    "name": "Selbina",
+    "source": "ROM/1/43.DAT",
+    "entry": [
+      17.981,
+      -16.806,
+      99.83
+    ]
+  },
+  "249": {
+    "name": "Mhaura",
+    "source": "ROM/1/44.DAT",
+    "entry": [
+      0.003,
+      -6.252,
+      117.971
+    ]
+  },
+  "250": {
+    "name": "Kazham",
+    "source": "ROM2/0/25.DAT",
+    "entry": [
+      -51.997,
+      -11.656,
+      -106.254
+    ]
+  },
+  "251": {
+    "name": "Hall_of_the_Gods",
+    "source": "ROM2/21/114.DAT",
+    "entry": [
+      -0.011,
+      -1.848,
+      -176.133
+    ]
+  },
+  "252": {
+    "name": "Norg",
+    "source": "ROM2/0/27.DAT",
+    "entry": [
+      -19.238,
+      -2.163,
+      -63.964
+    ]
+  },
+  "253": {
+    "name": "Abyssea-Uleguerand",
+    "source": "ROM/258/111.DAT",
+    "entry": [
+      -15.356,
+      -175.0,
+      55.533
+    ]
+  },
+  "254": {
+    "name": "Abyssea-Grauberg",
+    "source": "ROM/258/112.DAT",
+    "entry": [
+      502.0,
+      26.0,
+      503.0
+    ]
+  },
+  "255": {
+    "name": "Abyssea-Empyreal_Paradox",
+    "source": "ROM/258/113.DAT",
+    "entry": [
+      535.0,
+      -500.5,
+      -584.0
+    ]
+  },
+  "256": {
+    "name": "Western_Adoulin",
+    "source": "ROM9/0/3.DAT",
+    "entry": [
+      177.0,
+      4.0,
+      -23.0
+    ]
+  },
+  "257": {
+    "name": "Eastern_Adoulin",
+    "source": "ROM9/0/4.DAT",
+    "entry": [
+      -155.0,
+      0.0,
+      -19.0
+    ]
+  },
+  "258": {
+    "name": "Rala_Waterways",
+    "source": "ROM9/0/5.DAT",
+    "entry": [
+      -267.0,
+      -5.0,
+      -380.0
+    ]
+  },
+  "259": {
+    "name": "Rala_Waterways_U",
+    "source": "ROM9/0/6.DAT",
+    "entry": [
+      302.0,
+      -7.0,
+      -400.0
+    ]
+  },
+  "260": {
+    "name": "Yahse_Hunting_Grounds",
+    "source": "ROM9/0/7.DAT",
+    "entry": [
+      -378.884,
+      0.353,
+      -440.998
+    ]
+  },
+  "261": {
+    "name": "Ceizak_Battlegrounds",
+    "source": "ROM9/0/8.DAT",
+    "entry": [
+      431.0,
+      0.551,
+      178.875
+    ]
+  },
+  "262": {
+    "name": "Foret_de_Hennetiel",
+    "source": "ROM9/0/9.DAT",
+    "entry": [
+      350.0,
+      2.0,
+      441.0
+    ]
+  },
+  "263": {
+    "name": "Yorcia_Weald",
+    "source": "ROM9/0/10.DAT",
+    "entry": [
+      259.0,
+      7.0,
+      72.0
+    ]
+  },
+  "264": {
+    "name": "Yorcia_Weald_U",
+    "source": "ROM9/0/11.DAT",
+    "entry": [
+      -19.985,
+      -3.898,
+      -399.791
+    ]
+  },
+  "265": {
+    "name": "Morimar_Basalt_Fields",
+    "source": "ROM9/0/12.DAT",
+    "entry": [
+      579.0,
+      -8.0,
+      -467.0
+    ]
+  },
+  "266": {
+    "name": "Marjami_Ravine",
+    "source": "ROM9/0/13.DAT",
+    "entry": [
+      429.0,
+      -60.0,
+      298.0
+    ]
+  },
+  "267": {
+    "name": "Kamihr_Drifts",
+    "source": "ROM9/0/14.DAT",
+    "entry": [
+      500.75,
+      72.948,
+      -479.499
+    ]
+  },
+  "268": {
+    "name": "Sih_Gates",
+    "source": "ROM9/0/15.DAT",
+    "entry": [
+      -261.5,
+      -30.013,
+      39.0
+    ]
+  },
+  "269": {
+    "name": "Moh_Gates",
+    "source": "ROM9/0/16.DAT",
+    "entry": [
+      100.0,
+      50.0,
+      -477.0
+    ]
+  },
+  "270": {
+    "name": "Cirdas_Caverns",
+    "source": "ROM9/0/17.DAT",
+    "entry": [
+      206.0,
+      8.0,
+      217.0
+    ]
+  },
+  "271": {
+    "name": "Cirdas_Caverns_U",
+    "source": "ROM9/0/18.DAT",
+    "entry": [
+      -20.0,
+      16.652,
+      200.0
+    ]
+  },
+  "272": {
+    "name": "Dho_Gates",
+    "source": "ROM9/0/19.DAT",
+    "entry": [
+      118.0,
+      -9.0,
+      380.0
+    ]
+  },
+  "273": {
+    "name": "Woh_Gates",
+    "source": "ROM9/0/20.DAT",
+    "entry": [
+      479.0,
+      0.0,
+      139.0
+    ]
+  },
+  "274": {
+    "name": "Outer_RaKaznar",
+    "source": "ROM9/0/21.DAT",
+    "entry": [
+      703.055,
+      79.455,
+      300.589
+    ]
+  },
+  "275": {
+    "name": "Outer_RaKaznar_[U1]",
+    "source": "ROM9/0/22.DAT"
+  },
+  "276": {
+    "name": "RaKaznar_Inner_Court",
+    "source": "ROM9/0/23.DAT",
+    "entry": [
+      900.0,
+      95.0,
+      200.0
+    ]
+  },
+  "277": {
+    "name": "RaKaznar_Turris",
+    "source": "ROM9/0/24.DAT",
+    "entry": [
+      58.0,
+      -29.0,
+      20.0
+    ]
+  },
+  "278": {
+    "name": "Gwora-Corridor",
+    "source": "ROM/375/123.DAT"
+  },
+  "279": {
+    "name": "Walk_of_Echoes_[P2]",
+    "source": "ROM/361/85.DAT"
+  },
+  "280": {
+    "name": "Mog_Garden",
+    "source": "ROM/309/10.DAT",
+    "entry": [
+      9.5,
+      0.0,
+      2.0
+    ]
+  },
+  "281": {
+    "name": "Leafallia",
+    "source": "ROM9/8/10.DAT",
+    "entry": [
+      -22.989,
+      -0.377,
+      2.51
+    ]
+  },
+  "282": {
+    "name": "Mount_Kamihr",
+    "source": "ROM/315/102.DAT",
+    "entry": [
+      305.276,
+      1.786,
+      -32.181
+    ]
+  },
+  "283": {
+    "name": "Silver_Knife",
+    "source": "ROM/374/94.DAT"
+  },
+  "284": {
+    "name": "Celennia_Memorial_Library",
+    "source": "ROM/303/26.DAT",
+    "entry": [
+      -99.559,
+      -2.148,
+      -104.327
+    ]
+  },
+  "285": {
+    "name": "Feretory",
+    "source": "ROM/306/54.DAT",
+    "entry": [
+      -323.113,
+      -2.718,
+      -457.763
+    ]
+  },
+  "287": {
+    "name": "Maquette_Abdhaljs-Legion_B",
+    "source": "ROM/362/18.DAT"
+  },
+  "288": {
+    "name": "Escha_ZiTah",
+    "source": "ROM/332/99.DAT",
+    "entry": [
+      388.839,
+      -0.209,
+      -328.179
+    ]
+  },
+  "289": {
+    "name": "Escha_RuAun",
+    "source": "ROM/337/59.DAT",
+    "entry": [
+      -278.9,
+      -40.2,
+      232.74
+    ]
+  },
+  "290": {
+    "name": "Desuetia_Empyreal_Paradox",
+    "source": "ROM/342/72.DAT",
+    "entry": [
+      536.305,
+      -500.0,
+      -573.915
+    ]
+  },
+  "291": {
+    "name": "Reisenjima",
+    "source": "ROM/342/73.DAT",
+    "entry": [
+      -390.0,
+      -67.0,
+      302.0
+    ]
+  },
+  "292": {
+    "name": "Reisenjima_Henge",
+    "source": "ROM/351/58.DAT"
+  },
+  "293": {
+    "name": "Reisenjima_Sanctorium",
+    "source": "ROM/342/74.DAT",
+    "entry": [
+      -8.818,
+      3.749,
+      -34.786
+    ]
+  },
+  "294": {
+    "name": "Dynamis-San_dOria_[D]",
+    "source": "ROM/354/109.DAT"
+  },
+  "295": {
+    "name": "Dynamis-Bastok_[D]",
+    "source": "ROM/355/3.DAT"
+  },
+  "296": {
+    "name": "Dynamis-Windurst_[D]",
+    "source": "ROM/355/32.DAT"
+  },
+  "297": {
+    "name": "Dynamis-Jeuno_[D]",
+    "source": "ROM/355/47.DAT"
+  },
+  "298": {
+    "name": "Walk_of_Echoes_[P1]",
+    "source": "ROM/361/85.DAT"
+  },
+  "299": {
+    "name": "Gwora-Throne_Room",
+    "source": "ROM/378/99.DAT"
+  }
+}

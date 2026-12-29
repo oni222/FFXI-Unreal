@@ -135,7 +135,9 @@
                             {
                                 float Wave=FMath::Frac(T+I*.5f);
                                 float D=R*(.45f+(Gather?1.f-Wave:Wave));
-                                FVector2f Half(D,Craft?D:D*.34f);
+                                // Project a horizontal circle at the actual camera elevation.
+                                const FVector View=(PC->PlayerCameraManager->GetCameraLocation()-EffectCenter).GetSafeNormal();
+                                FVector2f Half(D,Craft?D:D*FMath::Max(.035f,float(FMath::Abs(View.Z))));
                                 Draw(&Ring,P-Half,Half*2,Hue.CopyWithNewOpacity(Strength*FMath::Sin(PI*Wave)),0);
                             }
                             float D=R*(Burst?1.5f:.88f);
@@ -159,7 +161,9 @@
                             if(!PC->ProjectWorldLocationToScreen(W,Screen)) continue;
                             FVector2f P(Screen.X*Size.X/Width,Screen.Y*Size.Y/Height);
                             float K=FMath::Sin(PI*U)*Strength;
-                            float D=1+K*5;
+                            FVector2D Tip;
+                            if(!PC->ProjectWorldLocationToScreen(W+Right*(1.f+K*5.f),Tip)) continue;
+                            float D=FMath::Clamp(float(FVector2D::Distance(Tip,Screen)*Size.X/Width),.65f,16.f);
                             static FSlateBrush Dust=Art(TEXT("field_dust"),64,64);
                             if(J%4==0)
                             {

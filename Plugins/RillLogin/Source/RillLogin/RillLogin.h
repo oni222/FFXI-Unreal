@@ -9,6 +9,8 @@ class RILLLOGIN_API URillLogin : public UBlueprintFunctionLibrary
     GENERATED_BODY()
 public:
     UFUNCTION(BlueprintCallable, Category="Rill")
+    static int32 LoadLandscape(APawn* Pawn, int32 Zone);
+    UFUNCTION(BlueprintCallable, Category="Rill")
     static void Present(int32 Page, const FString& Message, const TArray<FString>& Names);
     UFUNCTION(BlueprintCallable, Category="Rill")
     static TArray<FString> Consume();

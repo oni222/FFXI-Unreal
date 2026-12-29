@@ -387,8 +387,8 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values, const 
                 .FillColorAndOpacity(FLinearColor(1,.3f,.3f))]];
     }
     auto Log=SNew(SHorizontalBox)
-        +SHorizontalBox::Slot().FillWidth(.37f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(92)[Label(TEXT("Window 1-Say"),9,Pale,true)]],FMargin(8,3))]
-        +SHorizontalBox::Slot().FillWidth(.63f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(92)[Label(TEXT("Window 2"),9,Pale,true)]],FMargin(8,3))];
+        +SHorizontalBox::Slot().FillWidth(.376f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(108)[Label(TEXT("Window 1-Say"),9,Pale,true)]],FMargin(8,3))]
+        +SHorizontalBox::Slot().FillWidth(.624f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(90)[Label(TEXT("Window 2"),9,Pale,true)]],FMargin(8,3))];
     auto Bottom=SNew(SOverlay);
     Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(16,0,170,16)[SNew(SBox).HeightOverride(133)[Log]];
     auto Solo=SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom)
