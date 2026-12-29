@@ -1,5 +1,5 @@
 """Guest JSON stream over an existing trusted OpenSSH connection."""
-import base64, contextlib, json, msvcrt, os, re, subprocess, sys, threading, time
+import base64, contextlib, json, os, re, subprocess, sys, threading, time
 from pathlib import Path
 
 FILES = ('rill-dialog.json rill-gear.json rill-status.json rill-zones.tsv '
@@ -37,6 +37,7 @@ def write(path,data):
             time.sleep(.005)
 
 def host():
+    import msvcrt
     from desktop import Session,server
     from play import seat_folder
     seen={}

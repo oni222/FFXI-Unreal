@@ -16,14 +16,21 @@ def run():
         link=links[i]
         link.seq+=1
         link.update(f"LogPython: RillTalk {link.seq} 17719296 {op} {value}")
+        # A previous seat may have left a reply. Wait for this request's full frame.
         pump()
-        row=(link.folder/'rill.reply').read_text().strip().split(chr(9))
-        assert row[:2]==[str(link.seq),'17719296'],row
-        return row[2]
+        until=time.monotonic()+3
+        while True:
+            try: row=(link.folder/'rill.reply').read_text().strip().split(chr(9))
+            except OSError: row=[]
+            if row[:2]==[str(link.seq),'17719296'] and row[-1]=='END': return row[2]
+            if time.monotonic()>until:
+                raise TimeoutError(f'Seat {i} did not acknowledge {op} sequence {link.seq}, last reply {row[:3]}')
+            pump(1)
     def peer(i):
         return (links[i].folder/'rill-peer.tsv').read_text().split()
     try:
         for i in range(6):
+            if links: pump(1)
             name="qa"+secrets.token_hex(5)
             pwd=secrets.token_hex(12)
             auth(name,pwd,True)

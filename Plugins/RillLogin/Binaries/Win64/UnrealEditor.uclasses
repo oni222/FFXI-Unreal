@@ -3,6 +3,7 @@
   "Modules": {
     "RillLogin": {
       "Classes": [
+        "RillLandscapeMesh",
         "RillLogin"
       ],
       "Structs": [],

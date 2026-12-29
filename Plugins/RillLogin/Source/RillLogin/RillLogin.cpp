@@ -395,6 +395,16 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values, const 
         .Padding(FMargin(16))[SNew(SBox).WidthOverride(112)
         [Window(Bars,FMargin(5,1))]];
     Bottom->AddSlot()[Solo];
+    // Keep the conversation in the HUD layout when opening a menu or replacing vitals.
+    auto& Chat=Messages[0];
+    if(Chat.Frame) View->RemoveViewportWidgetContent(Chat.Frame.ToSharedRef());
+    Chat.Frame.Reset();
+    auto History=SAssignNew(Chat.Line,SBox);
+    History->SetContent(Label(Chat.Last,12,FLinearColor::White));
+    auto Row=SNew(SHorizontalBox)
+        +SHorizontalBox::Slot().FillWidth(.376f)[History]
+        +SHorizontalBox::Slot().FillWidth(.624f)[SNullWidget::NullWidget];
+    Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(21,0,170,19)[Row];
     Hud=Bottom;
     Hud->SetVisibility(EVisibility::HitTestInvisible);
     View->AddViewportWidgetContent(Hud.ToSharedRef(),180);
@@ -691,7 +701,7 @@ void URillLogin::MessageLine(int32 Channel,const FString& Text)
     UGameViewportClient* View=GEngine->GameViewport;
     if (!View || Channel<0 || Channel>2) return;
     auto& Entry=Messages[Channel];
-    if (!Entry.Frame)
+    if (!Entry.Frame && !(Channel==0 && Hud && Entry.Line))
     {
         auto Line=SAssignNew(Entry.Line,SBox);
         auto Half=SNew(SHorizontalBox);

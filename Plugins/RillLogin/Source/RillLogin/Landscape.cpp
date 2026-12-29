@@ -7,7 +7,8 @@
 #include "ImageUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
-#include "ProceduralMeshComponent.h"
+#include "RillLandscapeMesh.h"
+#include "Hash/Blake3.h"
 #include <charconv>
 
 // Read Noesis' triangulated, positive, unified v/vt/vn export. Build just the
@@ -98,15 +99,18 @@ int32 URillLogin::LoadLandscape(APawn* Pawn,int32 Zone)
         P=E+1;
     }
     if(!Triangles) return 0;
+    const FString GeometryId=TEXT("RillLandscape_v1_")+LexToString(FBlake3::HashBuffer(Raw.GetData(),Raw.Num()));
     Raw.Empty(); Vertices.Empty(); Coordinates.Empty(); Normals.Empty(); Local.Empty();
     UWorld* World=Pawn->GetWorld();
     auto* Owner=World->SpawnActor<AActor>();
     if(!Owner) return 0;
-    auto* Mesh=NewObject<UProceduralMeshComponent>(Owner);
+    const FName Name(*FString::Printf(TEXT("RillZone_%d"),Zone));
+    auto* Mesh=NewObject<URillLandscapeMesh>(Owner,Name,RF_Transient);
+    Mesh->GeometryId=GeometryId;
     Owner->SetRootComponent(Mesh);
     Mesh->bUseComplexAsSimpleCollision=true;
     Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-    Mesh->RegisterComponent();
+    Mesh->bUseAsyncCooking=false;
     int32 Index=0,Textured=0;
     for(auto& Entry:Sections)
     {
@@ -133,6 +137,7 @@ int32 URillLogin::LoadLandscape(APawn* Pawn,int32 Zone)
     for(int32 I=0;I<Index;++I) Mesh->GetProcMeshSection(I)->bEnableCollision=true;
     FProcMeshSection Last=*Mesh->GetProcMeshSection(Index-1);
     Mesh->SetProcMeshSection(Index-1,Last);
+    Mesh->RegisterComponent();
     for(TActorIterator<AStaticMeshActor> It(World);It;++It)
     {
         UStaticMesh* Asset=It->GetStaticMeshComponent()->GetStaticMesh();

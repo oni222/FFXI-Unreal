@@ -6,5 +6,6 @@
 *.zip binary
 *.fbx binary
 *.cmd text eol=crlf
+*.sh text eol=lf
 *.ps1 text eol=crlf
 Config/DefaultEngine.ini filter=strip-ue-token

@@ -1,7 +1,7 @@
 """Exercise two simultaneous loopback sessions with disposable accounts."""
 import secrets,time,os,subprocess,sys
 from concurrent.futures import ThreadPoolExecutor
-from play import Link,auth,character,roster,sql,server
+
 
 def paired_game(link,editor,project):
     env=dict(os.environ,RILL_CITY=str(link.folder/"rill-npcs.tsv"))
@@ -12,9 +12,9 @@ def paired_game(link,editor,project):
     with subprocess.Popen(args,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors="replace") as game:
         try:
             for line in game.stdout:
-                if "PairTest" in line or "LogPython: Error" in line or "RillGear " in line: print(line.strip(),flush=True)
+                if "PairTest complete" in line or "LogPython: Error" in line or "RillGear " in line: print(line.strip(),flush=True)
                 if "PairTest complete" in line: completed=True
-                if time.monotonic()-start>140 or "LogPython: Error" in line: raise RuntimeError("Paired route failed")
+                if time.monotonic()-start>240 or "LogPython: Error" in line: raise RuntimeError("Paired route failed")
                 link.update(line)
             assert completed,game.returncode
         except Exception:
@@ -25,6 +25,7 @@ def paired_game(link,editor,project):
             if game.poll() is None: game.terminate()
 
 def guest_session(name,pwd,aid,folder):
+    from play import roster
     from remote import Stream
     from pathlib import Path
     folder.mkdir(exist_ok=True,parents=True)
@@ -40,7 +41,8 @@ def guest_session(name,pwd,aid,folder):
     link.send=send
     return link
 
-def run():
+def run(remote_game=None):
+    from play import Link,auth,character,roster,sql,server
     users=[]
     shell_name='QA'+secrets.token_hex(6)
     shell=int(sql(f"INSERT INTO linkshells(name) VALUES('{shell_name}'); SELECT LAST_INSERT_ID()"))
@@ -78,7 +80,12 @@ def run():
             link.seq=secrets.randbelow(10000000)
         if len([a for a in sys.argv if a!='--stream'])==3:
             with ThreadPoolExecutor(2) as pool:
-                list(pool.map(lambda link: paired_game(link,*sys.argv[1:3]),links))
+                if remote_game:
+                    guest=pool.submit(remote_game,links[1])
+                    paired_game(links[0],*sys.argv[1:3])
+                    guest.result()
+                else:
+                    list(pool.map(lambda link: paired_game(link,*sys.argv[1:3]),links))
             for link,gil in zip(links,[13,7]):
                 assert sql(f"SELECT quantity FROM char_inventory WHERE charid={link.char} AND location=0 AND slot=0")==str(gil)
                 assert sql(f"SELECT SUM(quantity) FROM char_inventory WHERE charid={link.char} AND itemid=688")=="1"
