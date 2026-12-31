@@ -37,3 +37,7 @@ __pycache__/
 /Content/Residents/N[0-9]*/
 /Content/Residents/Skins/Skin_*.uasset
 /Content/Residents/Shading/M_Skin_*.uasset
+
+# Local restore archive and verification bundles
+/all files.zip
+/*.bundle

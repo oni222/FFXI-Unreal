@@ -302,6 +302,7 @@ def play(editor,project,account,char,test=False):
     if route_test and "--reference" in sys.argv:
         args=[a for a in args if not a.startswith(('-ResX=','-ResY='))]
         args.extend(['-ResX=2560','-ResY=1440','-ForceRes','-RillReferenceTest'])
+    if route_test and "--home" in sys.argv: args.append("-RillHomeTest")
     if route_test and "--field" in sys.argv: args.append("-RillFieldTest")
     if route_test and "--kit" in sys.argv: args.append("-RillKitTest")
     if route_test and "--armed" in sys.argv: args.append("-RillArmedTest")

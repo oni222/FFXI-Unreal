@@ -19,12 +19,16 @@ class RouteTest:
             self.plan=[(230,100),(100,'field'),(100,230),(230,0)]
             self.field_steps=['N','shot','NumPadEight','shot','Home','Q','M','Down','Down','Enter','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot',
                               'M','Down','Down','Down','Down','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot','shot','shot']
+        if 'RillHomeTest' in u.SystemLibrary.get_command_line():
+            self.plan=[(230,'danger'),(28,'home'),(230,100),(100,230),(230,0)]
         if 'RillPairTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,'pair')]
         self.tour=None
         if 'RillWorldTest' in u.SystemLibrary.get_command_line():
             self.tour=list(map(int,os.environ.get('RILL_TOUR','101 35 232 230').split()))
             self.population=set(map(int,os.environ.get('RILL_TEST_POPULATION','').split()))
+            self.walk=os.getenv('RILL_TEST_WALK')=='1'
+            self.enemy_name=os.getenv('RILL_TEST_ENEMY_NAME','').replace(' ','_').casefold()
             self.goal=None
             self.phase=0
         self.start=time.monotonic()
@@ -52,6 +56,37 @@ class RouteTest:
                     return
                 if self.phase==1:
                     if pawn.character_movement.movement_mode==u.MovementMode.MOVE_FALLING and now<self.land_deadline: return
+                    if self.walk:
+                        self.walk_keys=list('WSDA')
+                        self.phase=10
+                    else: self.phase=12
+                if self.phase==10:
+                    # Exercise actual keyboard motion and collision. Try another
+                    # direction if the entrance is facing a wall.
+                    self.walk_start=pawn.get_actor_location()
+                    self.walk_key=self.walk_keys.pop(0)
+                    u.SystemLibrary.execute_console_command(c.world,'Input.+key '+self.walk_key)
+                    self.ready=now+.32
+                    self.phase=11
+                    return
+                if self.phase==11:
+                    u.SystemLibrary.execute_console_command(c.world,'Input.-key '+self.walk_key)
+                    self.ready=now+.35
+                    self.phase=12
+                    return
+                if self.phase==12:
+                    if self.walk:
+                        delta=pawn.get_actor_location()-self.walk_start
+                        distance=math.hypot(delta.x,delta.y)
+                        if distance<25 and self.walk_keys:
+                            self.phase=10
+                            return
+                        # Keep the failed entrance in the audit and capture it
+                        # before testing the rest of the world.
+                        if distance<25 or pawn.character_movement.movement_mode!=u.MovementMode.MOVE_WALKING:
+                            u.log(f'RouteTest walk failed {self.goal} after {distance:.1f} cm key={self.walk_key}')
+                        else:
+                            u.log(f'RouteTest walked {self.goal} {distance:.1f} cm key={self.walk_key}')
                     u.log(f'RouteTest live {self.goal} {pawn.get_actor_location()} nearby={len(c.radar)} mode={pawn.character_movement.movement_mode}')
                     u.SystemLibrary.execute_console_command(c.world,'Shot showui')
                     self.ready=now+.45
@@ -73,7 +108,8 @@ class RouteTest:
                         # Visit the nearest modelled enemy after capturing the real entrance.
                         here=pawn.get_actor_location().to_tuple()
                         targets=[(math.dist(here,v[1]),k) for k,v in c.enemies.items()
-                                 if v[4]>0 and c.mob_model(k,v[3])]
+                                 if v[4]>0 and c.mob_model(k,v[3]) and
+                                 (not self.enemy_name or v[0].casefold()==self.enemy_name)]
                         if not targets:
                             u.log_error(f'No modelled enemies in {self.goal}')
                             u.SystemLibrary.execute_console_command(c.world,'quit')
@@ -203,6 +239,41 @@ class RouteTest:
                 return
             self.key='Enter'
             u.SystemLibrary.execute_console_command(c.world,'Input.+key Enter')
+            return
+        if target=='danger':
+            c.travel.request(28)
+            self.plan.pop(0)
+            self.ready=now+.3
+            return
+        if target=='home':
+            if not c.combat: return
+            if self.step==0:
+                targets=[(math.dist(loc.to_tuple(),v[1]),k) for k,v in c.enemies.items()
+                         if v[0]=='Stegotaur' and v[4]>0]
+                if not targets: return
+                x,y,z=c.enemies[min(targets)[1]][1]
+                from terrain import place
+                place(c.world,pawn,'28',((x-110)/100,-z/100,y/100))
+                self.ready=now+1
+                self.step=1
+            elif self.step==1:
+                if c.combat.mode!='A_Death_ded0':
+                    self.step=0
+                    return
+                u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                c.travel.request(35)
+                self.ready=now+1
+                self.step=3
+            elif self.step==3:
+                if c.travel.notice!='KO':
+                    u.log_error('Expected KO rejection for unrelated zone')
+                    return
+                u.log('RouteTest rejected non-home destination while KO')
+                self.key='Home'
+                u.SystemLibrary.execute_console_command(c.world,'Input.+key Home')
+                self.step=0
+                self.plan.pop(0)
+                self.ready=now+1
             return
         if target=='field':
             if not c.combat or c.menu.pending: return

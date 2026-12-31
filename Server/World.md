@@ -11,7 +11,7 @@ For a fresh import, place Noesis64 at `.pipeline/noesis/Noesis64.exe` and instal
 
 The first command prepares the Garden terrain, all map pages and action help. The second prepares the entire terrain catalog and resident models. Allow space for more than 72 GiB of terrain alone. Use -SkipTerrain with -Models to refresh only the menus, maps and models. Model imports require the full host checkout and server setup. Run them with the game closed. The extra 240 common models are selected by spawn count. The Game directory needs its own installed assets on every guest.
 
-The Garden export runs in batches to avoid stalling on the full model tree. Its merged OBJ keeps the original texture coordinates. The client looks for an unobstructed floor at the server entrance, then searches nearby surfaces if that point is blocked. Cities 230 and 231 and West Ronfaure use dedicated Unreal maps. Other zones use the local Saved/ZoneCache folder.
+The Garden export runs in batches to avoid stalling on the full model tree. Its merged OBJ keeps the original texture coordinates. The client looks for an unobstructed floor at the server entrance, then searches nearby surfaces if that point is blocked. Cities 230 and 231 and West Ronfaure use dedicated Unreal maps. Other zones use the local Saved/ZoneCache folder. Variants without a gate can share an entrance when the exported geometry matches. For destinations without an entrance in the database, the importer also has a short list of known landing points.
 
 ## Play
 
@@ -26,15 +26,26 @@ Standalone games use Ultra by default. The project sets all eleven scalability g
 Close any local clients before using the disposable account tests. The full tour takes considerably longer than a short list of destinations.
 
     .\Test-LiveZones.ps1 -Zones 35,77,28,54,176,101,232,230 -CheckEnemies 35,28,54,176,101
-    .\Test-LiveZones.ps1
+    .\Test-LiveZones.ps1 -Zones 35,77,297 -Walk -CheckEnemies 35 -EnemyName Awghrah
+    .\Test-LiveZones.ps1 -Walk
 
-The tour uses a temporary level 75 Warrior and visits the real server destinations through training travel. It samples the character movement mode after landing, captures a gameplay PNG and checks Ultra settings. An optional enemy check moves the character near a live spawn and checks that Unreal assigned a visible mesh. Direct jumps leave gate traversal, quest progression and complete population coverage untested.
+The tour uses a temporary level 75 Warrior and visits the real server destinations through training travel. It samples the character movement mode after landing, captures a gameplay PNG and checks Ultra settings. With -Walk the character must travel at least 25 cm with one keyboard input and land in walking mode. It tries other directions if blocked, records failures and continues to the remaining zones. An optional enemy check moves the character near a live spawn and checks that Unreal assigned a visible mesh. Direct jumps leave gate traversal, quest progression and complete population coverage untested.
 
 The logs go to Saved/LiveLogs. A full audit creates Saved/LiveZones.json. Subsets have a separate report. Combine logs in chronological order to repeat failed zones without discarding other results. A newer failed transfer invalidates its older result.
 
     . .\Engine.ps1
-    & $python Tools/check_live.py first.log retry.log
+    & $python Tools/check_live.py first.log retry.log --require-walk
     & $python Tools/check_population.py
     & $python Server/check.py $editor $project --travel --field --kit
+    & $python Server/check.py $editor $project --travel --home
 
 The population audit compares saved server frames to local Unreal mesh and idle packages. Visible markers, portals, missing effects, alternate forms and unimported character looks can lack meshes. The field test checks the Cure and synthesis sequence in West Ronfaure, including the server-side crystal debit. The remaining action art and effects still need individual verification.
+
+
+The Home check uses a low-health character to test KO recovery, rejection of a different transfer and subsequent travel. The local map service uses a ten-second watchdog for world updates while Unreal is loading terrain. Login, search and world services retain their two-second timeout.
+
+When only the training header changes, close the local clients and stop the project’s xi_map process before rebuilding just the map service. Use the full setup procedure for a new server.
+
+    . .\Engine.ps1
+    & $python Server/local.py build --map-only
+    .\Server\Start.ps1

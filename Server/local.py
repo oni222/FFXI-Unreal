@@ -10,6 +10,19 @@ port = 33316
 pin = "6aaefe352ad86e5b876b839a498bb78873709152"
 
 def attach():
+    # A local map process hosts every region on the same desktop as Unreal.
+    # Give global NPC updates headroom without removing the hang watchdog
+    # or changing the timeout on the account, search or world services.
+    kernel=server/"src/common/kernel.cpp"
+    code=kernel.read_bytes()
+    if b'rillWatchdogTimeout' not in code:
+        before=b'auto watchdog = Watchdog(2000ms, [&]()'
+        after=(b'const auto rillWatchdogTimeout = std::string(argv[0]).find("xi_map") != std::string::npos ? 10000ms : 2000ms;\n'
+               b'        auto watchdog = Watchdog(rillWatchdogTimeout, [&]()')
+        report=b'ShowCritical("Process main tick has taken 2000ms or more.");'
+        if code.count(before)!=1 or code.count(report)!=1: raise RuntimeError("Unknown AirSkyBoat watchdog")
+        kernel.write_bytes(code.replace(before,after).replace(report,
+            b'ShowCritical("Process main tick has taken %u ms or more.", static_cast<unsigned>(rillWatchdogTimeout.count()));'))
     p=server/"src/map/map.cpp"
     raw=p.read_bytes()
     shutil.copyfile(Path(__file__).with_name("rill_training.h"),p.with_name("rill_training.h"))
@@ -20,7 +33,7 @@ def attach():
         raw=raw.replace(b'const char* MAP_CONF_FILENAME',b'#include "rill_training.h"\nconst char* MAP_CONF_FILENAME')
         p.write_bytes(raw.replace(marker,b'    CTaskMgr::getInstance()->AddTask("rill", server_clock::now(), nullptr, CTaskMgr::TASK_INTERVAL, rill_tick, 50ms);\n'+marker))
 
-def build():
+def build(map_only=False):
     if sp.check_output(["git","rev-parse","HEAD"],cwd=server,text=True).strip()!=pin:
         raise RuntimeError("Unexpected AirSkyBoat version")
     for path,old,new in [
@@ -37,9 +50,10 @@ def build():
     ide=sp.check_output([vs/"Installer/vswhere.exe","-latest","-products","*","-requires","Microsoft.VisualStudio.Component.VC.Tools.x86.x64","-property","installationPath"],text=True).strip()
     cmake=Path(ide)/"Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
     sp.run([cmake,"-S",".","-B","build","-G","Visual Studio 17 2022","-A","x64"],cwd=server,check=True)
-    sp.run([cmake,"--build","build","--config","Release","--parallel","6"],cwd=server,check=True)
+    targets=["--target","xi_map"] if map_only else []
+    sp.run([cmake,"--build","build","--config","Release","--parallel","6",*targets],cwd=server,check=True)
 
-if __name__=="__main__" and sys.argv[1]=="build": build()
+if __name__=="__main__" and sys.argv[1]=="build": build("--map-only" in sys.argv[2:])
 
 def query(sql, db=None, user="root"):
     cmd=[binpath/"mariadb.exe",f"--defaults-file={home / (user+'.ini')}","-BN","--default-character-set=utf8mb4"]

@@ -1,8 +1,17 @@
 import unreal as u
-import math,json
+import math,json,time
 from npc_preview import read,read_mobs
 from pathlib import Path
 from city_travel import Travel,maps
+
+def battle_active(path,now):
+    # Only a joined field character has a current battle heartbeat. Empty
+    # snapshots are also sent to remote seats on leaving a field.
+    try:
+        stat=path.stat()
+        return stat.st_size>0 and now-stat.st_mtime<3
+    except OSError:
+        return False
 
 def population_files(path,zone):
     """The map server shares feeds. Remote guests mirror NPCs in their seat."""
@@ -48,6 +57,8 @@ class City:
         self.peer_dress={}
         self.clock=0
         self.combat=None
+        self.battle_check=0
+        self.battle_seen=0
         from character_menu import Menu
         from wardrobe import Wardrobe
         self.wardrobe=Wardrobe()
@@ -173,6 +184,17 @@ class City:
         else:
             self.blends.clear()
         if self.slots and self.talk:
+            if self.clock>=self.battle_check:
+                self.battle_check=self.clock+.1
+                if self.travel.zone not in (230,231) and battle_active(self.path.parent/'rill-battle.tsv',time.time()):
+                    self.battle_seen=self.clock
+                    if not self.combat:
+                        from city_combat import Combat
+                        self.combat=Combat(self.path.parent)
+                elif self.combat and self.clock-self.battle_seen>.5:
+                    # Tolerate the server truncating a file during a frame.
+                    self.combat=None
+                    u.RillLogin.message_line(2,'')
             menu_open=self.menu.tick(self)
             self.wardrobe.update(self.world,self.menu.player,self.menu.peer.folder)
             if menu_open or not self.talk.target:
@@ -182,12 +204,8 @@ class City:
                 self.talk.tick(self.world)
                 if not (self.talk.menu or self.talk.lines or self.talk.wait or self.talk.turn):
                     u.RillLogin.message_line(0,chr(10).join(self.menu.navigation.history))
-            if self.travel.zone==100 or (self.travel.zone not in maps and self.enemies):
-                if not self.combat:
-                    from city_combat import Combat
-                    self.combat=Combat(self.path.parent)
+            if self.combat:
                 self.combat.tick(self)
-            else: self.combat=None
         self.next-=dt
         if self.next>0: return
         self.next=.1
@@ -253,7 +271,6 @@ class City:
             enemy=self.enemies.get(key)
             height=235
             if enemy:
-                name+=f'  {enemy[4]}%'
                 z=self.ground_height(key,x,y,z,p)
             goal=x,y,z
             visible=self.switch(i,key,body,(x,y,z),dist)
@@ -261,7 +278,10 @@ class City:
             label.set_actor_hidden_in_game(not visible or not self.menu.settings['Enemy Names' if enemy else 'NPC Names'])
             if not visible: continue
             if enemy:
-                height=max(75,min(520,body.get_actor_bounds(False)[1].z*2+32))
+                # Flying creatures can have the entire mesh above the pivot.
+                # Place names above the actual bounds, not the height alone.
+                centre,extent=body.get_actor_bounds(False)
+                height=max(75,min(620,centre.z+extent.z-body.get_actor_location().z+38))
             if not same: self.blends.pop(i,None)
             if same and (enemy or key<0):
                 pos=body.get_actor_location()
@@ -275,5 +295,5 @@ class City:
             label.set_actor_location_and_rotation(u.Vector(x,y,z+height),u.Rotator(yaw=math.degrees(math.atan2(cam.y-y,cam.x-x))),False,True)
             text=label.get_component_by_class(u.TextRenderComponent)
             text.set_world_size(16)
-            text.set_text_render_color(u.Color(255,247,168,255) if enemy else u.Color(158,255,169,255))
+            text.set_text_render_color(u.Color(r=255,g=247,b=168,a=255) if enemy else u.Color(r=158,g=255,b=169,a=255))
             text.set_text(('> ' if (self.talk and key==self.talk.target) or (self.combat and key==self.combat.target) else '')+name.replace('_',' '))

@@ -6,6 +6,21 @@ root=Path(__file__).resolve().parents[1]
 catalog=root/'Content/Python/zones.json'
 cache=root/'Saved/ZoneCache'
 
+# Training destinations without a usable zoneline. Keep the coordinate
+# order used by the server (X, downward Y, Z). A mesh's first flat face can
+# be a roof, scenery or an isolated model outside the playable room.
+training_entries={
+    131:[-620.0,11.0,660.0],      # First cell in commands/jail.lua
+    # Airship Zone.lua scripts put passengers in the boarding cabin.
+    # Selecting the first NPC instead puts the character on the rail.
+    **{zone:[0.0,1.0,-17.0] for zone in range(223,227)},
+    275:[707.0,99.75,-646.0],     # Outer Ra'Kaznar hall, below the ceiling
+    283:[-43.0,1.35,32.0],        # Silver Knife, in front of the counter
+    287:[137.0,12.5,-137.0],      # Ambuscade instance 30000
+    292:[-8.0,5.5,0.0],           # Central grassy arena in Reisenjima Henge
+    299:[-7.0,-7.0,-2.0],         # Gwora throne platform
+}
+
 def source_files(archive):
     paths={}
     for i in range(1,11):
@@ -129,7 +144,7 @@ if __name__=='__main__':
         from play import sql
         names={int(i):name for i,name in (line.split('\t') for line in sql('SELECT zoneid,name FROM zone_settings ORDER BY zoneid').splitlines())}
         locations={}
-        for query in ['SELECT tozone,tox,toy,toz FROM zonelines ORDER BY tozone,fromzone,zoneline','SELECT (npcid >> 12)-4096,pos_x,pos_y,pos_z FROM npc_list WHERE pos_x<>0 AND pos_z<>0 ORDER BY npcid']:
+        def add_locations(query):
             for line in sql(query).splitlines():
                 zone,x,y,z=line.split()
                 point=list(map(float,(x,y,z)))
@@ -137,6 +152,15 @@ if __name__=='__main__':
                 # next real gate or a resident/fixture inside that instance.
                 if point==[1,1,1]: continue
                 if zone not in locations and (point[0] or point[2]): locations[zone]=point
+        add_locations('SELECT tozone,tox,toy,toz FROM zonelines ORDER BY tozone,fromzone,zoneline')
+        for zone,point in training_entries.items():
+            locations.setdefault(str(zone),point)
+        add_locations('SELECT (npcid >> 12)-4096,pos_x,pos_y,pos_z FROM npc_list WHERE pos_x<>0 AND pos_z<>0 ORDER BY npcid')
+        # These variants have no zoneline of their own. Their exported
+        # geometry matches the original area byte for byte in this archive.
+        for variant,base in {133:275,189:275,229:156,279:182,294:185,295:186,296:187,297:188,298:182}.items():
+            if str(base) in locations:
+                locations.setdefault(str(variant),locations[str(base)])
         zones={str(i):dict(name=names[i],source=paths[i]) for i in sorted(paths)}
         for k,row in zones.items():
             if k in locations: row['entry']=locations[k]

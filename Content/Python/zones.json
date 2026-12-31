@@ -1166,7 +1166,12 @@
   },
   "131": {
     "name": "Mordion_Gaol",
-    "source": "ROM/1/4.DAT"
+    "source": "ROM/1/4.DAT",
+    "entry": [
+      -620.0,
+      11.0,
+      660.0
+    ]
   },
   "132": {
     "name": "Abyssea-La_Theine",
@@ -1179,7 +1184,12 @@
   },
   "133": {
     "name": "Outer_RaKaznar_[U2]",
-    "source": "ROM9/0/22.DAT"
+    "source": "ROM9/0/22.DAT",
+    "entry": [
+      707.0,
+      99.75,
+      -646.0
+    ]
   },
   "134": {
     "name": "Dynamis-Beaucedine",
@@ -1678,7 +1688,12 @@
   },
   "189": {
     "name": "Outer_RaKaznar_[U3]",
-    "source": "ROM9/0/22.DAT"
+    "source": "ROM9/0/22.DAT",
+    "entry": [
+      707.0,
+      99.75,
+      -646.0
+    ]
   },
   "190": {
     "name": "King_Ranperres_Tomb",
@@ -1961,31 +1976,36 @@
     "name": "San_dOria-Jeuno_Airship",
     "source": "ROM/1/26.DAT",
     "entry": [
-      -9.491,
-      -4.967,
-      -13.372
+      0.0,
+      1.0,
+      -17.0
     ]
   },
   "224": {
     "name": "Bastok-Jeuno_Airship",
     "source": "ROM/1/27.DAT",
     "entry": [
-      -0.004,
-      -7.391,
-      19.384
+      0.0,
+      1.0,
+      -17.0
     ]
   },
   "225": {
     "name": "Windurst-Jeuno_Airship",
-    "source": "ROM/1/28.DAT"
+    "source": "ROM/1/28.DAT",
+    "entry": [
+      0.0,
+      1.0,
+      -17.0
+    ]
   },
   "226": {
     "name": "Kazham-Jeuno_Airship",
     "source": "ROM2/0/24.DAT",
     "entry": [
-      -0.004,
-      -7.391,
-      19.384
+      0.0,
+      1.0,
+      -17.0
     ]
   },
   "227": {
@@ -2008,7 +2028,12 @@
   },
   "229": {
     "name": "Throne_Room_[V]",
-    "source": "ROM/373/34.DAT"
+    "source": "ROM/373/34.DAT",
+    "entry": [
+      114.308,
+      -7.639,
+      0.022
+    ]
   },
   "230": {
     "name": "Southern_San_dOria",
@@ -2417,7 +2442,12 @@
   },
   "275": {
     "name": "Outer_RaKaznar_[U1]",
-    "source": "ROM9/0/22.DAT"
+    "source": "ROM9/0/22.DAT",
+    "entry": [
+      707.0,
+      99.75,
+      -646.0
+    ]
   },
   "276": {
     "name": "RaKaznar_Inner_Court",
@@ -2443,7 +2473,12 @@
   },
   "279": {
     "name": "Walk_of_Echoes_[P2]",
-    "source": "ROM/361/85.DAT"
+    "source": "ROM/361/85.DAT",
+    "entry": [
+      -420.0,
+      11.35,
+      -120.65
+    ]
   },
   "280": {
     "name": "Mog_Garden",
@@ -2474,7 +2509,12 @@
   },
   "283": {
     "name": "Silver_Knife",
-    "source": "ROM/374/94.DAT"
+    "source": "ROM/374/94.DAT",
+    "entry": [
+      -43.0,
+      1.35,
+      32.0
+    ]
   },
   "284": {
     "name": "Celennia_Memorial_Library",
@@ -2496,7 +2536,12 @@
   },
   "287": {
     "name": "Maquette_Abdhaljs-Legion_B",
-    "source": "ROM/362/18.DAT"
+    "source": "ROM/362/18.DAT",
+    "entry": [
+      137.0,
+      12.5,
+      -137.0
+    ]
   },
   "288": {
     "name": "Escha_ZiTah",
@@ -2536,7 +2581,12 @@
   },
   "292": {
     "name": "Reisenjima_Henge",
-    "source": "ROM/351/58.DAT"
+    "source": "ROM/351/58.DAT",
+    "entry": [
+      -8.0,
+      5.5,
+      0.0
+    ]
   },
   "293": {
     "name": "Reisenjima_Sanctorium",
@@ -2549,26 +2599,56 @@
   },
   "294": {
     "name": "Dynamis-San_dOria_[D]",
-    "source": "ROM/354/109.DAT"
+    "source": "ROM/354/109.DAT",
+    "entry": [
+      150.0,
+      -2.0,
+      152.0
+    ]
   },
   "295": {
     "name": "Dynamis-Bastok_[D]",
-    "source": "ROM/355/3.DAT"
+    "source": "ROM/355/3.DAT",
+    "entry": [
+      118.0,
+      0.996,
+      -56.0
+    ]
   },
   "296": {
     "name": "Dynamis-Windurst_[D]",
-    "source": "ROM/355/32.DAT"
+    "source": "ROM/355/32.DAT",
+    "entry": [
+      -226.0,
+      -0.25,
+      -125.0
+    ]
   },
   "297": {
     "name": "Dynamis-Jeuno_[D]",
-    "source": "ROM/355/47.DAT"
+    "source": "ROM/355/47.DAT",
+    "entry": [
+      55.0,
+      10.0,
+      -74.0
+    ]
   },
   "298": {
     "name": "Walk_of_Echoes_[P1]",
-    "source": "ROM/361/85.DAT"
+    "source": "ROM/361/85.DAT",
+    "entry": [
+      -420.0,
+      11.35,
+      -120.65
+    ]
   },
   "299": {
     "name": "Gwora-Throne_Room",
-    "source": "ROM/378/99.DAT"
+    "source": "ROM/378/99.DAT",
+    "entry": [
+      -7.0,
+      -7.0,
+      -2.0
+    ]
   }
 }

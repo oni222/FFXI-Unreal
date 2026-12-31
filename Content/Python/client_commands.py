@@ -3,6 +3,13 @@ import re
 import textwrap
 import unreal as u
 
+def field_requirement(op,city,p):
+    """Use the live battle feed so town menus stay browsable on every map."""
+    if city.combat is None: return 'Enter a field first.'
+    if p.vitals[0]<=0: return 'You are KO.'
+    if op==11 and city.combat.active: return 'Disengage before starting synthesis.'
+    return ''
+
 def resolve(line,p,data,city,peer):
     match=re.fullmatch(r'/(ma|ja|ws)\s+("[^"]+"|[^"<>]+?)(?:\s+<(me|t|p1)>)?',line,re.I)
     if not match or data.get('id')!=p.id:
@@ -16,7 +23,7 @@ def resolve(line,p,data,city,peer):
         op=10
         for group,label,_,ident,mask in data.get('spells',[]):
             if label.lower()==name:
-                phase='mb' if group=='2' else 'mw'
+                phase='mb' if int(group)==2 else 'mw'
                 break
         else: raise ValueError('Spell not learned.')
     elif kind=='ja':
@@ -31,9 +38,12 @@ def resolve(line,p,data,city,peer):
         for _,_,label,_,_,ident in data.get('weapons',[]):
             if label.lower()==name and int(ident) in (p.weapon_skills or set()): break
         else: raise ValueError('Weapon skill unavailable.')
-    if not target: target='me' if int(mask)&1 else 't'
+    reason=field_requirement(op,city,p)
+    if reason: raise ValueError(reason)
+    if not target:
+        target='me' if int(mask)&1 else 'p1' if op in (9,10) and int(mask)&2 and not int(mask)&4 else 't'
     if target=='me' and int(mask)&1: tid=0
-    elif target=='p1' and op==10 and int(mask)&2 and peer.party: tid=9999
+    elif target=='p1' and op in (9,10) and int(mask)&2 and peer.party: tid=9999
     elif target=='t' and int(mask)&4 and city.combat and city.combat.target:
         tid=city.combat.target&4095
     else: raise ValueError('Select a valid target first.')

@@ -13,6 +13,17 @@ with patch.dict(sys.modules,{'unreal':Mock(),'local':Mock(server=Path('server'))
 
 
 class PopulationTests(unittest.TestCase):
+    def test_battle_heartbeat(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/'rill-battle.tsv'
+            self.assertFalse(city_live.battle_active(path,0))
+            path.write_text('1 23 25 1 0 0 0 0 0 END')
+            now=path.stat().st_mtime
+            self.assertTrue(city_live.battle_active(path,now+.2))
+            self.assertFalse(city_live.battle_active(path,now+4))
+            path.write_text('')
+            self.assertFalse(city_live.battle_active(path,now+.4))
+
     def test_private_import(self):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp)

@@ -284,6 +284,8 @@ def check():
         elif '--talk' in sys.argv: interactions(account,char)
         elif len(sys.argv)>2:
             if "--fight" in sys.argv: sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
+            if "--home" in sys.argv:
+                sql(f"UPDATE char_stats SET hp=1 WHERE charid={char}")
             if "--world" in sys.argv:
                 # The disposable surveyor walks within aggro range for enemy captures.
                 # Start at the training level cap with full HP, retaining normal damage.
@@ -291,13 +293,16 @@ def check():
                 sql(f"UPDATE char_stats SET hp=9999 WHERE charid={char}")
             # AirSkyBoat raises an empty first-login wallet to START_GIL.
             # Seed only the quest test above that floor to check the exact reward.
-            quest_route='--travel' in sys.argv and not any(arg in sys.argv for arg in ('--fight','--gear','--world','--field'))
+            quest_route='--travel' in sys.argv and not any(arg in sys.argv for arg in ('--fight','--gear','--world','--field','--home'))
             if quest_route:
                 sql(f"UPDATE char_inventory SET quantity=1000 WHERE charid={char} AND location=0 AND slot=0 AND itemid=65535")
             states=play(sys.argv[1],sys.argv[2],account,char,True)
             import os
             if "--fight" in sys.argv:
                 assert int(sql(f"SELECT war FROM char_exp WHERE charid={char}"))>0
+            elif "--home" in sys.argv:
+                assert int(sql(f"SELECT hp FROM char_stats WHERE charid={char}"))>1
+                print("Returned from KO with HP restored")
             elif "--field" in sys.argv:
                 assert not sql(f"SELECT itemid FROM char_inventory WHERE charid={char} AND itemid=4098")
             elif "--gear" in sys.argv:
@@ -326,7 +331,7 @@ def check():
                 assert len(link.actions)==4
             finally: link.close()
     finally:
-        if any(arg in sys.argv for arg in ("--destinations","--world","--actions","--cure","--combat","--aggro","--fight","--gear")): time.sleep(5)
+        if any(arg in sys.argv for arg in ("--destinations","--world","--home","--actions","--cure","--combat","--aggro","--fight","--gear")): time.sleep(5)
         # Remove only rows created for this randomly named test account.
         aid=sql(f"SELECT id FROM accounts WHERE login='{name}'")
         if aid.isdigit():

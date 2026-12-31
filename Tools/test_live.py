@@ -60,10 +60,34 @@ class TestLive(unittest.TestCase):
                        'LogPython: Error: Transfer failed 35\n',name='retry.log')
         self.assertEqual(check_live.audit([self.log(entry()),retry],[35])['missing'],[35])
 
+    def test_walk_and_enemy_evidence(self):
+        live=entry().replace('LogPython: RouteTest live',
+                             'LogPython: RouteTest walked 35 75.4 cm key=W\nLogPython: RouteTest live')
+        self.assertEqual(check_live.audit([self.log(entry())],[35],walk=True)['review'],[35])
+        self.assertEqual(check_live.audit([self.log(live)],[35],walk=True)['passed'],1)
+        live+='LogPython: RouteTest visible enemy 35 16920602 Awghrah\n'
+        self.assertEqual(check_live.audit([self.log(live)],[35],enemies=[35])['review'],[35])
+        (self.capture.parent/'ScreenShot00002.png').write_bytes(png())
+        live+='Tracing Screenshot "ScreenShot00002" taken with size: 1 x 1\n'
+        result=check_live.audit([self.log(live)],[35],walk=True,enemies=[35])
+        self.assertEqual(result['passed'],1)
+        self.assertEqual(result['entries'][0]['enemy_capture'],'ScreenShot00002.png')
+
     def test_no_ultra_or_mismatched_zone(self):
         for text,ultra in [(entry(),False),(entry().replace('live 35','live 77'),True)]:
             result=check_live.audit([self.log(text,ultra=ultra)],[35])
             self.assertEqual(result['review'],[35])
+
+    def test_failed_walk_keeps_next_destination(self):
+        first=entry().replace('LogPython: RouteTest live',
+                              'LogPython: RouteTest walk failed 35 after 8.0 cm key=A\nLogPython: RouteTest live')
+        second=entry(77,2).replace('LogPython: RouteTest live',
+                                   'LogPython: RouteTest walked 77 45.0 cm key=S\nLogPython: RouteTest live')
+        (self.capture.parent/'ScreenShot00002.png').write_bytes(png())
+        report=check_live.audit([self.log(first+second)],[35,77],walk=True)
+        self.assertEqual(report['review'],[35])
+        self.assertEqual(report['missing'],[])
+        self.assertEqual(report['passed'],1)
 
     def test_corrupt_and_wrong_size_captures(self):
         valid=png()

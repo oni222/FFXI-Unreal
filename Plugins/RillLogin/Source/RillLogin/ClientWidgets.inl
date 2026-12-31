@@ -4,6 +4,7 @@
     static float EffectDuration=0;
     static FVector EffectTarget=FVector::ZeroVector;
     static bool EffectTargeted=false;
+    #include "FieldEffects.inl"
     static TArray<TWeakObjectPtr<UTextRenderComponent>> Labels;
     static const TArray<FSlateBrush>& ClientGlyphs(bool Menu=false)
     {
@@ -173,103 +174,7 @@
                 {
                     int Width=0,Height=0;
                     PC->GetViewportSize(Width,Height);
-                    const float Age=EffectDuration-EffectRemaining;
-                    if(Width && Height && Age<EffectDuration)
-                    {
-                        const float T=Age/EffectDuration;
-                        const bool Craft=EffectClip.StartsWith(TEXT("BattleField_s"));
-                        const bool Burst=EffectClip.EndsWith(TEXT("2"));
-                        const FLinearColor Hue=EffectClip.Contains(TEXT("_sf"))?FLinearColor(1,.18,.04):
-                            Craft?FLinearColor(1,.68,.12):EffectClip.Contains(TEXT("_mb"))?FLinearColor(.55,.2,1):FLinearColor(.32,.92,1);
-                        auto* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
-                        FVector Base=Player->GetActorLocation();
-                        if(Craft) Base+=Player->GetActorForwardVector()*46;
-                        const bool Travel=Burst && !Craft && EffectTargeted;
-                        const FVector Caster=Base;
-                        auto CenterAt=[&](float Time)->FVector {
-                            if(!Travel) return Caster;
-                            const double S=FMath::Clamp(double(Time)/.42,0.,1.);
-                            return FMath::Lerp(Caster,EffectTarget,S*S*(3.-2.*S))+FVector(0,0,360.*S*(1.-S));
-                        };
-                        Base=CenterAt(T);
-                        static FSlateBrush Ring=Art(TEXT("field_ring"),64,64);
-                        static FSlateBrush Flare=Art(TEXT("field_light"),64,64);
-                        const float Strength=Burst?FMath::Sin(PI*T):FMath::Sin(PI*(.12f+.76f*T));
-                        const bool Gather=EffectClip.EndsWith(TEXT("0"));
-                        const bool Failed=EffectClip.Contains(TEXT("_sf"));
-                        const float Radius=Craft?42.f:95.f;
-                        FVector2D Origin,Edge;
-                        const FVector EffectCenter=Base+FVector(0,0,Craft?18:-77);
-                        FVector Right=PC->PlayerCameraManager->GetCameraRotation().RotateVector(FVector::RightVector);
-                        if((!Travel || T>=.42f) && PC->ProjectWorldLocationToScreen(EffectCenter,Origin) &&
-                           PC->ProjectWorldLocationToScreen(EffectCenter+Right*Radius,Edge))
-                        {
-                            FVector2f P(Origin.X*Size.X/Width,Origin.Y*Size.Y/Height);
-                            float R=FMath::Clamp(float(FVector2D::Distance(Edge,Origin)*Size.X/Width),8.f,360.f);
-                            for(int I=0;I<2;++I)
-                            {
-                                float Wave=FMath::Frac(T+I*.5f);
-                                float D=R*(.45f+(Gather?1.f-Wave:Wave));
-                                // Project a horizontal circle at the actual camera elevation.
-                                const FVector View=(PC->PlayerCameraManager->GetCameraLocation()-EffectCenter).GetSafeNormal();
-                                FVector2f Half(D,Craft?D:D*FMath::Max(.035f,float(FMath::Abs(View.Z))));
-                                Draw(&Ring,P-Half,Half*2,Hue.CopyWithNewOpacity(Strength*FMath::Sin(PI*Wave)),0);
-                            }
-                            float D=R*(Burst?1.5f:.88f);
-                            Draw(&Flare,P-FVector2f(D,D),FVector2f(2*D,2*D),Hue.CopyWithNewOpacity(Strength*.7f),0);
-                        }
-                        for(int J=0;J<(Burst?44:28);++J)
-                        {
-                            float U=FMath::Frac(T+J*.618f);
-                            float A=J*2.4f+T*3;
-                            auto OrbitRadius=[&](float Time,float Cycle){
-                                if(Burst)
-                                {
-                                    const float AgeAfter=Travel?FMath::Max(0.f,(Time-.42f)/.58f):Time;
-                                    return 7.f+(Craft?58.f:98.f)*AgeAfter*(2.f-AgeAfter);
-                                }
-                                return (Craft?22.f:57.f)*(Gather?1.f-Cycle*.8f:1.f-Cycle*.35f);
-                            };
-                            auto Elevation=[&](float Time,float Cycle){
-                                if(Failed && Burst) return (65.f+(J%7)*12.f)*Time-148.f*Time*Time;
-                                if(Travel && Time<.42f) return (Cycle-.5f)*22.f;
-                                return Craft?-15.f+Cycle*68.f:-80.f+Cycle*175.f;
-                            };
-                            float R=OrbitRadius(T,U);
-                            FVector2D Screen;
-                            FVector W=Base+FVector(R*FMath::Cos(A),R*FMath::Sin(A),Elevation(T,U));
-                            if(!PC->ProjectWorldLocationToScreen(W,Screen)) continue;
-                            FVector2f P(Screen.X*Size.X/Width,Screen.Y*Size.Y/Height);
-                            float K=FMath::Sin(PI*U)*Strength;
-                            FVector2D Tip;
-                            if(!PC->ProjectWorldLocationToScreen(W+Right*(1.f+K*5.f),Tip)) continue;
-                            float D=FMath::Clamp(float(FVector2D::Distance(Tip,Screen)*Size.X/Width),.65f,16.f);
-                            static FSlateBrush Dust=Art(TEXT("field_dust"),64,64);
-                            if(J%4==0)
-                            {
-                                const float ExtentPx=D*(Burst?5.f:3.f);
-                                Draw(&Dust,P-FVector2f(ExtentPx,ExtentPx),FVector2f(2*ExtentPx,2*ExtentPx),
-                                    FLinearColor::White.CopyWithNewOpacity(K*.85f),1);
-                            }
-                            // Project the earlier positions of each mote along its orbit.
-                            for(int Trail=1;Trail<=4;++Trail)
-                            {
-                                const float Delay=Trail*.014f;
-                                if(U<Delay || T<Delay) break;
-                                const float Angle=A-Delay*3;
-                                const float Distance=OrbitRadius(T-Delay,U-Delay);
-                                const FVector Past=CenterAt(T-Delay)+FVector(Distance*FMath::Cos(Angle),Distance*FMath::Sin(Angle),
-                                    Elevation(T-Delay,U-Delay));
-                                FVector2D Pixel;
-                                if(!PC->ProjectWorldLocationToScreen(Past,Pixel)) continue;
-                                const float Glow=D*(2.5f-Trail*.34f);
-                                Draw(&Flare,FVector2f(Pixel.X*Size.X/Width-Glow,Pixel.Y*Size.Y/Height-Glow),
-                                    FVector2f(2*Glow,2*Glow),Hue.CopyWithNewOpacity(K*(5-Trail)*.12f),0);
-                            }
-                            Draw(Brush,P-FVector2f(D,.6f),FVector2f(D*2,1.2f),Hue.CopyWithNewOpacity(K),0);
-                            Draw(Brush,P-FVector2f(.6f,D),FVector2f(1.2f,D*2),Hue.CopyWithNewOpacity(K),0);
-                        }
-                    }
+                    PaintFieldEffect(PC,Player.Get(),Width,Height,Geo,Out,Layer);
                     auto Nameplate=[&](FVector World,const FString& Name,FLinearColor Color,bool Self){
                         FVector2D Screen;
                         if(!Width || !Height || !PC->ProjectWorldLocationToScreen(World,Screen)) return;

@@ -38,6 +38,9 @@ def run():
             users.append((name,aid))
             character(aid,"Test"+"".join(secrets.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(9)),craft=True,white_mage=(i==0))
             cid=max(roster(aid))
+            if i==1:
+                # Paladin with Cover, which can only target a party member.
+                sql(f"UPDATE char_jobs SET pld=35 WHERE charid={cid};UPDATE char_stats SET mjob=7 WHERE charid={cid}")
             sql(f"INSERT INTO char_inventory(charid,location,slot,itemid,quantity,extra) VALUES({cid},0,22,515,1,UNHEX('{shell.to_bytes(4,'little').hex()}' ))")
             sql(f"UPDATE char_inventory SET quantity=4 WHERE charid={cid} AND slot=20 AND location=0")
             if i and '--stream' in sys.argv:
@@ -78,6 +81,7 @@ def run():
             assert ask(i,3,100)=='travel'
             links[i].x,links[i].y,links[i].z=-12588,27410,6464
         pump(16)
+        assert ask(1,9,799999)=='Select a party member first.'
         for j in range(1,6):
             assert ask(0,19,j)=='Player selected'
             result=ask(0,16,0)
@@ -85,6 +89,9 @@ def run():
             result=ask(j,16,1)
             assert result=='Party formed',result
         assert all(members(i)==5 for i in range(6))
+        result=ask(1,9,799999)
+        assert result=='Ability started',result
+        print('Cover started on selected party member',flush=True)
         ask(0,19,1)
         for j in range(5,0,-1):
             print(ask(j,16,2),flush=True)

@@ -30,7 +30,7 @@ def valid_capture(path,width,height):
         return False
     return False
 
-def audit(logs,expected=None):
+def audit(logs,expected=None,*,walk=False,enemies=()):
     records={}
     captures={}
     for log in logs:
@@ -59,6 +59,12 @@ def audit(logs,expected=None):
                 record=dict(zone=zone,name=catalog[str(zone)]['name'],ultra=ultra,log=log.name)
                 records[zone]=record
             if record is None: continue
+            step=re.search(r'RouteTest walked (\d+) (\d+(?:\.\d+)?) cm key=([WASD])',line)
+            if step and int(step[1])==record['zone']:
+                record.update(walk_cm=float(step[2]),walk_key=step[3])
+            enemy=re.search(r'RouteTest visible enemy (\d+) (\d+) (.+)$',line)
+            if enemy and int(enemy[1])==record['zone']:
+                record.update(enemy_id=int(enemy[2]),enemy=enemy[3])
             if 'RouteTest live ' in line:
                 m=re.search(r'RouteTest live (\d+) .*?x: (-?\d+(?:\.\d+)?), y: (-?\d+(?:\.\d+)?), '
                             r'z: (-?\d+(?:\.\d+)?)\b.*?nearby=(\d+) mode=<MovementMode\.(\w+)',line)
@@ -80,13 +86,16 @@ def audit(logs,expected=None):
                         previous['captures'].remove(filename)
                     captures[path]=record
                     record.setdefault('captures',[]).append(path.name)
+                    if 'enemy_id' in record: record['enemy_capture']=path.name
                 else:
                     # A subsequent map screenshot cannot replace gameplay.
                     record.setdefault('invalid_captures',[]).append(path.name)
     expected=zones if expected is None else set(expected)
     issues=sorted(i for i,row in records.items() if i in expected and
                   (not row.get('captures') or row.get('invalid_captures') or
-                   row.get('movement')!='MOVE_WALKING' or not row['ultra']))
+                   row.get('movement')!='MOVE_WALKING' or not row['ultra'] or
+                   (walk and row.get('walk_cm',0)<25) or
+                   (i in enemies and not row.get('enemy_capture'))))
     missing=sorted(expected-set(records))
     return dict(total=len(expected),passed=len(expected)-len(missing)-len(issues),
                 missing=missing,review=issues,entries=[records[i] for i in sorted(expected & records.keys())])
@@ -95,10 +104,12 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('logs',nargs='+',type=Path)
     parser.add_argument('--expect',nargs='+',type=int)
+    parser.add_argument('--require-walk',action='store_true')
+    parser.add_argument('--require-enemies',nargs='+',type=int,default=[])
     parser.add_argument('--output','--report',type=Path,
                         help='JSON path. Subsets default to Saved/LiveZones-subset.json.')
     args=parser.parse_args(argv)
-    result=audit(args.logs,args.expect)
+    result=audit(args.logs,args.expect,walk=args.require_walk,enemies=args.require_enemies)
     subset=args.expect is not None and set(args.expect)!=zones
     path=args.output or root/'Saved'/('LiveZones-subset.json' if subset else 'LiveZones.json')
     path.parent.mkdir(parents=True,exist_ok=True)

@@ -182,6 +182,7 @@ struct RillPlayer : CCharEntity
         if (health.hp<=0)
         {
             SetDeathTimestamp(0);
+            animation=ANIMATION_NONE;
             charutils::SetCharVar(this,"expLost",0);
             health.hp=GetMaxHP();
             health.mp=GetMaxMP();
@@ -648,17 +649,14 @@ template<unsigned Slot> static int32 rillSeat()
             unsigned id=choice/10000, target=choice%10000;
             reply="Action unavailable";
             if (!player->inField) reply="Enter a field first.";
-            else if (target==9999 && op==10 && id && id<1024 && player->PParty &&
-                     seats[rillPeer] && seats[rillPeer]->PParty==player->PParty && player->health.hp>0 &&
-                     charutils::hasSpell(player.get(),uint16(id)))
-            {
-                reply=player->PAI->Cast(seats[rillPeer]->targid,static_cast<SpellID>(id)) ? "Casting started" : "Cannot cast";
-            }
-            else if (target && (target>=4096 || !player->SpawnMOBList.count(((4096u+player->area)<<12)+target)))
+            else if (target==9999 && (!player->PParty || !seats[rillPeer] || !seats[rillPeer]->inField ||
+                     seats[rillPeer]->area!=player->area || seats[rillPeer]->PParty!=player->PParty))
+                reply="Select a party member first.";
+            else if (target && target!=9999 && (target>=4096 || !player->SpawnMOBList.count(((4096u+player->area)<<12)+target)))
                 reply="Invalid target";
             else if (player->health.hp>0 && id && id<1024)
             {
-                uint16 tid=target ? uint16(target) : player->targid;
+                uint16 tid=target==9999 ? seats[rillPeer]->targid : target ? uint16(target) : player->targid;
                 if (op==9 && charutils::hasAbility(player.get(),uint16(id)))
                     reply=player->PAI->Ability(tid,uint16(id)) ? "Ability started" : "Cannot use ability";
                 if (op==10 && charutils::hasSpell(player.get(),uint16(id)))
@@ -722,7 +720,10 @@ template<unsigned Slot> static int32 rillSeat()
                     reply=player->PAI->Engage(mob->targid) ? "Engaged" : "Cannot engage";
             }
         }
-        else if (player->inField && player->health.hp<=0) reply="KO";
+        // A knocked-out character can return only to the training home.
+        // Use the regular checked transfer and leave() recovery path.
+        else if (player->inField && player->health.hp<=0 &&
+                 !(op==3 && npc==17719296 && choice==530)) reply="KO";
         else if (interact.valid())
         {
             auto counts=lua.create_table();

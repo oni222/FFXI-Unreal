@@ -5,13 +5,14 @@ from pathlib import Path
 import time
 from collections import Counter
 import unreal as u
+from character_menu import FIELD_TABS
 
 
 class Combat:
     def __init__(self, folder):
         self.path = folder / "rill-battle.tsv"
         self.keys = {}
-        for name in ("Tab", "Z"):
+        for name in ("Tab", "Z", "Home"):
             key = u.Key()
             key.import_text(name)
             self.keys[name] = key
@@ -78,7 +79,10 @@ class Combat:
             u.RillLogin.message_line(2,"Waiting for map server")
             return
         talk = city.talk
-        if city.menu.tab: pressed.clear()
+        if city.menu.tab:
+            # Allow the target prompt in a field list to be acted on without
+            # leaving the list. Attack and return-home keys stay suppressed.
+            pressed.intersection_update(('Tab',) if city.menu.tab in FIELD_TABS else ())
         now = city.clock
         if self.request:
             try:
@@ -154,8 +158,10 @@ class Combat:
             self.phase_end=0
         if hp<=0:
             mode='A_Death_ded0'
-            label='KO   Close the game and log back in to return to town'
+            label="KO   [Home] Return to Southern San d'Oria"
             if self.mode!=mode: pawn.character_movement.disable_movement()
+            if 'Home' in pressed and not (city.travel.wait or city.travel.requested or talk.wait):
+                city.travel.request(230)
         elif (self.phases or now<self.phase_end) and pawn.get_velocity().length()<5:
             if now>=self.phase_end:
                 name=self.phases.pop(0)

@@ -22,6 +22,32 @@ struct FZoneSection
     TArray<FVector2D> UVs;
     TArray<FVector> Normals;
 };
+// The alpha channel on these solid surfaces holds shading. Keep the
+// cutout material for foliage, crests, smoke and sky layers in the same OBJ.
+bool UsesShadingAlpha(int32 Zone, const FString& Key)
+{
+    switch (Zone)
+    {
+    case 131: case 183: case 287:
+        return Key.StartsWith(TEXT("model   kab"));
+    case 133: case 189: case 274: case 275:
+        return Key.StartsWith(TEXT("model   me3_g05"));
+    case 223: case 224: case 225: case 226:
+        return Key.StartsWith(TEXT("ship_f  ")) || Key.StartsWith(TEXT("model   em")) ||
+               Key.StartsWith(TEXT("model   wi_tow"));
+    case 278: case 299:
+        return Key.StartsWith(TEXT("model   zva_")) || Key.StartsWith(TEXT("model   yuk2")) ||
+               Key.StartsWith(TEXT("model   hitugi"));
+    case 291: case 292:
+        return Key.StartsWith(TEXT("model   fg")) || Key.StartsWith(TEXT("model   win0")) ||
+               Key.StartsWith(TEXT("model   riv")) || Key.StartsWith(TEXT("model   hashi")) ||
+               Key.StartsWith(TEXT("model   stone")) || Key.StartsWith(TEXT("model   step0"));
+    case 293:
+        return Key.StartsWith(TEXT("model   stone"));
+    default:
+        return false;
+    }
+}
 template<class T> bool NextNumber(const char*& P,const char* End,T& Value)
 {
     while(P<End && (*P==' ' || *P=='\t')) ++P;
@@ -146,7 +172,8 @@ int32 URillLogin::LoadLandscape(APawn* Pawn,int32 Zone)
             // Nyzul circle tiles use the alpha channel on a single layer
             // of stone. Masking that layer exposes the void below the room.
             const bool NyzulFloor=Zone==77 && Entry.Key==TEXT("model   ar_circl");
-            if(GardenStone || NyzulFloor || ((Zone==42 || Zone==26) && Entry.Key.StartsWith(TEXT("model   "))) ||
+            if(GardenStone || NyzulFloor || UsesShadingAlpha(Zone,Entry.Key) ||
+               ((Zone==42 || Zone==26) && Entry.Key.StartsWith(TEXT("model   "))) ||
                Entry.Key.Contains(TEXT("ron_jim")) || Entry.Key.Contains(TEXT("ron_kab")) ||
                Entry.Key.Contains(TEXT("ron_ro")))
                 Material->SetScalarParameterValue(TEXT("Opaque"),1.f);

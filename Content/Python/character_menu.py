@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from character_state import LocalPlayer, ATTRIBUTES, SLOTS, JOBS
 from menu_input import page_cursor, clicked_row
+from client_commands import field_requirement
 
 SIZE=10
 GRID=[0,1,2,3,4,9,11,12,5,6,13,14,15,10,7,8]
@@ -65,6 +66,7 @@ def sidebar(p,xp):
     return chr(10).join(lines)
 
 TABS=('Status','Inventory','Equipment')
+FIELD_TABS=('Target','Magic','Abilities')
 
 
 class Menu:
@@ -101,8 +103,13 @@ class Menu:
             self.keys[k]=key
 
     def switch(self,tab,pc):
+        # Unreal counts input locks. Change each one only when crossing its
+        # boundary, including between a field panel and a blocking menu.
+        moving=self.tab is None or self.tab in FIELD_TABS
+        allow_move=tab is None or tab in FIELD_TABS
+        if moving!=allow_move:
+            pc.set_ignore_move_input(not allow_move)
         if bool(tab)!=bool(self.tab):
-            pc.set_ignore_move_input(bool(tab))
             pc.set_ignore_look_input(bool(tab))
         if not tab: u.RillLogin.dismiss()
         self.actions_list=None
@@ -154,24 +161,37 @@ class Menu:
             self.switch(None,pc)
             return True
         if key=='Q':
-            if op in (9,10): self.storage_page=self.cursor//SIZE
+            self.storage_page=self.cursor//SIZE
             self.actions_list=None
             self.view=None
             return True
         if key.startswith('cmd'):
             self.cursor,key=clicked_row(key,self.cursor,len(options))
-        ally_target=op==10 and self.peer.party and options[self.cursor][2]&3==3
+        ally_target=op in (9,10) and self.peer.party and options[self.cursor][2]&3==3
         self.cursor=page_cursor(self.cursor,len(options),key,arrows=not ally_target)
         label,ident,mask,info=options[self.cursor]
         enemy=mask&4 and not mask&1
         target=c.combat.target if enemy and c.combat else None
         description=ACTION_HELP.get(label.casefold(),HELP.get(label,'Enter to confirm '+label))
         helptext='Select an enemy with Tab first. '+description if enemy and not target else description
-        if op==10 and self.peer.party and mask&1 and mask&2:
+        verb='cast' if op==10 else 'use '+label
+        if op in (9,10) and self.peer.party and mask&1 and mask&2:
             if ally_target and key in ('Left','Right'): self.use_ally=not self.use_ally
             if self.use_ally: target=9999
-            helptext='Left or Right to select target. Enter to cast on '+(self.peer.party[0] if self.use_ally else p.name)
-        if key=='Enter' and not (enemy and not target):
+            helptext='Left or Right to select target. Enter to '+verb+' on '+(self.peer.party[0] if self.use_ally else p.name)
+        blocked=field_requirement(op,c,p)
+        if op in (9,10) and mask&2 and not mask&5:
+            if self.peer.party:
+                target=9999
+                helptext='Enter to '+verb+' on '+self.peer.party[0]+'.'
+            else: blocked=blocked or 'Select a party member first.'
+        if blocked:
+            info=[blocked,*info]
+            if key=='Enter':
+                self.notice=blocked
+                self.until=c.clock+3
+            if c.clock<self.until and self.notice==blocked: helptext=blocked
+        if key=='Enter' and not blocked and not (enemy and not target):
             self.phase=('mb' if self.index==1 else 'mw') if op==10 else 'sh' if op==11 else None
             target_id=9999 if target==9999 else (target or 0)&4095
             self.effect_target=target_id if op==10 else 0
@@ -264,7 +284,7 @@ class Menu:
                     options.append((label.replace('_',' ').title(),int(ident),0,
                                     [name(str(i))+' x'+str(qty) for i,qty in needs.items()]))
             self.recipe_cache=(p.id,have,options)
-            info=[f'{len(options)} recipes with available materials', 'West Ronfaure only']
+            info=self.preview('Recipes',[r[0] for r in options],key,'No matching materials')
         if chosen=='Job Levels':
             levels=snapshot.get('jobs',[])[:]
             if levels:
@@ -359,7 +379,7 @@ class Menu:
             info=[p.name,f'HP   {p.vitals[0]} / {p.vitals[1]}']
             group=self.peer.group
             targets=sorted(group)
-            helptext='Left or Right selects a player. Invite within 20 m in West Ronfaure.'
+            helptext='Left or Right selects a player. Invite within 20 m in the same field.'
             if targets and key in ('Left','Right') and not self.pending:
                 index=targets.index(self.peer.focus) if self.peer.focus in targets else 0
                 target=targets[(index+(1 if key=='Right' else -1))%len(targets)]
@@ -371,7 +391,9 @@ class Menu:
                 marker='> ' if slot==self.peer.focus else '  '
                 info.append(marker+r[1]+(f'  HP {r[4]}  MP {r[6]}  TP {r[7]}' if r[2]=='1' else '  Nearby'))
             if self.peer.invite: helptext='Accept or decline the invitation from '+(self.peer.name or 'another player')+'.'
-            if key=='Enter':
+            blocked=field_requirement(16,c,p) if chosen in ('Invite','Accept') else ''
+            if blocked: helptext=blocked
+            if key=='Enter' and not blocked:
                 c.talk.seq+=1
                 self.pending=c.talk.seq
                 self.until=c.clock+4
@@ -409,11 +431,13 @@ class Menu:
             import time
             info=[time.strftime('%H:%M:%S local time')]
         if options:
-            helptext='Enter to select an action. Page Up and Page Down turn list pages.'
+            op={'Magic':10,'Abilities':12 if chosen=='Weapon Skills' else 9,'Synthesis':11}[self.tab]
+            blocked=field_requirement(op,c,p)
+            helptext='Enter to browse. '+blocked if blocked else 'Enter to select an action. Page Up and Page Down turn list pages.'
             if key=='Enter':
-                self.actions_list=({'Magic':10,'Abilities':12 if chosen=='Weapon Skills' else 9,'Synthesis':11}[self.tab],options)
+                self.actions_list=(op,options)
                 self.use_ally=False
-                self.cursor=self.storage_page*SIZE if self.tab=='Magic' or chosen=='Job Abilities' else 0
+                self.cursor=min(self.storage_page*SIZE,len(options)-1)
                 return self.actions(c,pc,'',p)
         if chosen=='Log Out': helptext='Return to character selection.'
         if self.pending: helptext='Waiting for server...'

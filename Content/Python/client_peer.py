@@ -17,6 +17,7 @@ class Peer:
         self.heard=0
         self.revision=None
         self.seen=None
+        self.trade_rows=[]
         self.state=''
         self.next=0
 
@@ -77,9 +78,20 @@ class Peer:
         name=c.talk.item
         items=[it for it in p.inventory.values() if p.worn(it) is None]
         rows=['Confirm','Cancel']+[name(str(it.id))+' x'+str(it.count) for it in items]
-        if c.talk.near: rows.append('Talk to NPC')
+        targets=['Confirm','Cancel']+[(it.slot,it.id,it.count) for it in items]
+        if c.talk.near:
+            npc_id=c.talk.target if c.talk.target in c.talk.near else next(iter(c.talk.near))
+            rows.append('Talk to NPC')
+            targets.append(('NPC',npc_id))
         if key.startswith('cmd'):
             menu.index,key=clicked_row(key,menu.index,len(rows))
+        # Validate the row that was shown before clamping a shortened list.
+        # Moving out of NPC range must never offer the last stack in the bag.
+        if key=='Enter' and menu.view is not None:
+            idx=menu.index
+            if idx>=min(len(targets),len(self.trade_rows)) or targets[idx]!=self.trade_rows[idx]:
+                key=''
+        self.trade_rows=targets
         menu.index=page_cursor(menu.index,len(rows),key,arrows=True)
         i=menu.index
         if key in ('Q','M','Close'):
@@ -88,12 +100,16 @@ class Peer:
                 u.log(f'RillTalk {c.talk.seq} 17719296 15 0')
             menu.switch(None,pc)
             return True
-        if key=='Enter' and self.seen==self.revision and self.can_trade:
-            if rows[i]=='Talk to NPC':
-                menu.switch(None,pc)
-                if c.talk.target not in c.talk.near: c.talk.target=next(iter(c.talk.near))
-                c.talk.send()
-                return True
+        # Talking uses the nearby NPC list, independent of the player's
+        # six-metre trading radius and offer revision.
+        npc=rows[i]=='Talk to NPC'
+        if key=='Enter' and npc:
+            menu.switch(None,pc)
+            c.talk.target=npc_id
+            c.talk.send()
+            return True
+        offer=(self.name,self.revision,tuple(self.offers))
+        if key=='Enter' and menu.view is not None and self.seen==offer and self.can_trade:
             if i<2: op,value=(14,self.revision) if i==0 else (15,0)
             else:
                 item=items[i-2]
@@ -102,13 +118,14 @@ class Peer:
             menu.pending=c.talk.seq
             menu.until=c.clock+4
             u.log(f'RillTalk {menu.pending} 17719296 {op} {value}')
-        self.seen=self.revision
+        self.seen=offer
         def summary(item,qty,ready):
             return (name(str(item))+' x'+str(qty) if item else 'Nothing')+('   OK' if ready else '')
         info=[p.name,summary(*self.offers[:3]),self.name,summary(*self.offers[3:]),self.state]
         start=i//10*10
         helptext='Select a stack to offer. Confirm accepts both sides, including gifts.'
-        if not self.can_trade: helptext='Move within 6 m to trade.'
+        if npc: helptext='Open the nearby NPC interaction.'
+        elif not self.can_trade: helptext='Move within 6 m to trade.'
         if menu.pending: helptext='Waiting for server...'
         elif c.clock<menu.until: helptext=menu.notice
         view=('Trade','Trade',rows[start:start+10],i-start,info,'','select',helptext,[],[],[],-1)
