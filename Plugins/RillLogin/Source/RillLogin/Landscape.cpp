@@ -71,18 +71,37 @@ int32 URillLogin::LoadLandscape(APawn* Pawn,int32 Zone)
             FString Key=FString(int32(E-P-7),P+7);
             Key.RemoveFromEnd(TEXT("\r"));
             if(Key.Contains(TEXT("/"))||Key.Contains(TEXT("\\"))) return 0;
-            Part=Key.TrimStartAndEnd().Equals(TEXT("_explicitnoblend"))?nullptr:&Sections.FindOrAdd(Key);
+            // Noesis annotates some load-bearing stone sections with a
+            // blend suffix. Retain the section and load the base DAT texture.
+            if(Key.Contains(TEXT("_explicit")) && !FPaths::FileExists(Folder/(Key+TEXT(".png"))))
+            {
+                Key.RemoveFromEnd(TEXT("_explicitsoftblend"));
+                Key.RemoveFromEnd(TEXT("_explicitnoblend"));
+            }
+            Part=Key.TrimStartAndEnd().IsEmpty()?nullptr:&Sections.FindOrAdd(Key);
             Local.Reset();
         }
         else if(Part && E-P>2 && P[0]=='f' && P[1]==' ')
         {
             ++P;
-            for(int Corner=0;Corner<3;++Corner)
+            int32 Face[3];
+            for(int32& Id:Face)
             {
-                int32 Id;
                 if(!NextNumber(P,E,Id) || Id<1 || Id>Vertices.Num() || Id>Coordinates.Num()) return 0;
                 while(P<E && *P!=' ' && *P!='\t') ++P;
                 --Id;
+            }
+            // Triangle strip connectors can repeat a position with a different
+            // UV index. Chaos cooks single precision even in large worlds.
+            const FVector3f A(Vertices[Face[0]]), B(Vertices[Face[1]]), C(Vertices[Face[2]]);
+            if(A==B || B==C || A==C || FVector3f::CrossProduct(B-A,C-A).SizeSquared()==0.f)
+            {
+                if(E==End) break;
+                P=E+1;
+                continue;
+            }
+            for(const int32 Id:Face)
+            {
                 if(int32* Index=Local.Find(Id)) Part->Indices.Add(*Index);
                 else
                 {
@@ -99,7 +118,7 @@ int32 URillLogin::LoadLandscape(APawn* Pawn,int32 Zone)
         P=E+1;
     }
     if(!Triangles) return 0;
-    const FString GeometryId=TEXT("RillLandscape_v1_")+LexToString(FBlake3::HashBuffer(Raw.GetData(),Raw.Num()));
+    const FString GeometryId=TEXT("RillLandscape_v3_")+LexToString(FBlake3::HashBuffer(Raw.GetData(),Raw.Num()));
     Raw.Empty(); Vertices.Empty(); Coordinates.Empty(); Normals.Empty(); Local.Empty();
     UWorld* World=Pawn->GetWorld();
     auto* Owner=World->SpawnActor<AActor>();
@@ -121,7 +140,13 @@ int32 URillLogin::LoadLandscape(APawn* Pawn,int32 Zone)
         {
             Material->SetTextureParameterValue(TEXT("Diffuse"),Texture);
             // The dungeon stone textures store shading in alpha.
-            if(((Zone==42 || Zone==26) && Entry.Key.StartsWith(TEXT("model   "))) ||
+            const bool GardenStone=Zone==35 && Entry.Key.StartsWith(TEXT("model   ")) &&
+                (Entry.Key.Contains(TEXT("kabe")) || Entry.Key.Contains(TEXT("sin")) ||
+                 Entry.Key.Contains(TEXT("piller")));
+            // Nyzul circle tiles use the alpha channel on a single layer
+            // of stone. Masking that layer exposes the void below the room.
+            const bool NyzulFloor=Zone==77 && Entry.Key==TEXT("model   ar_circl");
+            if(GardenStone || NyzulFloor || ((Zone==42 || Zone==26) && Entry.Key.StartsWith(TEXT("model   "))) ||
                Entry.Key.Contains(TEXT("ron_jim")) || Entry.Key.Contains(TEXT("ron_kab")) ||
                Entry.Key.Contains(TEXT("ron_ro")))
                 Material->SetScalarParameterValue(TEXT("Opaque"),1.f);

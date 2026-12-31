@@ -1,4 +1,4 @@
-import unreal as u,json,re,traceback
+import unreal as u,json,re,traceback,os
 from pathlib import Path
 root=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 lib=u.EditorAssetLibrary
@@ -68,7 +68,10 @@ def bind(key,clips,mats):
             assert lib.save_loaded_asset(a,False)
         start+=count
     print('BOUND',key,len(slots),clips)
-for k,(clips,mats) in json.loads((root/'Saved/NPC230/build.json').read_text()).items():
+source_root=root/'Saved/NPC230'
+if os.getenv('RILL_RESIDENT_ZONE'):
+    source_root=source_root/f"Zone{int(os.environ['RILL_RESIDENT_ZONE'])}"
+for k,(clips,mats) in json.loads((source_root/'build.json').read_text()).items():
     if lib.does_asset_exist('/Game/Residents/'+k+'/'+k+'_idl0'): continue
     try: bind(k,clips,mats)
     except Exception as e:print('BIND_FAIL',k,str(e),traceback.format_exc()[-200:])

@@ -57,10 +57,10 @@ namespace RillUI
         }();
         return &B;
     }
-    static TSharedRef<SWidget> Window(TSharedRef<SWidget> Contents,FMargin Padding)
+    static TSharedRef<SWidget> Window(TSharedRef<SWidget> Contents,FMargin Padding,bool IsLog=false)
     {
         auto Frame=SNew(SOverlay);
-        Frame->AddSlot()[SNew(SBorder).BorderImage(Paper()).BorderBackgroundColor(FLinearColor(.51,.49,.83,.77)).Padding(Padding)[Contents]];
+        Frame->AddSlot()[SNew(SBorder).BorderImage(Paper()).BorderBackgroundColor(IsLog?FLinearColor(.29f,.25f,.57f,.58f):FLinearColor(.34f,.31f,.68f,.80f)).Padding(Padding)[Contents]];
         for(int I=0;I<2;++I)
         {
             Frame->AddSlot().VAlign(I?VAlign_Bottom:VAlign_Top).Padding(3,0)
@@ -138,7 +138,7 @@ namespace RillUI
     {
         bool ASCII=true;
         for(TCHAR Ch:Text) if(Ch>126) ASCII=false;
-        if(ASCII && Text.Len()<512) return SNew(SClientText,Text,Size,Color);
+        if(ASCII && Text.Len()<512) return SNew(SClientText,Text,Size,Color,Bold && Size<=9);
         return SNew(STextBlock).Text(FText::FromString(Text)).ColorAndOpacity(Color).ShadowOffset(FVector2D(1,1)).ShadowColorAndOpacity(FLinearColor::Black)
         .Font(FCoreStyle::GetDefaultFontStyle(Bold?TEXT("Bold"):TEXT("Regular"),Size)).AutoWrapText(true);
     }
@@ -306,10 +306,12 @@ void URillLogin::Dismiss()
         }
 }
 
-void URillLogin::FieldEffect(const FString& Clip,float Seconds)
+void URillLogin::FieldEffect(const FString& Clip,float Seconds,FVector Target,bool HasTarget)
 {
     if(Clip!=RillUI::EffectClip || Seconds>RillUI::EffectRemaining)
         RillUI::EffectDuration=Seconds;
+    RillUI::EffectTarget=Target;
+    RillUI::EffectTargeted=HasTarget;
     RillUI::EffectClip=Clip;
     RillUI::EffectRemaining=Seconds;
 }
@@ -346,6 +348,7 @@ void URillLogin::Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FV
     }
     Navigation->ShowDial=Zoom==0 && !Clock.IsEmpty();
     Navigation->Zone=Zone;
+    if(Zoom>0) Navigation->SelectPage(Zone);
     Navigation->Zoom=Zoom;
     Navigation->Center=FVector2f(Center);
     Navigation->Points=Points;
@@ -361,7 +364,7 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values, const 
     Hud.Reset();
     if (Values.Num()!=8) return;
     auto Bars=SNew(SVerticalBox);
-    Bars->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Allies.Num()?TEXT("Party"):TEXT("Solo"),8,Pale)];
+    Bars->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Allies.Num()?TEXT("Party"):TEXT("Solo"),9,Pale,true)];
     auto Line=SNew(SHorizontalBox);
     Line->AddSlot().FillWidth(1)[Label(Name.Left(9),10,Pale)];
     Line->AddSlot().AutoWidth()[Label(FString::FromInt(Values[0]),10,FLinearColor::White)];
@@ -387,8 +390,8 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values, const 
                 .FillColorAndOpacity(FLinearColor(1,.3f,.3f))]];
     }
     auto Log=SNew(SHorizontalBox)
-        +SHorizontalBox::Slot().FillWidth(.376f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(108)[Label(TEXT("Window 1-Say"),9,Pale,true)]],FMargin(8,3))]
-        +SHorizontalBox::Slot().FillWidth(.624f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(90)[Label(TEXT("Window 2"),9,Pale,true)]],FMargin(8,3))];
+        +SHorizontalBox::Slot().FillWidth(.376f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(108)[Label(TEXT("Window 1-Say"),9,Pale,true)]],FMargin(8,0),true)]
+        +SHorizontalBox::Slot().FillWidth(.624f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(90)[Label(TEXT("Window 2"),9,Pale,true)]],FMargin(8,0),true)];
     auto Bottom=SNew(SOverlay);
     Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(16,0,170,16)[SNew(SBox).HeightOverride(133)[Log]];
     auto Solo=SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom)
@@ -424,6 +427,25 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         static TMap<int,TSharedPtr<FSlateBrush>> Tiles;
         if (!Tiles.Contains(Id))
         {
+            if(Id<0 && Id>=-64)
+            {
+                static TStrongObjectPtr<UTexture2D> Sheet;
+                if(!Sheet.IsValid())
+                {
+                    const auto File=FPaths::ProjectSavedDir()/TEXT("ActionIcons.png");
+                    if(FPaths::FileExists(File)) Sheet.Reset(FImageUtils::ImportFileAsTexture2D(File));
+                }
+                if(!Sheet.IsValid()) return SNew(SBox).WidthOverride(Size).HeightOverride(Size);
+                const int Cell=-Id-1;
+                auto Tile=MakeShared<FSlateBrush>();
+                Tile->SetResourceObject(Sheet.Get());
+                Tile->DrawAs=ESlateBrushDrawType::Image;
+                Tile->ImageSize=FVector2f(32,32);
+                const FVector2f UV((Cell%8)/8.f,(Cell/8)/8.f);
+                Tile->SetUVRegion(FBox2f(UV+FVector2f(.002f,.002f),UV+FVector2f(.123f,.123f)));
+                Tiles.Add(Id,Tile);
+                return SNew(SBox).WidthOverride(Size).HeightOverride(Size)[SNew(SImage).Image(Tiles[Id].Get())];
+            }
             int Base=Id>=16384?16384:Id>=10240?10240:Id>=4096?4096:0;
             int Height=Base==16384?6656:Base==10240?6144:4096;
             if (Id<=0 || Id>=Base+Height) return SNew(SBox).WidthOverride(Size).HeightOverride(Size);
@@ -445,18 +467,24 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         return SNew(SImage).Image(&Cursor).Visibility(Active?EVisibility::HitTestInvisible:EVisibility::Hidden);
     };
     auto Screen=SNew(SOverlay);
+    const bool ActionList=Action==TEXT("select");
     auto Panel=[&](TSharedRef<SWidget> W,float X,float Y,float Width,bool Right=false,bool Bottom=false){
         Screen->AddSlot().HAlign(Right?HAlign_Right:HAlign_Left).VAlign(Bottom?VAlign_Bottom:VAlign_Top)
         .Padding(FMargin(Right?0:X,Bottom?0:Y,Right?X:0,Bottom?Y:0))
-        [SNew(SBox).WidthOverride(Width)[Window(W,FMargin(6,5))]];
+        [SNew(SBox).WidthOverride(Width).MinDesiredHeight(!Bottom && Y==16?31.f:0.f)
+            [Window(W,FMargin(ActionList && Bottom && !Right?1:6,!Bottom && Y==16?7:5))]];
     };
     const bool Storage=Heading==TEXT("Storage");
     const bool Target=Heading==TEXT("Target");
-    const bool Commands=Heading==TEXT("Linkshell") || Heading==TEXT("Bazaar") || Heading==TEXT("Party") || Heading==TEXT("Help Desk") || Heading==TEXT("Search") || Heading==TEXT("Macros") || Heading==TEXT("Trade") || Heading==TEXT("Synthesis") || Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
+    const bool Commands=Heading==TEXT("Linkshell") || Heading==TEXT("Bazaar") || Heading==TEXT("Party") || Heading==TEXT("Help Desk") || Heading==TEXT("Zones") || Heading==TEXT("Search") || Heading==TEXT("Macros") || Heading==TEXT("Trade") || Heading==TEXT("Synthesis") || Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
     const bool Gear=Heading==TEXT("Equipment"), Items=Heading==TEXT("Items");
     Screen->AddSlot().VAlign(VAlign_Top).Padding(130,16,130,0)
-        [SNew(SBox).HeightOverride(31)[Window(Label(Help,12,FLinearColor::White),FMargin(7,7))]];
-    Panel(Label(Selected<0 && !Gear?TEXT("Offline"):TEXT("Network   LAN"),10,Pale,true),16,16,112,true);
+        [SNew(SBox).HeightOverride(31)[Window(Label(Help,12,FLinearColor::White),FMargin(6,7))]];
+    Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,11,175,0)
+        [Label(TEXT("Help"),9,Pale,true)];
+    Panel(SNew(SBox).HAlign(HAlign_Center)[Label(Selected<0 && !Gear?TEXT("Offline"):TEXT("LAN"),10,Pale)],16,16,112,true);
+    Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,11,46,0)
+        [Label(TEXT("Network"),9,Pale,true)];
     auto CountedIcon=[&](int Index,int Size)->TSharedRef<SWidget>{
         auto Box=SNew(SOverlay);
         Box->AddSlot()[Icon(Ids.IsValidIndex(Index)?Ids[Index]:0,Size)];
@@ -483,7 +511,6 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
     if (Commands)
     {
         auto Buttons=SNew(SVerticalBox);
-        const bool ActionList=Action==TEXT("select");
         if(!Target && !ActionList && Heading!=TEXT("View House")) Buttons->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(Heading,9,Pale,true)];
         for(int i=0;i<Rows.Num();++i)
         {
@@ -521,6 +548,10 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                     Skills->AddSlot().AutoHeight().Padding(3,2)[Label(Info[J],12,Pale)];
                 Panel(Skills,130+Column*195,48,194);
             }
+        }
+        else if(ActionList && (Heading==TEXT("Magic") || Heading==TEXT("Abilities")))
+        {
+            if(Info.Num()>1) Panel(Label(Info[1],10,Pale),16,151,112,true,true);
         }
         else if (Info.Num()) Panel(Label(FString::Join(Info,TEXT("\n")),11,Pale),Heading==TEXT("Bazaar")?202:130,48,Heading==TEXT("Party")?350:260);
     }

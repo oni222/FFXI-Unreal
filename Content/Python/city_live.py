@@ -4,6 +4,27 @@ from npc_preview import read,read_mobs
 from pathlib import Path
 from city_travel import Travel,maps
 
+def population_files(path,zone):
+    """The map server shares feeds. Remote guests mirror NPCs in their seat."""
+    seat=path.parent
+    shared=seat.parent if seat.name in ('second','seat3','seat4','seat5','seat6') else seat
+    npcs=seat if shared.name in ('remote','LanTest') else shared
+    return npcs/path.name, shared/f'rill-mobs-{zone}.tsv'
+
+
+def local_mob_models(root):
+    """Expose only complete, locally imported fixed-model packages."""
+    for manifest in sorted((root/'Saved/NPC230').glob('Zone[0-9]*.json')):
+        for ident,row in json.loads(manifest.read_text()).items():
+            if not ident.isdecimal() or 'fixed' not in row['files']: continue
+            look=bytes.fromhex(row['look'])
+            if len(look)!=20 or look[:2]!=b'\0\0': continue
+            model='N'+ident
+            folder=root/'Content/Residents'/model
+            if all((folder/(model+suffix+'.uasset')).is_file() for suffix in ('','_idl0')):
+                yield int.from_bytes(look[2:4],'little'),model
+
+
 class City:
     def __init__(self,path):
         self.path=Path(path)
@@ -20,6 +41,7 @@ class City:
         self.assets={}
         self.models={}
         self.fixed={}
+        self.mob_outfits={}
         self.enemies={}
         self.blends={}
         self.ground={}
@@ -39,6 +61,28 @@ class City:
             self.models[int(ident)]=shared.setdefault(row['look'],'N'+ident)
             if 'fixed' in row['files']:
                 self.fixed[int.from_bytes(bytes.fromhex(row['look'])[2:4],'little')]=self.models[int(ident)]
+        for key,model in local_mob_models(manifest.parents[1]):
+            self.fixed.setdefault(key,model)
+        matches=self.path.with_name('rill-residents.json')
+        if matches.is_file():
+            catalog=json.loads(matches.read_text())
+            for ident,look in catalog.get('npcs',catalog).items():
+                if look in shared: self.models[int(ident)]=shared[look]
+            # Appearances alone do not spawn NPCs. Only the live frame
+            # supplies visible, named entities with valid world coordinates.
+            for key,idents in catalog.get('fixed_npcs',{}).items():
+                model=self.fixed.get(int(key))
+                if model:
+                    for ident in idents: self.models.setdefault(int(ident),model)
+            for ident,look in catalog.get('outfits',{}).items():
+                model=int.from_bytes(bytes.fromhex(look)[2:4],'little')
+                self.mob_outfits[int(ident),model]=shared.get(look)
+                # The Ghrah mixin changes the elemental effect ID on spawn.
+                # Only these exact composite appearances share body 1160.
+                if look.startswith('0600') and look[8:]=='00'*16 and 1161<=model<=1169:
+                    variants=(1169,) if model==1169 else range(1161,1169)
+                    for variant in variants:
+                        self.mob_outfits[int(ident),variant]=shared.get(look) or self.fixed.get(1160)
         self.used={}
         self.step={}
 
@@ -57,9 +101,12 @@ class City:
         self.ground[key]=(x,y,z,height)
         return height
 
+    def mob_model(self,key,model):
+        return self.mob_outfits.get((key,model),self.fixed.get(model))
+
     def switch(self,i,key,body,position,dist):
         enemy=self.enemies.get(key)
-        model=self.fixed.get(enemy[3]) if enemy else self.models[key]
+        model=self.mob_model(key,enemy[3]) if enemy else self.models[key]
         if not model: return False
         if key<0 and model not in self.assets:
             self.assets[model]=(u.load_asset('/Game/HumePolished/HumeSmooth'),
@@ -71,6 +118,8 @@ class City:
             idle=u.load_asset(base+'_idl0')
             folder=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_content_dir()))/'Residents'/model
             clips={s:u.load_asset(base+'_'+s) for s in ('wlk0','run0','btl0','cor0','at00') if (folder/(model+'_'+s+'.uasset')).exists()}
+            if 'at00' not in clips and (folder/(model+'_at10.uasset')).is_file():
+                clips['at00']=u.load_asset(base+'_at10')
             self.assets[model]=(mesh,idle,clips)
             u.log(f"Resident {key} -> {model} idle={bool(idle)} clips={list(clips)}")
         mesh,idle,clips=self.assets[model]
@@ -131,9 +180,9 @@ class City:
             if not menu_open:
                 if self.travel.tick(self): return
                 self.talk.tick(self.world)
-                if self.clock<self.menu.say_until and not (self.talk.menu or self.talk.lines or self.talk.wait):
+                if not (self.talk.menu or self.talk.lines or self.talk.wait or self.talk.turn):
                     u.RillLogin.message_line(0,chr(10).join(self.menu.navigation.history))
-            if self.travel.zone==100:
+            if self.travel.zone==100 or (self.travel.zone not in maps and self.enemies):
                 if not self.combat:
                     from city_combat import Combat
                     self.combat=Combat(self.path.parent)
@@ -143,7 +192,7 @@ class City:
         if self.next>0: return
         self.next=.1
         if not self.slots:
-            world=next((w for w in u.ObjectIterator(u.World) if w.get_name()==maps[self.travel.zone].split('/')[-1]),None)
+            world=next((w for w in u.ObjectIterator(u.World) if w.get_name()==maps.get(self.travel.zone,maps[230]).split('/')[-1]),None)
             if not world: return
             self.world=world
             for a in u.GameplayStatics.get_all_actors_of_class(world,u.Actor):
@@ -156,13 +205,14 @@ class City:
         self.travel.enter(self,p)
         at=p.get_actor_location()
         cam=u.GameplayStatics.get_player_camera_manager(self.world,0).get_camera_location()
-        try: rows=read(self.path,self.travel.zone)
+        npc_file,mob_file=population_files(self.path,self.travel.zone)
+        try: rows=read(npc_file,self.travel.zone)
         except FileNotFoundError: rows={}
         except (OSError,ValueError): return
         try:
-            self.enemies=read_mobs((self.path.parent.parent if self.path.parent.name in ('second','seat3','seat4','seat5','seat6') else self.path.parent)/f'rill-mobs-{self.travel.zone}.tsv',self.travel.zone) if self.travel.zone!=230 else {}
+            self.enemies=read_mobs(mob_file,self.travel.zone) if self.travel.zone!=230 else {}
         except (OSError,ValueError): return
-        rows.update({k:m[:3] for k,m in self.enemies.items() if m[3] in self.fixed})
+        rows.update({k:m[:3] for k,m in self.enemies.items() if self.mob_model(k,m[3])})
         peer=self.menu.peer
         for slot,r in peer.group.items():
             if r[3]!='1': continue

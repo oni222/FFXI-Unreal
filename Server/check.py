@@ -38,6 +38,18 @@ def interactions(account,char):
         assert response[:2]==['travel',str(end)]
         assert list(map(float,response[2:5]))==gates[start,end]
     try:
+        if '--destinations' in sys.argv:
+            coords[17719296]=[0,0,0]
+            assert ask(17719296,3,586)[0]=='Destination unavailable'
+            results={}
+            for line in (server/'rill-destinations.tsv').read_text().splitlines():
+                zone=int(line.split()[0])
+                reply=ask(17719296,3,300+zone)
+                if reply[:2]!=['travel',str(zone)]: results[zone]=reply
+            print('Failed destinations',results,flush=True)
+            assert not results
+            assert ask(17719296,3,530)[:2]==['travel','230']
+            return
         if '--actions' in sys.argv or '--cure' in sys.argv:
             travel(230,100)
             coords[17719296]=gates[230,100]
@@ -272,6 +284,16 @@ def check():
         elif '--talk' in sys.argv: interactions(account,char)
         elif len(sys.argv)>2:
             if "--fight" in sys.argv: sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
+            if "--world" in sys.argv:
+                # The disposable surveyor walks within aggro range for enemy captures.
+                # Start at the training level cap with full HP, retaining normal damage.
+                sql(f"UPDATE char_jobs SET war=75 WHERE charid={char}")
+                sql(f"UPDATE char_stats SET hp=9999 WHERE charid={char}")
+            # AirSkyBoat raises an empty first-login wallet to START_GIL.
+            # Seed only the quest test above that floor to check the exact reward.
+            quest_route='--travel' in sys.argv and not any(arg in sys.argv for arg in ('--fight','--gear','--world','--field'))
+            if quest_route:
+                sql(f"UPDATE char_inventory SET quantity=1000 WHERE charid={char} AND location=0 AND slot=0 AND itemid=65535")
             states=play(sys.argv[1],sys.argv[2],account,char,True)
             import os
             if "--fight" in sys.argv:
@@ -282,8 +304,12 @@ def check():
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534 AND location=0 AND quantity=1")=='1'
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534")=='1'
                 assert sql(f"SELECT COUNT(*) FROM char_equip WHERE charid={char} AND equipslotid=5")=='1'
-            elif "--travel" in sys.argv:
-                assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=65535")=='200'
+            elif "--world" in sys.argv:
+                assert 'Idle' in states
+            elif quest_route:
+                balance=sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND location=0 AND slot=0 AND itemid=65535")
+                assert balance=='1200',balance
+                print("Rosel quest reward persisted (+200 gil)")
                 assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND itemid=12832")=='1'
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid IN (600,601)")=='0'
             if os.getenv('RILL_TALK_TEST')!='1' and '--travel' not in sys.argv:
@@ -300,7 +326,7 @@ def check():
                 assert len(link.actions)==4
             finally: link.close()
     finally:
-        if any(arg in sys.argv for arg in ("--actions","--cure","--combat","--aggro","--fight","--gear")): time.sleep(5)
+        if any(arg in sys.argv for arg in ("--destinations","--world","--actions","--cure","--combat","--aggro","--fight","--gear")): time.sleep(5)
         # Remove only rows created for this randomly named test account.
         aid=sql(f"SELECT id FROM accounts WHERE login='{name}'")
         if aid.isdigit():

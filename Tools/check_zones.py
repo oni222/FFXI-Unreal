@@ -22,7 +22,7 @@ def report(path,expected=None):
             kind,zone,z=m.groups()
             if kind=='World entry':
                 checks.append(dict(zone=int(zone),ground=float(z)))
-            elif checks and checks[-1]['zone']==int(zone):
+            elif checks and checks[-1]['zone']==int(zone) and 'ground' in checks[-1]:
                 checks[-1]['height']=round(float(z)-checks[-1]['ground'],2)
         elif 'No floor at entry for ' in line:
             checks.append(dict(zone=int(line.split()[-1])))

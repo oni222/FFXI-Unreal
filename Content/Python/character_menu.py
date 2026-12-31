@@ -1,6 +1,9 @@
 """Keyboard and mouse character menus for the in-game Unreal viewport."""
 import unreal as u
+import json
+from pathlib import Path
 from character_state import LocalPlayer, ATTRIBUTES, SLOTS, JOBS
+from menu_input import page_cursor, clicked_row
 
 SIZE=10
 GRID=[0,1,2,3,4,9,11,12,5,6,13,14,15,10,7,8]
@@ -8,7 +11,7 @@ PAGES=['Status|Equipment|Magic|Items|Synthesis|Abilities|Party|Trade|Search|Link
        'Missions|Quests|Key Items|View House|Bazaar|Macros|Config|Help Desk|Current Time|Communication|Shut Down|Log Out'.split('|')]
 SUB={'Linkshell':['Shells'],'Bazaar':['Items for Sale'],'Party':['Invite','Accept','Leave','Decline'],
      'Help Desk':['Controls','Communication','Battle','Synthesis Help'],
-     'Search':['Nearby','Area'],
+     'Search':['Nearby','Area','Zones'],
      'Macros':['F6','F7','F8','F9'],
      'Synthesis':['Recipes'],'Magic':['White Magic','Black Magic','Songs','Ninjutsu','Summoning','Blue Magic','Geomancy','Trust'],
      'Config':['Compass','NPC Names','Enemy Names'],
@@ -21,7 +24,36 @@ SUB={'Linkshell':['Shells'],'Bazaar':['Items for Sale'],'Party':['Invite','Accep
 HELP={'Region Info':'Display the area map.','Quests':'View the quest log.','Key Items':'View your key items.','Abilities':'Display abilities and skills listed by type.','Status':'View your character status.','Equipment':'Equip weapons and armor.','Items':'Select an item.',
       'Missions':'View list of current missions.','View House':'View storage options.',
       'Job Levels':'View current job levels.','Profile':'View your profile.','Currencies':'View current gil.',
-      'Current Time':'View local time.','Shut Down':'Exit the game.'}
+      'Current Time':'View local time.','Shut Down':'Exit the game.',
+      'Magic':'Display spells listed by type.','Trust':'View your Trust spells.',
+      'Synthesis':'Select a recipe from the materials you carry.',
+      'Config':'Adjust your display settings.','Job Abilities':'Select a job ability.',
+      'Weapon Skills':'Select a weapon skill.','Job Traits':'View your job traits.',
+      'Combat Skl.':'View your combat skills.','Magic Skl.':'View your magic skills.',
+      'Craft Skl.':'View your craft skills.','Currencies 2':'View additional currencies.',
+      'Play Time':'View your total play time.','Merit Points':'View merit and limit points.',
+      'Unity':'View your Unity Accolades.','Job Points':'View your current job points.',
+      'Master Levels':'Master levels are unavailable on this server.',
+      'Activate':'Calls forth your automaton.'}
+
+def local_actions():
+    saved=Path(__file__).resolve().parents[2]/'Saved'
+    def table(name):
+        try: return json.loads((saved/(name+'.json')).read_text(encoding='utf8'))
+        except (OSError,ValueError): return {}
+    descriptions={key.casefold():' '.join(text.split()) for key,text in table('AbilityHelp').items() if text}
+    # Negative IDs are local 32px action cells, separate from the item IDs.
+    icons={key.casefold():-(1+y//32*8+x//32) for key,(x,y) in table('ActionIcons').items()
+           if 0<=x<256 and 0<=y<256 and x%32==0 and y%32==0}
+    return descriptions,icons
+
+ACTION_HELP,ACTION_ICONS=local_actions()
+
+def house_help(container):
+    if container.startswith('Mog Wardrobe '):
+        ordinal=('second','third','fourth','fifth','sixth','seventh','eighth')[int(container[-1])-2]
+        container=ordinal+' Mog Wardrobe'
+    return 'Remove or store items in your '+container+'.'
 
 def sidebar(p,xp):
     h,mx,m,mm,t,_,exp,limit=p.vitals
@@ -41,6 +73,7 @@ class Menu:
         from client_peer import Peer
         self.peer=Peer(folder)
         self.phase=None
+        self.effect_target=0
         self.use_ally=False
         self.navigation=Navigation()
         self.source=LocalPlayer(folder)
@@ -62,7 +95,7 @@ class Menu:
         self.index=self.poll=self.pending=self.until=0
         self.held=set()
         self.keys={}
-        for k in ('Home','NumPadTwo','NumPadFour','NumPadSix','NumPadEight','F6','F7','F8','F9','V','N','M','I','K','P','Q','Up','Down','Left','Right','Enter'):
+        for k in ('Home','End','PageUp','PageDown','NumPadTwo','NumPadFour','NumPadSix','NumPadEight','F6','F7','F8','F9','V','N','M','I','K','P','Q','Up','Down','Left','Right','Enter'):
             key=u.Key()
             key.import_text(k)
             self.keys[k]=key
@@ -75,7 +108,7 @@ class Menu:
         self.actions_list=None
         self.tab=tab
         self.moving=None
-        self.until=0
+        if not self.pending: self.until=0
         self.detail=self.confirm=self.view=None
         self.index=self.storage_page=0
 
@@ -121,26 +154,27 @@ class Menu:
             self.switch(None,pc)
             return True
         if key=='Q':
+            if op in (9,10): self.storage_page=self.cursor//SIZE
             self.actions_list=None
             self.view=None
             return True
         if key.startswith('cmd'):
-            self.cursor=self.cursor//10*10+int(key[3:])
-            key='Enter'
-        page=0 if op==10 and self.peer.party else 10
-        move=(key=='Down')-(key=='Up')+page*((key=='Right')-(key=='Left'))
-        self.cursor=(self.cursor+move)%len(options)
+            self.cursor,key=clicked_row(key,self.cursor,len(options))
+        ally_target=op==10 and self.peer.party and options[self.cursor][2]&3==3
+        self.cursor=page_cursor(self.cursor,len(options),key,arrows=not ally_target)
         label,ident,mask,info=options[self.cursor]
         enemy=mask&4 and not mask&1
         target=c.combat.target if enemy and c.combat else None
-        helptext='Select an enemy with Tab first.' if enemy and not target else 'Enter to confirm '+label
+        description=ACTION_HELP.get(label.casefold(),HELP.get(label,'Enter to confirm '+label))
+        helptext='Select an enemy with Tab first. '+description if enemy and not target else description
         if op==10 and self.peer.party and mask&1 and mask&2:
-            if key in ('Left','Right'): self.use_ally=not self.use_ally
+            if ally_target and key in ('Left','Right'): self.use_ally=not self.use_ally
             if self.use_ally: target=9999
             helptext='Left or Right to select target. Enter to cast on '+(self.peer.party[0] if self.use_ally else p.name)
         if key=='Enter' and not (enemy and not target):
             self.phase=('mb' if self.index==1 else 'mw') if op==10 else 'sh' if op==11 else None
             target_id=9999 if target==9999 else (target or 0)&4095
+            self.effect_target=target_id if op==10 else 0
             choice=ident if op==11 else ident*10000+target_id
             c.talk.seq+=1
             self.pending=c.talk.seq
@@ -149,25 +183,42 @@ class Menu:
             u.log(f'RillTalk {self.pending} 17719296 {op} {choice}')
             return True
         start=self.cursor//10*10
-        view=(sidebar(p,True),self.tab,[v[0] for v in options[start:start+10]],self.cursor-start,
-              [label,*info], '', 'select', helptext,[],[],[],-1)
+        rows=[v[0] for v in options[start:start+10]]
+        icons=[ACTION_ICONS.get(name.casefold(),0) for name in rows] if op in (9,10) else []
+        view=(sidebar(p,True),self.tab,rows,self.cursor-start,
+              [label,*info], '', 'select', helptext,icons,[],[],-1)
         if self.view!=view:
             u.RillLogin.character_panel(*view)
             self.view=view
         return True
 
+    def preview(self,chosen,contents,key,empty):
+        pages=max(1,(len(contents)+SIZE-1)//SIZE)
+        if key in ('Home','End','Left','Right','PageUp','PageDown'):
+            self.storage_page=page_cursor(self.storage_page*SIZE,len(contents),key,arrows=True)//SIZE
+        self.storage_page=min(self.storage_page,pages-1)
+        start=self.storage_page*SIZE
+        return [f'{chosen}     {self.storage_page+1}/{pages}',*(contents[start:start+SIZE] or [empty])]
+
     def commands(self,p,pc,key,name,c):
         rows=PAGES[self.page] if self.tab=='Commands' else SUB[self.tab]
-        if key in ('Left','Right') and self.tab=='Commands':
+        previous=self.index
+        if key in ('Left','Right','PageUp','PageDown') and self.tab=='Commands':
             self.page=1-self.page
             self.index=0
             rows=PAGES[self.page]
         if key.startswith('cmd'):
-            self.index=int(key[3:])
-            key='Enter'
+            self.index,key=clicked_row(key,self.index,len(rows),paged=False)
         self.index=(self.index+(key=='Down')-(key=='Up'))%len(rows)
+        if self.index!=previous: self.storage_page=0
         chosen=rows[self.index]
         if key=='Enter':
+            if self.tab=='Search' and chosen=='Zones':
+                from city_travel import names,available
+                self.zone_list=sorted(k for k in names if available(k))
+                self.switch('Zones',pc)
+                if c.travel.zone in self.zone_list: self.index=self.zone_list.index(c.travel.zone)
+                return True
             if self.tab=='View House':
                 from client_storage import Storage
                 self.storage=Storage(self.index,chosen)
@@ -179,16 +230,16 @@ class Menu:
             if self.tab=='Commands' and chosen in ('Equipment','Items',*SUB):
                 self.switch('Inventory' if chosen=='Items' else chosen,pc)
                 return True
-            if chosen=='Log Out' and self.confirm:
+            if chosen=='Log Out' and self.confirm==chosen:
                 self.logout=True
                 self.switch(None,pc)
                 return True
-            if chosen=='Shut Down' and self.confirm:
+            if chosen=='Shut Down' and self.confirm==chosen:
                 u.SystemLibrary.execute_console_command(pc,'quit')
                 return True
-            self.confirm=chosen in ('Shut Down','Log Out')
+            self.confirm=chosen if chosen in ('Shut Down','Log Out') else None
         elif key: self.confirm=None
-        helptext=HELP.get(chosen,'Unavailable on this local client.')
+        helptext=HELP.get(chosen,'Select a menu option.')
         info=[]
         if chosen=='Party': helptext='Invite a nearby player or manage your party.'
         if chosen=='Mog House': helptext='View Mog House containers.'
@@ -270,20 +321,14 @@ class Menu:
                 options=[(label.replace('_',' ').title(),int(ident),int(mask),[mp+' MP']) for kind,label,mp,ident,mask in snapshot.get('spells',[]) if int(kind)==group]
             elif chosen=='Job Abilities':
                 options=[(label.replace('_',' ').title(),int(ident),int(mask),['Recast '+sec+'s']) for job,lvl,label,sec,ident,mask in snapshot.get('abilities',[]) if levels.get(int(job),-1)>=int(lvl)]
-            pages=max(1,(len(contents)+9)//10)
-            self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%pages if key in ('Right','Left') else self.storage_page if not key else 0
-            start=self.storage_page*10
-            info=[f'{chosen}     {self.storage_page+1}/{pages}',*(contents[start:start+10] or ['None'])]
+            info=self.preview(chosen,contents,key,'None')
         if chosen=='Play Time' and snapshot:
             t=snapshot['time']
             info=[f'{t//3600} hours {t//60%60} minutes']
         if self.tab=='View House' and snapshot:
             loc=[1,9,2,4,5,6,7,8,*range(10,17)][self.index]
             contents=[f'{name(str(item))}   x{qty}' for bag,item,qty in snapshot['storage'] if bag==loc]
-            pages=max(1,(len(contents)+9)//10)
-            self.storage_page=(self.storage_page+(key=='Right')-(key=='Left'))%pages if key in ('Right','Left') else self.storage_page if not key else 0
-            start=self.storage_page*10
-            info=[f'{chosen}     {self.storage_page+1}/{pages}',*(contents[start:start+10] or ['Empty'])]
+            info=self.preview(chosen,contents,key,'Empty')
         if chosen=='Job Points':
             cp,jp,spent=next((r[1:] for r in snapshot.get('jobpoints',[]) if r[0]==p.job),(0,0,0))
             info=[JOBS[p.job],f'Capacity Points   {cp}',f'Job Points   {jp}',f'Spent   {spent}']
@@ -305,7 +350,11 @@ class Menu:
                     self.switch('Chat',pc)
                     u.RillLogin.say_input('',shell+'   /   Linkshell')
                     return True
-        if info and chosen!='Profile': helptext=chosen+'   /   Saved at login'
+        if self.tab=='View House': helptext=house_help(chosen)
+        elif self.tab=='Linkshell': helptext='Left or Right changes linkshell. Enter sends a message.' if shells else 'No linkshells.'
+        elif self.tab in ('Quests','Missions','Key Items'): helptext=chosen+'   /   Left and Right turn pages.'
+        elif self.tab=='Magic': helptext='No spells learned in this category.'
+        elif self.tab=='Synthesis': helptext='No recipes available with the materials you carry.'
         if self.tab=='Party':
             info=[p.name,f'HP   {p.vitals[0]} / {p.vitals[1]}']
             group=self.peer.group
@@ -328,7 +377,7 @@ class Menu:
                 self.until=c.clock+4
                 u.log(f'RillTalk {self.pending} 17719296 16 {self.index}')
         if self.tab=='Help Desk':
-            info=[['M   Main menu','I   Items    K   Equipment','N   Map    V   Commands','Q   Back    F   Zone gate'],
+            info=[['M   Main menu    Left / Right   Change page','I   Items    K   Equipment','N   Map    V   Commands','Q   Back    F   Zone gate','Page Up / Down   Turn list pages','Search > Zones   Choose a destination'],
                   ['V > Chat   Say within 20 m','T   Next NPC    E   Talk','Trade within 6 m','Review both sides before confirming.'],
                   ['Tab   Target    Z   Engage','V > Abilities > Weapon Skills','Engage and build 1000 TP.','V > Magic   Cast a learned spell.'],
                   ['Carry a crystal and materials.','M > Synthesis > Recipes','Enter uses the selected recipe.','Materials may be lost.']][self.index]
@@ -338,7 +387,8 @@ class Menu:
             info=[names[c.travel.zone],p.title]
             info.extend([f'{r[2]}   {r[0]**.5/100:.0f} m' for r in c.radar
                          if self.index or (r[1]<0 and r[0]<=2000**2)][:8])
-            helptext='Players within Say range.' if not self.index else 'Nearby players, residents and enemies.'
+            helptext=['Players within Say range.','Nearby players, residents and enemies.',
+                      'Browse installed training zones and request a transfer.'][self.index]
         if self.tab=='Macros':
             j=self.index
             if key in ('Left','Right'):
@@ -359,11 +409,11 @@ class Menu:
             import time
             info=[time.strftime('%H:%M:%S local time')]
         if options:
-            helptext='Enter to select an action.'
+            helptext='Enter to select an action. Page Up and Page Down turn list pages.'
             if key=='Enter':
                 self.actions_list=({'Magic':10,'Abilities':12 if chosen=='Weapon Skills' else 9,'Synthesis':11}[self.tab],options)
                 self.use_ally=False
-                self.cursor=0
+                self.cursor=self.storage_page*SIZE if self.tab=='Magic' or chosen=='Job Abilities' else 0
                 return self.actions(c,pc,'',p)
         if chosen=='Log Out': helptext='Return to character selection.'
         if self.pending: helptext='Waiting for server...'
@@ -402,8 +452,9 @@ class Menu:
                 self.notice=row[2]
                 self.say_until=now+5
                 if self.phase and c.combat and self.notice.startswith(('Casting started','Synthesis resolved')):
-                    c.combat.play_field('sf' if 'Crystal lost' in self.notice else self.phase,c.clock)
+                    c.combat.play_field('sf' if 'Crystal lost' in self.notice else self.phase,c.clock,self.effect_target)
                 self.phase=None
+                self.effect_target=0
                 self.pending=0
                 self.until=now+3
                 self.poll=0
@@ -414,6 +465,8 @@ class Menu:
                 u.log('RillGear '+self.notice)
             elif now>self.until:
                 self.pending=0
+                self.phase=None
+                self.effect_target=0
                 self.notice='No reply. Check current items.'
                 self.until=now+3
         if not self.tab and (c.talk.wait or c.travel.wait or (c.combat and c.combat.request)): return False
@@ -447,10 +500,13 @@ class Menu:
             return True
         if self.pending: key=''
         if self.tab=='Trade' and p: return self.peer.trade(self,c,pc,p,key)
-        if self.tab and self.actions_list and p: return self.actions(c,pc,key,p)
+        if self.tab and self.actions_list and p:
+            self.navigation.update(c,pc,self,'')
+            return self.actions(c,pc,key,p)
         if self.tab=='Commands' and (key=='Enter' or key.startswith('cmd')):
-            idx=int(key[3:]) if key.startswith('cmd') else self.index
-            choice=PAGES[self.page][idx]
+            if key.startswith('cmd'):
+                self.index,key=clicked_row(key,self.index,len(PAGES[self.page]),paged=False)
+            choice=PAGES[self.page][self.index] if key else None
             if choice=='Communication':
                 self.switch('Chat',pc)
                 u.RillLogin.say_input('','Say   /   Enter to send')
@@ -480,7 +536,7 @@ class Menu:
         if self.tab=='Target' and key=='Q':
             self.switch(None,pc)
             return True
-        if key=='N' or (key=='Enter' and self.tab=='Commands' and PAGES[self.page][self.index]=='Region Info') or (key=='cmd10' and self.tab=='Commands' and self.page==0):
+        if key=='N' or (key=='Enter' and self.tab=='Commands' and PAGES[self.page][self.index]=='Region Info'):
             c.talk.close()
             self.switch(None if self.tab=='Map' else 'Map',pc)
             key=''
@@ -504,6 +560,41 @@ class Menu:
             self.switch('View House',pc)
             self.index=self.storage.index
             key=''
+        if self.tab=='Zones':
+            from city_travel import names
+            if key=='Q':
+                if self.confirm: self.confirm=None
+                else:
+                    self.switch('Search',pc)
+                    self.index=2
+                return True
+            previous=self.index
+            if key.startswith('cmd'):
+                self.index,key=clicked_row(key,self.index,len(self.zone_list))
+            self.index=page_cursor(self.index,len(self.zone_list),key,arrows=True)
+            if self.index!=previous: self.confirm=None
+            dest=self.zone_list[self.index]
+            if key=='Enter' and dest!=c.travel.zone:
+                if self.confirm==dest:
+                    try: c.travel.request(dest)
+                    except ValueError as error:
+                        self.confirm=None
+                        self.notice=str(error)
+                        self.until=now+3
+                    else:
+                        self.switch(None,pc)
+                        return True
+                else: self.confirm=dest
+            start=self.index//10*10
+            rows=[f'{n:03}  {names[n]}' for n in self.zone_list[start:start+10]]
+            helptext='Enter again to transfer. Q cancels.' if self.confirm else 'Left and right turn pages. Enter selects a zone.'
+            if not self.confirm and self.until>now: helptext=self.notice
+            panel=('', 'Zones',rows,self.index-start,[names[dest],f'{self.index+1} / {len(self.zone_list)}'],
+                   '', 'select',helptext,[],[],[],-1)
+            if self.view!=panel:
+                u.RillLogin.character_panel(*panel)
+                self.view=panel
+            return True
         if key=='Q' and self.tab=='Bazaar' and self.confirm:
             self.confirm=None
             key=''
@@ -532,8 +623,7 @@ class Menu:
             if c.combat and c.combat.target:
                 rows.insert(0,'Disengage' if c.combat.active else 'Attack')
             if key.startswith('cmd'):
-                self.index=int(key[3:])
-                key='Enter'
+                self.index,key=clicked_row(key,self.index,len(rows),paged=False)
             self.index=(self.index+(key=='Down')-(key=='Up'))%len(rows)
             chosen=rows[self.index]
             if key=='Enter':
@@ -560,7 +650,7 @@ class Menu:
                 if chosen in ('Check','Items','Abilities','Magic'):
                     self.switch({'Check':'Status','Items':'Inventory','Abilities':'Abilities','Magic':'Magic'}[chosen],pc)
                     return True
-            helptext={'Abilities':'Display abilities and skills listed by type.','Check':'View character information.','Items':'Select an item.','Attack':'Attack selected enemy.','Disengage':'Stop attacking.'}.get(chosen,'Unavailable on this local client.')
+            helptext={'Check':'View character information.','Attack':'Attack selected enemy.','Disengage':'Stop attacking.'}.get(chosen,HELP.get(chosen,''))
             if chosen=='Chat': helptext='Say something to a nearby player.'
             if chosen=='Trade': helptext='Trade with '+self.peer.name if self.peer.name else 'Open the nearby NPC interaction.' if c.talk.near else 'Move closer to a supported NPC.'
             panel=('Commands','Target',rows,self.index,[],'','',helptext,[],[],[],-1)
@@ -592,8 +682,10 @@ class Menu:
         entries=self.entries(p,name)
         if not self.confirm:
             count=max(1,len(entries))
-            if key.isdecimal(): self.index=self.index//SIZE*SIZE+int(key)
-            self.index=(self.index+{'Down':1,'Up':-1}.get(key,0))%count
+            if key.isdecimal():
+                choice=self.index//SIZE*SIZE+int(key)
+                if choice<len(entries): self.index=choice
+            if not grid: self.index=page_cursor(self.index,count,key)
             if key in ('Prev','Left','Next','Right'):
                 page=(self.index//SIZE+(-1 if key in ('Prev','Left') else 1))%((count+SIZE-1)//SIZE)
                 self.index=page*SIZE

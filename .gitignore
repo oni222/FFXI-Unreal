@@ -32,3 +32,8 @@ __pycache__/
 **/secrets.json
 /Plugins/RillLogin/Intermediate/
 /Plugins/RillLogin/Binaries/**/*.pdb
+
+# Generated local resident imports. Existing tracked assets stay tracked.
+/Content/Residents/N[0-9]*/
+/Content/Residents/Skins/Skin_*.uasset
+/Content/Residents/Shading/M_Skin_*.uasset

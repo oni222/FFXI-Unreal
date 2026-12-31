@@ -1,22 +1,39 @@
 """Guest JSON stream over an existing trusted OpenSSH connection."""
 import base64, contextlib, json, os, re, subprocess, sys, threading, time
 from pathlib import Path
+from functools import lru_cache
 
-FILES = ('rill-dialog.json rill-gear.json rill-status.json rill-zones.tsv '
+FILES = ('rill-residents.json rill-dialog.json rill-gear.json rill-status.json rill-zones.tsv '
          'rill-npcs.tsv rill-npcs-100.tsv rill-npcs-231.tsv rill-player.tsv '
          'rill-peer.tsv rill-group.tsv rill-market.tsv rill-storage.tsv rill-battle.tsv rill.reply').split()
 WORLD = ['rill-mobs-100.tsv','rill-mobs-231.tsv','rill-look.json']
 
+@lru_cache(maxsize=16)
 def paths(folder,hosting=False):
     looks={f'look{i}.json':folder/f'look{i}.json' for i in range(6)}
     if hosting:
         from play import seat_folder
         looks={f'look{i}.json':seat_folder(i)/'rill-look.json' for i in range(6)}
-    return looks | {name:(folder.parent if name in WORLD else folder)/name for name in FILES+WORLD}
+    if not hosting:
+        for i in range(1,300):
+            looks[f'rill-npcs-{i}.tsv']=folder/f'rill-npcs-{i}.tsv'
+            looks[f'rill-mobs-{i}.tsv']=folder.parent/f'rill-mobs-{i}.tsv'
+    return looks | {name:(folder.parent if name in WORLD or (hosting and name.startswith('rill-npcs')) else folder)/name for name in FILES+WORLD}
 
 def changes(folder,seen):
     result={}
-    for name,path in paths(folder,True).items():
+    files=paths(folder,True).copy()
+    try:
+        reply=(folder/'rill.reply').read_text().split('\t')
+        if len(reply)>=8 and reply[2]=='travel' and 1<=int(reply[3])<=299:
+            seen['area']=int(reply[3])
+    except (OSError,ValueError): pass
+    area=seen.get('area',230)
+    if area!=230:
+        for prefix in ('npcs','mobs'):
+            filename=f'rill-{prefix}-{area}.tsv'
+            files[filename]=folder.parent/filename
+    for name,path in files.items():
         try:
             stamp=path.stat().st_mtime_ns
             if seen.get(name)==stamp: continue

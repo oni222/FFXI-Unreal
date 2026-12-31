@@ -35,9 +35,8 @@ local function publish(area)
     end
     writeRows("rill-mobs-"..area..".tsv",mobs)
 end
-function RillPopulation()
-    publish(100)
-    publish(231)
+function RillPopulation(area)
+    if area~=230 then publish(area) end
 end
 m:addOverride("xi.server.onTimeServerTick", function()
     super()
@@ -55,6 +54,21 @@ local starts = {
 }
 local currentTicket,currentZone
 local function travel(to,x,y,z)
+    if to>300 and to<=599 then
+        -- Local training destinations are generated from the installed terrain catalog.
+        local list=io.open("rill-destinations.tsv","r")
+        if not list then return "Training travel disabled" end
+        local dest=to-300
+        local pos
+        for row in list:lines() do
+            local id,point=row:match("^(%d+)%s+(.+)$")
+            if tonumber(id)==dest then pos=point break end
+        end
+        list:close()
+        if not pos or not IsZoneActive(dest) then return "Destination unavailable" end
+        currentZone=dest
+        return "travel\t"..dest.."\t"..pos
+    end
     local file=assert(io.open("rill-zones.tsv","r"))
     local entry,exit
     for line in file:lines() do
@@ -285,6 +299,7 @@ function RillInteract(slot,...)
 end
 
 function RillBattle(player)
+    player:removeListener("RILL_MELEE")
     player:addListener("ATTACKED", "RILL_MELEE", function(target, attacker)
         target:setLocalVar("RillAttacker", attacker:getID())
         target:setLocalVar("RillIncoming", target:getLocalVar("RillIncoming")+1)

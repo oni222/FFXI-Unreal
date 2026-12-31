@@ -10,7 +10,9 @@ def verify(path):
                   'Content/Sandy/SouthernSanDoria.umap','Plugins/RillLogin/Binaries/Win64/UnrealEditor-RillLogin.dll',
                   'Plugins/RillLogin/Source/RillLogin/ClientWidgets.inl','Plugins/RillLogin/Source/RillLogin/RillLogin.Build.cs',
                   'Plugins/RillLogin/Source/RillLogin/RillLandscapeMesh.h',
-                  'Server/lan_guest.py','Server/remote.py','Server/test_pair.py'}
+                  'Server/lan_guest.py','Server/remote.py','Server/test_pair.py',
+                  'Prepare-World.ps1','Tools/zones.py','Tools/map_pages.py','Tools/ability_help.py','Tools/ability_icons.py',
+                  'Content/Python/terrain.py','Content/Python/map_origins.json','Content/Python/menu_input.py'}
         expected.update('Tools/'+n+'.json' for n in ['NPC230','HumeFrames','TravelNPCs','HumeWardrobe','Population'])
         assert not expected-names,sorted(expected-names)
         assert len(names)==len(bundle.namelist())

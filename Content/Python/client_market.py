@@ -1,5 +1,6 @@
 """The market uses server-issued quote IDs and server inventory slots."""
 import unreal as u
+from menu_input import clicked_row,page_cursor
 
 def read_market(folder,player):
     rows=(folder/'rill-market.tsv').read_text().splitlines()
@@ -70,9 +71,8 @@ def show(menu,city,pc,p,key):
         title='My Bazaar'
         helptext='Enter sets a unit price. Left or Right browses the nearby seller.'
     if key.startswith('cmd'):
-        menu.index=menu.index//10*10+int(key[3:])
-        key='Enter'
-    menu.index=(menu.index+(key=='Down')-(key=='Up'))%max(1,len(rows))
+        menu.index,key=clicked_row(key,menu.index,len(rows))
+    menu.index=page_cursor(menu.index,len(rows),key)
     info=[title,f'{p.gil:,} gil']
     if rows:
         row=rows[menu.index]

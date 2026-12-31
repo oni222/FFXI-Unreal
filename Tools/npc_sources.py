@@ -1,10 +1,13 @@
-import json,struct,sys,hashlib,re
+import json,struct,sys,hashlib,re,os
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'.pipeline'))
 from PIL import Image
 desc={}
-for d in sorted((root/'Saved/NPC230').glob('N*')):
+source_root=root/'Saved/NPC230'
+if os.getenv('RILL_RESIDENT_ZONE'):
+    source_root=source_root/f"Zone{int(os.environ['RILL_RESIDENT_ZONE'])}"
+for d in sorted(source_root.glob('N*')):
     if not (d/'textures.json').exists():continue
     data=next(d.glob('skeleton.dat'),d/'fixed.dat').read_bytes()
     i=0;clips=[]
@@ -25,5 +28,5 @@ for d in sorted((root/'Saved/NPC230').glob('N*')):
     desc[d.name]=[clips,mats]
     for f in (root/'Content/Residents'/d.name).glob('*.uasset'):
         if not f.stem.startswith(('N','Skin')) and not any(norm(f.stem).startswith(m) for m in mats):print(d.name,f.stem,list(mats))
-(root/'Saved/NPC230/build.json').write_text(json.dumps(desc))
+(source_root/'build.json').write_text(json.dumps(desc))
 print(len(desc))

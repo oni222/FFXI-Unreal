@@ -1,6 +1,6 @@
 """Disposable-character travel smoke test, enabled by Server/check.py only."""
 import unreal as u
-import time
+import time,os,math
 from npc_preview import read
 
 class RouteTest:
@@ -9,6 +9,7 @@ class RouteTest:
         self.plan=[(230,17719386),(230,231),(231,'residents'),(231,17723397),(231,230),(230,17719386),
                    (230,17719328),(230,100),(100,'enemies'),(100,17187490),(100,230),(230,17719328),(230,0)]
         self.step=0
+        self.talk_attempts=0
         if 'RillFightTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,100),(100,'fight'),(100,230),(230,0)]
             if 'RillArmedTest' in u.SystemLibrary.get_command_line(): self.plan.insert(0,(230,'gear'))
@@ -20,6 +21,12 @@ class RouteTest:
                               'M','Down','Down','Down','Down','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot','shot','shot']
         if 'RillPairTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,'pair')]
+        self.tour=None
+        if 'RillWorldTest' in u.SystemLibrary.get_command_line():
+            self.tour=list(map(int,os.environ.get('RILL_TOUR','101 35 232 230').split()))
+            self.population=set(map(int,os.environ.get('RILL_TEST_POPULATION','').split()))
+            self.goal=None
+            self.phase=0
         self.start=time.monotonic()
         self.ready=self.start+1
         self.key=None
@@ -28,6 +35,77 @@ class RouteTest:
         c=self.city
         now=time.monotonic()
         if not c.slots or now<self.ready: return
+        if self.tour is not None:
+            if c.travel.wait or c.travel.arrival or c.travel.requested: return
+            pc=u.GameplayStatics.get_player_controller(c.world,0)
+            pawn=u.GameplayStatics.get_player_pawn(c.world,0)
+            if not pc or not pawn: return
+            if self.goal is not None:
+                if self.goal!=c.travel.zone:
+                    u.log_error('Transfer failed '+str(self.goal)+' '+c.travel.notice)
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+                    return
+                if self.phase==0:
+                    self.land_deadline=now+5
+                    self.ready=now+1.2
+                    self.phase=1
+                    return
+                if self.phase==1:
+                    if pawn.character_movement.movement_mode==u.MovementMode.MOVE_FALLING and now<self.land_deadline: return
+                    u.log(f'RouteTest live {self.goal} {pawn.get_actor_location()} nearby={len(c.radar)} mode={pawn.character_movement.movement_mode}')
+                    u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                    self.ready=now+.45
+                    self.phase=2
+                    return
+                if self.phase==2 and self.goal in (35,101,232):
+                    c.menu.switch('Map',pc)
+                    self.ready=now+.75
+                    self.phase=3
+                    return
+                if self.phase==3:
+                    u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                    self.ready=now+.4
+                    self.phase=4
+                    return
+                if self.phase==4: c.menu.switch(None,pc)
+                if self.goal in self.population:
+                    if self.phase!=5:
+                        # Visit the nearest modelled enemy after capturing the real entrance.
+                        here=pawn.get_actor_location().to_tuple()
+                        targets=[(math.dist(here,v[1]),k) for k,v in c.enemies.items()
+                                 if v[4]>0 and c.mob_model(k,v[3])]
+                        if not targets:
+                            u.log_error(f'No modelled enemies in {self.goal}')
+                            u.SystemLibrary.execute_console_command(c.world,'quit')
+                            return
+                        self.subject=min(targets)[1]
+                        x,y,z=c.enemies[self.subject][1]
+                        from terrain import place
+                        place(c.world,pawn,str(self.goal),((x-440)/100,-z/100,y/100))
+                        pc.set_control_rotation(u.Rotator(yaw=0,pitch=-12))
+                        self.phase=5
+                        self.ready=now+2
+                        return
+                    slot=next((i for i,k in c.assigned.items() if k==self.subject),None)
+                    if slot is None or c.slots['Body'+str(slot)].get_editor_property('hidden'):
+                        u.log_error(f'Enemy missing in {self.goal} at {self.subject}')
+                        u.SystemLibrary.execute_console_command(c.world,'quit')
+                        return
+                    u.log(f'RouteTest visible enemy {self.goal} {self.subject} {c.enemies[self.subject][0]}')
+                    self.population.remove(self.goal)
+                    u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                    self.ready=now+.7
+                    return
+            if not self.tour:
+                u.log('RouteTest complete')
+                self.ready=float('inf')
+                u.SystemLibrary.execute_console_command(c.world,'quit')
+                return
+            self.goal=self.tour.pop(0)
+            self.phase=0
+            c.travel.request(self.goal)
+            self.ready=now+.25
+            return
         if self.key:
             u.SystemLibrary.execute_console_command(c.world,'Input.-key '+self.key)
             self.key=None
@@ -328,7 +406,20 @@ class RouteTest:
                 self.step=1
                 self.ready=now+.5
                 return
-            if not c.talk.lines: return
+            if not c.talk.lines:
+                # A resize or loading frame can drop the initial E press.
+                # Never repeat an accepted transaction or an in-flight request.
+                if c.talk.wait or c.talk.menu or c.talk.turn: return
+                self.talk_attempts+=1
+                if self.talk_attempts>3:
+                    u.log_error(f'No conversation with {target}')
+                    self.ready=float('inf')
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+                    return
+                self.step=1
+                self.ready=now+.5
+                return
+            self.talk_attempts=0
             if c.talk.quest:
                 if c.talk.turn=='prince':
                     c.talk.index=int('Prince Trion' in ' '.join(c.talk.lines))

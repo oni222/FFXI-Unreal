@@ -1,5 +1,6 @@
 """Map texture coordinates are measured in pixels from the top left of each 512px page."""
-import math,time
+import math,time,json
+from pathlib import Path
 import unreal as u
 from city_travel import names
 
@@ -16,11 +17,84 @@ PROJECTION={
     231:calibration(40,(0,40),(304,272)),
     100:calibration(160,(-450.571,-219.970),(220.5,292.5)),
 }
+BUILTIN=(230,231,100)
+origin_file=Path(__file__).with_name('map_origins.json')
+ORIGINS={int(k):tuple(v) for k,v in json.loads(origin_file.read_text()).items()}
+PAGES={}
+index=Path(__file__).resolve().parents[2]/'Saved/MapPages/pages.json'
+NO_MAP=index.with_name('13900.png').is_file()
+if index.exists():
+    for code in sorted(map(int,json.loads(index.read_text()))):
+        if code//100 in names and (index.parent/f'{code}.png').is_file():
+            PAGES.setdefault(code//100,[]).append(code)
+
+# Sprite offsets are measured in pixels. Grid sizes are inferred separately
+# from entry gates and spawn positions. Smaller dungeon pages can share the
+# same offsets across levels, so XY alone cannot distinguish every floor.
+SMALL_GRID={9,14,26,27,28,32,42,48,50,53,70,71,80,87,94,157,158,173,174,
+            184,185,186,187,188,205,208,256,257,281,294,295,296,297} | set(range(230,253))
+MEDIUM_GRID={11,12,34,35,43,54,55,56,62,63,65,66,68,69,72,73,74,75,76,77,
+             85,86,92,93,99,127,128,129,138,258,259,264,271,275} | set(range(140,214)) | set(range(268,277))
+
+def page_projection(zone,code):
+    left,top=ORIGINS[code]
+    # Ru'Avitau's eastern chambers and the palace annexes are twice
+    # the resolution of the main ring on their respective first pages.
+    detail=17702<=code<=17709 or 17803<=code<=17805
+    scale=.8 if detail or zone in SMALL_GRID else .4 if zone in MEDIUM_GRID else .2
+    return left,top,scale
+
+def has_position(zone,floor):
+    pages=PAGES.get(zone,())
+    return zone in BUILTIN or (floor<len(pages) and pages[floor] in ORIGINS)
+
+# Retain coordinate lookup for the compass without local texture imports.
+LAYOUT={}
+for code in sorted(ORIGINS):
+    zone=code//100
+    LAYOUT.setdefault(zone,[]).append(code)
+LAYOUT.update(PAGES)
+
 OPTIONS=['Markers','Wide Scan','Change Map']
 
+def map_floor(zone,x,y):
+    # Garden floors share a DAT, using four separate coordinate quadrants.
+    if zone==35: return (2 if x>0 else 0)+(1 if y<0 else 0)
+    pages=LAYOUT.get(zone,())
+    if len(pages)<=1: return 0
+    candidates=[]
+    for floor,code in enumerate(pages):
+        if code not in ORIGINS: continue
+        left,top,scale=page_projection(zone,code)
+        px,py=left+x*scale/100,top-y*scale/100
+        # On overlapping levels a nearer page centre can still put the
+        # player beyond that page's edge. Prefer a page containing the point.
+        outside=not (0<=px<512 and 0<=py<512)
+        candidates.append((outside,math.hypot(px-256,py-256),floor))
+    return min(candidates,default=(True,0,0))[2]
+
 def project(zone,x,y):
-    left,top,scale=PROJECTION[zone]
+    if zone==35:
+        # Warp_1F and Warp_3F are both at pixel (256,272). Ebon panels
+        # on the fourth page are at (128,240), (384,240) and (256,144).
+        anchor=(420 if x>0 else -420,-340 if y<0 else 460)
+        left,top,scale=calibration(80,anchor,(256,240))
+    elif zone in PROJECTION:
+        left,top,scale=PROJECTION[zone]
+    else:
+        pages=LAYOUT.get(zone,())
+        code=pages[map_floor(zone,x,y)] if pages else None
+        left,top,scale=page_projection(zone,code) if code in ORIGINS else (256,256,.2)
     return left+x*scale/100,top-y*scale/100
+
+def map_choices(zone,routes):
+    # Include the home area even without local art, so it remains possible to
+    # return after browsing a neighbouring area.
+    choices=[zone]
+    for other in sorted({b for a,b in routes if a==zone})+list(BUILTIN):
+        if other not in choices and (other in BUILTIN or PAGES.get(other)):
+            choices.append(other)
+    return choices
 
 def radar_offset(dx,dy,a):
     # Heading in radians from east. The compass projects a 30 m circle into an ellipse.
@@ -39,6 +113,7 @@ class Navigation:
         self.view=None
         self.history=[]
         self.last_zone=None
+        self.floor=0
         self.offset=(0,0)
 
     def update(self,c,pc,menu,key):
@@ -48,25 +123,30 @@ class Navigation:
         if not pawn: return
         self.next=c.clock+.09
         zone=c.travel.zone
+        at=pawn.get_actor_location()
+        here=map_floor(zone,at.x,at.y)
         if self.last_zone!=zone:
             self.offset=(0,0)
             self.page=zone
+            self.floor=here
             self.scan=False
             self.last_zone=zone
             self.history.append('=== Area: '+names[zone]+' ===')
             self.history=self.history[-5:]
         if not opened or not self.view:
             self.page=zone
+            self.floor=here
             self.scan=False
             self.zoom=1
             self.offset=(0,0)
         self.view=opened
-        at=pawn.get_actor_location()
+        current=self.page==zone and self.floor==here
         x,y=project(zone,at.x,at.y)
         yaw=u.GameplayStatics.get_player_camera_manager(c.world,0).get_camera_rotation().yaw
         a=math.radians(yaw)
+        available=False
         if opened:
-            if key.startswith('cmd'):
+            if key and key.startswith('cmd') and key[3:].isdigit():
                 menu.index=int(key[3:])%3
                 key='Enter'
             menu.index=(menu.index+(key=='Down')-(key=='Up'))%3
@@ -79,37 +159,71 @@ class Navigation:
             self.offset=(max(-512,min(512,dx)),max(-512,min(512,dy)))
             if key=='Enter':
                 if menu.index==2:
-                    zones=list(PROJECTION)
+                    zones=map_choices(zone,getattr(c.travel,'routes',{}))
                     self.offset=(0,0)
-                    self.page=zones[(zones.index(self.page)+1)%len(zones)]
+                    self.floor+=1
+                    if self.floor>=len(PAGES.get(self.page,())):
+                        self.floor=0
+                        self.page=zones[(zones.index(self.page)+1)%len(zones)] if self.page in zones else zone
                     self.scan=False
-                elif self.page==zone:
+                    current=self.page==zone and self.floor==here
+                elif current and has_position(zone,here):
                     if menu.index==1: self.scan=not self.scan
-                    elif zone in self.pin: del self.pin[zone]
-                    else: self.pin[zone]=(x,y)
-            helptext=names[self.page]+'    '+(['Remove marker' if zone in self.pin else 'Mark current position','Hide scan' if self.scan else 'Show nearby actors','Change map'][menu.index] if self.page==zone or menu.index==2 else 'Return to the current zone to use this option.')
+                    elif (zone,here) in self.pin: del self.pin[zone,here]
+                    else: self.pin[zone,here]=(x,y)
+            pages=PAGES.get(self.page,[])
+            available=self.page in BUILTIN or self.floor<len(pages)
+            positioned=has_position(self.page,self.floor)
+            current=current and positioned
+            if not available:
+                action='Map unavailable. Select Change Map to browse other areas.'
+            elif menu.index==2: action='Change map'
+            elif not positioned: action='Route map. Position unavailable.'
+            elif not current: action='Return to the current map to use this option.'
+            elif menu.index==1: action='Hide scan' if self.scan else 'Show nearby actors'
+            else: action='Remove marker' if (zone,here) in self.pin else 'Mark current position'
+            helptext=names[self.page]+'    '+action
+            if len(pages)>1: helptext+=f'    {self.floor+1}/{len(pages)}'
+            if current and zone not in PROJECTION and zone not in (35,48,101,232,244,245,246):
+                helptext+='    Approximate position'
             panel=('Map','Map',OPTIONS,menu.index,[],'','',helptext,[],[],[],-1)
             if menu.view!=panel:
                 u.RillLogin.character_panel(*panel)
                 menu.view=panel
         points=[]
-        if opened and self.page in self.pin: points.append(u.Vector(*self.pin[self.page],1))
-        if self.page==zone:
+        if opened and (self.page,self.floor) in self.pin: points.append(u.Vector(*self.pin[self.page,self.floor],1))
+        if current:
             if not opened or self.scan:
                 for _,ident,_,px,py,_,_ in getattr(c,'radar',[]):
                     dx,dy=px-at.x,py-at.y
-                    if opened: rx,ry=project(zone,px,py)
+                    if opened:
+                        if map_floor(zone,px,py)!=here: continue
+                        rx,ry=project(zone,px,py)
                     else:
                         if math.hypot(dx,dy)>3000: continue
                         rx,ry=radar_offset(dx,dy,a)
                     points.append(u.Vector(rx,ry,2 if ident in c.enemies else 3 if ident<0 else 1))
             points.append(u.Vector(x if opened else 0,y if opened else 0,0))
         mins=int((time.time()-1009810800)*25/60)%1440
-        clock=f'{mins//60:02}:{mins%60:02} ({grid(x,y)})'
-        if menu.tab=='Target' or (not opened and not menu.settings['Compass']): clock=''
-        if opened: clock='('+grid(x,y)+')' if self.page==zone else ''
-        zoom=(.999,1.,2.)[self.zoom] if opened else 0.
-        center=(x,y) if self.zoom and self.page==zone else (256,256)
+        clock=f'{mins//60:02}:{mins%60:02}'
+        # Radar only needs world-space offsets. A grid reference also needs
+        # a positioned page, even when the full map isn't installed locally.
+        layout=LAYOUT.get(zone,())
+        if zone in PROJECTION or (here<len(layout) and layout[here] in ORIGINS):
+            clock+=f' ({grid(x,y)})'
+        if not opened and (menu.tab in ('Target','Inventory','Zones') or getattr(menu,'actions_list',None)
+                           or not menu.settings['Compass']): clock=''
+        if opened: clock='('+grid(x,y)+')' if current else ''
+        zoom=0.
+        center=(x,y) if self.zoom and current else (256,256)
         if opened and self.zoom:
             center=tuple(max(0,min(512,v+d)) for v,d in zip(center,self.offset))
-        u.RillLogin.navigate(self.page,zoom,u.Vector2D(*center),points,clock,yaw)
+        code=self.page
+        if opened:
+            if available:
+                zoom=(.999,1.,2.)[self.zoom]
+                if self.page not in BUILTIN or self.floor:
+                    code=10000+PAGES[self.page][self.floor]
+            elif NO_MAP:
+                code,zoom=10000+13900,.999
+        u.RillLogin.navigate(code,zoom,u.Vector2D(*center),points,clock,yaw)

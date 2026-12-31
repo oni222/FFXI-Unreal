@@ -26,9 +26,28 @@ class Combat:
         self.phases=[]
         self.phase_end=0
 
-    def play_field(self,family,now):
+    def play_field(self,family,now,target=0):
+        self.effect_target=target
         self.phases=[f'BattleField_{family}{i}' for i in (0,1,2)]
         self.phase_end=now
+
+    def release_point(self,city):
+        # Server sends NPC coordinates in metres; the city converts enemies
+        # to centimetres at their feet. Group positions track the capsule centre.
+        if self.effect_target==9999:
+            peer=city.menu.peer
+            if peer.party:
+                for row in peer.group.values():
+                    if row[1]==peer.party[0] and row[3]=='1':
+                        x,y,z=map(float,row[8:11])
+                        return u.Vector(100*x,100*y,-100*z)
+        elif self.effect_target:
+            key=((4096+city.travel.zone)<<12)+self.effect_target
+            entry=city.enemies.get(key)
+            if entry:
+                x,y,z=entry[1]
+                return u.Vector(x,y,z+85)
+        return None
 
     def message(self, city, line):
         city.menu.navigation.history.append(line)
@@ -101,7 +120,7 @@ class Combat:
         nearby=sorted((math.dist(origin,m[1]),key) for key,m in city.enemies.items()
                       if m[4] and key in city.assigned.values() and math.dist(origin,m[1])<2500)
         ids=[key for _,key in nearby]
-        self.active=(4196<<12)+tid if tid else None
+        self.active=((4096+city.travel.zone)<<12)+tid if tid else None
         if tid:
             self.target=self.active
         elif self.target not in ids:
@@ -120,7 +139,7 @@ class Combat:
                 self.deadline=now+3
                 u.log(f'RillTalk {talk.seq} {self.target} {5 if tid else 4} 0')
         mob=city.enemies.get(self.target)
-        label='[Tab] Target   [Z] Attack nearest'
+        label=''
         if mob:
             name,pos,_,_,pct,_=mob
             distance=math.dist(pos,origin)/100
@@ -150,9 +169,10 @@ class Combat:
         elif now<self.swing_end: mode=self.strike
         elif tid and pawn.get_velocity().length()<5: mode=f'Battle{group}_btl'
         if mode and mode.startswith('BattleField_'):
-            u.RillLogin.field_effect(mode,max(0.,self.phase_end-now))
+            point=self.release_point(city)
+            u.RillLogin.field_effect(mode,max(0.,self.phase_end-now),point or u.Vector(0,0,0),point is not None)
         elif self.mode and self.mode.startswith('BattleField_'):
-            u.RillLogin.field_effect('',0.)
+            u.RillLogin.field_effect('',0.,u.Vector(0,0,0),False)
         if self.mode!=mode:
             if mode:
                 if mode not in self.clips:
@@ -161,7 +181,7 @@ class Combat:
             else:
                 pawn.mesh.set_animation_mode(u.AnimationMode.ANIMATION_BLUEPRINT)
             self.mode=mode
-        line=f'Lv {level}   HP {hp}/{maximum}   XP {xp}    |    '+label
+        line=label
         if city.menu.peer.party:
             who,cur,maximum,mp,tp=city.menu.peer.party
             line+=f'\n{who}   HP {cur}/{maximum}   MP {mp}   TP {tp}'

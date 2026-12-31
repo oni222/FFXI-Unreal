@@ -100,6 +100,86 @@ def status_catalog(char,folder=server):
     temp.replace(folder/'rill-status.json')
 
 
+def population_catalog(root):
+    """Match imported appearances. Visibility comes from the live map feed."""
+    import json
+    known=set()
+    fixed={}
+    for name in ('NPC230','TravelNPCs','Population'):
+        for row in json.loads((root/'Tools'/(name+'.json')).read_text()).values():
+            look=row['look']
+            known.add(look)
+            if 'fixed' in row['files']:
+                fixed[look[:8]]=look
+    matches={}
+    fixed_npcs={}
+    # A fixed look_t stores just the type and model. Some NPCs have a
+    # packet name in its unused tail. Equipment looks require all 20 bytes.
+    for line in sql("""SELECT npcid,HEX(look),
+        IF(namevis=0 AND COALESCE(TRIM(polutils_name),'')<>'',1,0) FROM npc_list""").splitlines():
+        ident,look,named=line.split()
+        match=fixed.get(look[:8],look)
+        if match in known:
+            matches[ident]=match
+        elif named=='1' and len(look)==40 and look.startswith('0000') and look[4:8]!='0000':
+            # Guests can import different DAT models locally. Group the
+            # remaining fixed IDs once by model instead of repeating a look
+            # string for each spawn. Skip hidden names and script placeholders
+            # (some contain binary identifiers) and never infer equipment.
+            model=int.from_bytes(bytes.fromhex(look[4:8]),'little')
+            fixed_npcs.setdefault(str(model),[]).append(int(ident))
+
+    # getModelId() returns a union. For equipped mobs the same two bytes
+    # encode face and race, and can collide with an imported monster ID.
+    # Keep all non-fixed appearances. A guest can have locally imported
+    # models that the server does not know about.
+    outfits={}
+    for line in sql("""SELECT s.mobid,HEX(p.modelid) FROM mob_spawn_points s
+        STRAIGHT_JOIN mob_groups g ON g.zoneid=(s.mobid >> 12)-4096 AND g.groupid=s.groupid
+        STRAIGHT_JOIN mob_pools p ON p.poolid=g.poolid
+        WHERE LEFT(HEX(p.modelid),4)!='0000'""").splitlines():
+        ident,look=line.split()
+        outfits[ident]=look
+    return {'npcs':matches,'fixed_npcs':fixed_npcs,'outfits':outfits}
+
+
+def write_routes(folder):
+    import json
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    catalog=json.loads((root/'Content/Python/zones.json').read_text())
+    kinds=dict(line.split() for line in sql("SELECT zoneid,zonetype FROM zone_settings WHERE zoneport>0").splitlines())
+    destinations=[]
+    available=set()
+    for key,row in catalog.items():
+        work=root/'Saved/ZoneCache'/key
+        if key not in kinds: continue
+        if key not in ('230','231','100') and not ((work/'City.obj').is_file() and (work/'ready.json').is_file()): continue
+        available.add(key)
+        destinations.append('\t'.join(map(str,[key,*row.get('entry',[0,0,0]),0])))
+    # Only reciprocal zonelines supply an approach point. Keep both directions
+    # deterministic when a pair has several entrances in the source tables.
+    edges={}
+    for line in sql("SELECT fromzone,tozone,tox,toy,toz,rotation FROM zonelines ORDER BY fromzone,tozone,zoneline").splitlines():
+        a,b,*_=line.split()
+        if a!=b and a in available and b in available: edges.setdefault((a,b),line)
+    routes=[line for (a,b),line in edges.items() if (b,a) in edges]
+    if not all((a,b) in edges for a,b in [('230','100'),('100','230'),('230','231'),('231','230')]):
+        raise RuntimeError("Missing AirSkyBoat zone links")
+    for directory in {server,folder}:
+        for name,rows in [('rill-zones',routes),('rill-destinations',destinations)]:
+            target=directory/(name+'.tsv')
+            content='\n'.join(rows)+'\n'
+            if not target.exists() or target.read_text()!=content:
+                tmp=target.with_suffix('.'+secrets.token_hex(5)+'.tmp')
+                tmp.write_text(content,encoding='ascii')
+                tmp.replace(target)
+    residents=folder/'rill-residents.json'
+    tmp=residents.with_suffix('.'+secrets.token_hex(5)+'.tmp')
+    tmp.write_text(json.dumps(population_catalog(root),separators=(',',':')),encoding='ascii')
+    tmp.replace(residents)
+    return len(routes),len(destinations)
+
 def admit(account,char,folder=server):
     if char not in roster(account): raise ValueError("Choose a Hume from this account")
     folder.mkdir(exist_ok=True)
@@ -107,12 +187,10 @@ def admit(account,char,folder=server):
     status_catalog(char,folder)
     if folder!=server:
         import shutil
-        for filename in ('rill-dialog.json','rill-npcs.tsv','rill-npcs-100.tsv','rill-npcs-231.tsv'):
-            if (server/filename).exists(): shutil.copyfile(server/filename,folder/filename)
-    routes=sql("SELECT fromzone,tozone,tox,toy,toz,rotation FROM zonelines WHERE (fromzone=230 AND tozone IN (100,231)) OR (tozone=230 AND fromzone IN (100,231))")
-    if len(routes.splitlines())!=4: raise RuntimeError("Missing AirSkyBoat zone links")
-    (server/"rill-zones.tsv").write_text(routes+"\n",encoding="ascii")
-    if folder!=server: (folder/"rill-zones.tsv").write_text(routes+"\n",encoding="ascii")
+        # NPC and mob positions are live shared files, never seat snapshots.
+        dialog=server/'rill-dialog.json'
+        if dialog.exists(): shutil.copyfile(dialog,folder/dialog.name)
+    write_routes(folder)
     token=secrets.token_hex(16)
     sql(f"""CREATE TABLE IF NOT EXISTS rill_training(ticket CHAR(32) PRIMARY KEY, accid INT UNSIGNED, charid INT UNSIGNED, expires DATETIME);
     DELETE FROM rill_training WHERE expires<NOW();
@@ -144,7 +222,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1718[0-9]{4} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[3456789]) [0-9]{1,9}))$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1[67][0-9]{6} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[3456789]) [0-9]{1,9}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -219,6 +297,8 @@ def play(editor,project,account,char,test=False):
     if dialogue_test: args.remove('-HumeTest')
     route_test=test and '--travel' in sys.argv
     if route_test: args=args[:args.index('-RillLocal')+1]+['-RillRouteTest','-unattended','-nosound','-ExecCmds=t.MaxFPS 30']
+    if route_test and "--world" in sys.argv:
+        args.extend(["-RillWorldTest","-ForceRes"])
     if route_test and "--reference" in sys.argv:
         args=[a for a in args if not a.startswith(('-ResX=','-ResY='))]
         args.extend(['-ResX=2560','-ResY=1440','-ForceRes','-RillReferenceTest'])
@@ -239,8 +319,8 @@ def play(editor,project,account,char,test=False):
                         if 'LogPython: Error' in line: raise RuntimeError(line.strip())
                         if 'LogPython: RillField ' in line: field_clips.append(line.split()[-1])
                         if 'RouteTest complete' in line: travelled=True
-                        if 'RillField ' in line or 'RillPanel ' in line or 'RillGear ' in line or 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
-                        if time.monotonic()-start>180: raise TimeoutError("Route test timed out")
+                        if 'World entry' in line or 'Tracing Screenshot' in line or 'No floor at entry' in line or 'Rill Ultra' in line or 'RillField ' in line or 'RillPanel ' in line or 'RillGear ' in line or 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
+                        if time.monotonic()-start>(7200 if "--world" in sys.argv else 180): raise TimeoutError("Route test timed out")
                     if dialogue_test and "LogPython: RillDisplayed 17719298 582" in line: displayed=True
                     if test and ("LogPython: Error" in line or "RillTalk " in line): print(line.strip())
                     link.update(line)

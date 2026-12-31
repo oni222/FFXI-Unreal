@@ -131,4 +131,5 @@ class Talk:
             if self.quest:
                 title+='     |     '+self.quest
                 if self.index+4>=len(self.lines): hint='[Enter] Accept quest    [Q] Decline'
-        u.RillLogin.message_line(0,'\n'.join([title,*body,hint]))
+        if self.menu or self.lines or self.wait or self.turn:
+            u.RillLogin.message_line(0,'\n'.join([title,*body,hint]))

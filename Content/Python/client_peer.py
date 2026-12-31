@@ -1,6 +1,7 @@
 """Nearby players, party members and the selected interaction partner."""
 import textwrap
 import unreal as u
+from menu_input import clicked_row,page_cursor
 
 class Peer:
     def __init__(self,folder):
@@ -78,9 +79,8 @@ class Peer:
         rows=['Confirm','Cancel']+[name(str(it.id))+' x'+str(it.count) for it in items]
         if c.talk.near: rows.append('Talk to NPC')
         if key.startswith('cmd'):
-            menu.index=menu.index//10*10+int(key[3:])
-            key='Enter'
-        menu.index=(menu.index+(key=='Down')-(key=='Up')+10*((key=='Right')-(key=='Left')))%len(rows)
+            menu.index,key=clicked_row(key,menu.index,len(rows))
+        menu.index=page_cursor(menu.index,len(rows),key,arrows=True)
         i=menu.index
         if key in ('Q','M','Close'):
             if self.state=='Review':

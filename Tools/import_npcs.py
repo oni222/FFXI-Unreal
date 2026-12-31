@@ -1,4 +1,4 @@
-import unreal as u,json,re,shutil,hashlib
+import unreal as u,json,re,shutil,hashlib,os
 from pathlib import Path
 root=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 lib=u.EditorAssetLibrary
@@ -7,11 +7,14 @@ def task(path,dest):
     t=u.AssetImportTask()
     for k,v in dict(automated=True,save=True,replace_existing=False,filename=str(path),destination_path=dest).items(): t.set_editor_property(k,v)
     return t
-cache=root/'Saved/NPC230/textures'
+source_root=root/'Saved/NPC230'
+if os.getenv('RILL_RESIDENT_ZONE'):
+    source_root=source_root/f"Zone{int(os.environ['RILL_RESIDENT_ZONE'])}"
+cache=source_root/'textures'
 cache.mkdir(exist_ok=True)
-for d in sorted((root/'Saved/NPC230').glob('N*')):
+for d in sorted(source_root.glob('N*')):
     f=d/(d.name+'.fbx')
-    if not f.exists():continue
+    if not f.exists() or not (d/'clips.json').is_file():continue
     dest='/Game/Residents/'+d.name
     if (d/'textures.json').exists() and lib.does_asset_exist(dest+'/'+d.name):continue
     jobs=[];textures={};queued=set()

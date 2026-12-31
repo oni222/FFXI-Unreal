@@ -163,7 +163,7 @@ class MenuTest(unittest.TestCase):
         from types import SimpleNamespace
         with TemporaryDirectory() as tmp,patch.dict(sys.modules,{'unreal':MagicMock()}):
             import unreal
-            from client_navigation import project,grid,radar_offset
+            from client_navigation import project,grid,radar_offset,map_floor
             from math import pi
             self.assertEqual(radar_offset(0,780,0),(-10,0))
             self.assertAlmostEqual(radar_offset(780,0,pi/2)[0],10)
@@ -171,6 +171,11 @@ class MenuTest(unittest.TestCase):
             from character_menu import u as unreal
             from client_storage import read_storage,Storage
             from character_menu import Menu
+            for level,(x,y,px,py) in enumerate([(-420,380,256,272),(-420,-340,256,240),(420,380,256,272),(100,-340,128,240)]):
+                self.assertEqual(map_floor(35,x*100,y*100),level)
+                self.assertEqual(project(35,x*100,y*100),(px,py))
+            self.assertEqual(project(232,0,-16000),(272,336))
+            self.assertEqual(project(101,0,14000),(200,220))
             self.assertEqual(grid(*project(230,0,4200)),'I-7')
             self.assertEqual(grid(*project(230,-11046,-5447)),'F-10')
             self.assertEqual(grid(*project(100,-12588,27410)),'I-6')

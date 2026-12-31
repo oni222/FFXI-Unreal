@@ -2,6 +2,8 @@
     static FString PlayerName,EffectClip;
     static float EffectRemaining=0;
     static float EffectDuration=0;
+    static FVector EffectTarget=FVector::ZeroVector;
+    static bool EffectTargeted=false;
     static TArray<TWeakObjectPtr<UTextRenderComponent>> Labels;
     static const TArray<FSlateBrush>& ClientGlyphs(bool Menu=false)
     {
@@ -21,6 +23,38 @@
         static const auto Face=Make(TEXT("menuface"));
         return Menu?Face:Glyphs;
     }
+    // The menu2fon DAT atlas has proportional serif glyphs for window titles.
+    // Keep punctuation from the regular atlas and use the actual glyph spans
+    // instead of sampling across the adjoining letters.
+    static const TArray<FSlateBrush>& CaptionGlyphs()
+    {
+        static const auto Captions=[](){
+            TArray<FSlateBrush> Result=ClientGlyphs(true);
+            const auto Sheet=Art(TEXT("menu2fon"),256,256);
+            auto Row=[&](int Start,int Top,int Height,std::initializer_list<int> Spans)
+            {
+                auto It=Spans.begin();
+                while(It!=Spans.end())
+                {
+                    int Left=*It++,Right=*It++;
+                    auto B=Sheet;
+                    B.SetUVRegion(FBox2f(FVector2f(Left-.45f,Top)/256.f,
+                        FVector2f(Right+1.45f,Top+Height)/256.f));
+                    Result[Start++-32]=B;
+                }
+            };
+            Row('A',160,12,{3,10,14,20,24,30,35,41,46,52,56,62,66,73,76,84,87,91,95,101,
+                105,112,115,120,125,133,138,145,148,155,159,165,169,176,180,186,191,196,
+                201,207,211,217,222,228,232,240,243,251});
+            Row('Y',172,12,{4,10,13,19});
+            Row('a',172,12,{23,27,32,37,41,46,50,55,60,64,68,73,74,80,84,89,94,96,99,104,
+                107,113,117,119,123,131,136,142,147,151,155,161,166,170,174,178,182,186,
+                191,194,198,203,208,213,217,224,227,233,237,242,246,251});
+            Row('0',100,12,{148,153,158,161,165,170,174,178,182,187,191,196,200,204,209,214,217,221,226,230});
+            return Result;
+        }();
+        return Captions;
+    }
     // ROM/119/51 contains a 12-column ASCII sheet with 10 by 13 pixel cells.
     class SClientText final : public SLeafWidget
     {
@@ -30,11 +64,13 @@
         FLinearColor Tint;
         float Advance=0, Height=0;
         FVector2D Extent=FVector2D::ZeroVector;
-        void Construct(const FArguments&,FString In,int32 Size,FLinearColor Color)
+        bool Caption=false;
+        void Construct(const FArguments&,FString In,int32 Size,FLinearColor Color,bool Title)
         {
             Value=MoveTemp(In);
             Tint=Color;
-            Advance=Size*.76f;
+            Caption=Title;
+            Advance=Size*(Caption?.78f:.682f);
             Height=Size*1.34f;
             int N=0,Max=0,Lines=1;
             for(TCHAR Ch:Value)
@@ -48,7 +84,7 @@
         virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geo,const FSlateRect&,FSlateWindowElementList& Out,
             int32 Layer,const FWidgetStyle& Style,bool) const override
         {
-            const auto& Glyphs=ClientGlyphs(true);
+            const auto& Glyphs=Caption?CaptionGlyphs():ClientGlyphs(true);
             float X=0,Y=0;
             const float Step=Extent.X>0?FMath::Min(Advance,float(Geo.GetLocalSize().X/Extent.X)*Advance):Advance;
             for(TCHAR Ch:Value)
@@ -56,12 +92,21 @@
                 if(Ch=='\n'){X=0;Y+=Height;continue;}
                 if(Ch>32 && Ch<=126)
                 {
-                    auto G=Geo.ToPaintGeometry(FVector2f(Step*1.12f,Height),FSlateLayoutTransform(FVector2f(X,Y)));
-                    const auto Shadow=Geo.ToPaintGeometry(FVector2f(Step*1.12f,Height),FSlateLayoutTransform(FVector2f(X+.72f,Y+.84f)));
+                    // The fixed atlas cells include a gutter on either side of each stroke.
+                    const FVector2f Cell(Step*(Caption?1.12f:1.32f),Height*(Caption?1.f:.96f));
+                    const FVector2f At(X-(Cell.X-Step)*.5f,Y+(Height-Cell.Y)*.5f);
+                    auto G=Geo.ToPaintGeometry(Cell,FSlateLayoutTransform(At));
+                    const auto Shadow=Geo.ToPaintGeometry(Cell,FSlateLayoutTransform(At+FVector2f(.78f,.92f)));
                     FSlateDrawElement::MakeBox(Out,Layer,Shadow,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
                         FLinearColor(0,0,.025f,.82f)*Style.GetColorAndOpacityTint());
                     FSlateDrawElement::MakeBox(Out,Layer+1,G,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
                         Tint*Style.GetColorAndOpacityTint());
+                    if(!Caption && Step>=6.5f)
+                    {
+                        const auto Edge=Geo.ToPaintGeometry(Cell,FSlateLayoutTransform(At+FVector2f(.42f,0)));
+                        FSlateDrawElement::MakeBox(Out,Layer+1,Edge,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
+                            Tint.CopyWithNewOpacity(Tint.A*.52f)*Style.GetColorAndOpacityTint());
+                    }
                 }
                 X+=Step;
             }
@@ -74,6 +119,28 @@
     public:
         SLATE_BEGIN_ARGS(SNavigation) {} SLATE_END_ARGS()
         int Zone=0;
+        FSlateBrush PageBrush;
+        bool HasPage=false;
+        void SelectPage(int32 Code)
+        {
+            // Keep a single decoded DAT page alive while the widget is visible.
+            static int32 CachedCode=-1;
+            static TStrongObjectPtr<UTexture2D> Texture;
+            if(CachedCode!=Code)
+            {
+                CachedCode=Code;
+                Texture.Reset();
+                if(Code>=10000 && Code<40000)
+                {
+                    const FString File=FPaths::ProjectSavedDir()/TEXT("MapPages")/(FString::FromInt(Code-10000)+TEXT(".png"));
+                    if(FPaths::FileExists(File)) Texture.Reset(FImageUtils::ImportFileAsTexture2D(File));
+                }
+            }
+            HasPage=Texture.IsValid();
+            PageBrush.SetResourceObject(Texture.Get());
+            PageBrush.ImageSize=FVector2f(512,512);
+            PageBrush.DrawAs=ESlateBrushDrawType::Image;
+        }
         bool ShowDial=true;
         float Zoom=0;
         FVector2f Center=FVector2f::ZeroVector;
@@ -117,6 +184,14 @@
                         auto* Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
                         FVector Base=Player->GetActorLocation();
                         if(Craft) Base+=Player->GetActorForwardVector()*46;
+                        const bool Travel=Burst && !Craft && EffectTargeted;
+                        const FVector Caster=Base;
+                        auto CenterAt=[&](float Time)->FVector {
+                            if(!Travel) return Caster;
+                            const double S=FMath::Clamp(double(Time)/.42,0.,1.);
+                            return FMath::Lerp(Caster,EffectTarget,S*S*(3.-2.*S))+FVector(0,0,360.*S*(1.-S));
+                        };
+                        Base=CenterAt(T);
                         static FSlateBrush Ring=Art(TEXT("field_ring"),64,64);
                         static FSlateBrush Flare=Art(TEXT("field_light"),64,64);
                         const float Strength=Burst?FMath::Sin(PI*T):FMath::Sin(PI*(.12f+.76f*T));
@@ -126,7 +201,7 @@
                         FVector2D Origin,Edge;
                         const FVector EffectCenter=Base+FVector(0,0,Craft?18:-77);
                         FVector Right=PC->PlayerCameraManager->GetCameraRotation().RotateVector(FVector::RightVector);
-                        if(PC->ProjectWorldLocationToScreen(EffectCenter,Origin) &&
+                        if((!Travel || T>=.42f) && PC->ProjectWorldLocationToScreen(EffectCenter,Origin) &&
                            PC->ProjectWorldLocationToScreen(EffectCenter+Right*Radius,Edge))
                         {
                             FVector2f P(Origin.X*Size.X/Width,Origin.Y*Size.Y/Height);
@@ -143,16 +218,21 @@
                             float D=R*(Burst?1.5f:.88f);
                             Draw(&Flare,P-FVector2f(D,D),FVector2f(2*D,2*D),Hue.CopyWithNewOpacity(Strength*.7f),0);
                         }
-                        for(int J=0;J<28;++J)
+                        for(int J=0;J<(Burst?44:28);++J)
                         {
                             float U=FMath::Frac(T+J*.618f);
                             float A=J*2.4f+T*3;
                             auto OrbitRadius=[&](float Time,float Cycle){
-                                if(Burst) return (Craft?58.f:98.f)*Time*(2.f-Time);
+                                if(Burst)
+                                {
+                                    const float AgeAfter=Travel?FMath::Max(0.f,(Time-.42f)/.58f):Time;
+                                    return 7.f+(Craft?58.f:98.f)*AgeAfter*(2.f-AgeAfter);
+                                }
                                 return (Craft?22.f:57.f)*(Gather?1.f-Cycle*.8f:1.f-Cycle*.35f);
                             };
                             auto Elevation=[&](float Time,float Cycle){
-                                if(Failed && Burst) return 85.f*Time*(1.f-Time)-68.f*Time*Time;
+                                if(Failed && Burst) return (65.f+(J%7)*12.f)*Time-148.f*Time*Time;
+                                if(Travel && Time<.42f) return (Cycle-.5f)*22.f;
                                 return Craft?-15.f+Cycle*68.f:-80.f+Cycle*175.f;
                             };
                             float R=OrbitRadius(T,U);
@@ -178,7 +258,7 @@
                                 if(U<Delay || T<Delay) break;
                                 const float Angle=A-Delay*3;
                                 const float Distance=OrbitRadius(T-Delay,U-Delay);
-                                const FVector Past=Base+FVector(Distance*FMath::Cos(Angle),Distance*FMath::Sin(Angle),
+                                const FVector Past=CenterAt(T-Delay)+FVector(Distance*FMath::Cos(Angle),Distance*FMath::Sin(Angle),
                                     Elevation(T-Delay,U-Delay));
                                 FVector2D Pixel;
                                 if(!PC->ProjectWorldLocationToScreen(Past,Pixel)) continue;
@@ -233,7 +313,7 @@
                 Focus.Y=Half.Y>=256?256:FMath::Clamp(Center.Y,Half.Y,512.f-Half.Y);
                 Offset=(Center-Focus)*Scale;
                 Draw(FCoreStyle::Get().GetBrush("WhiteBrush"),FVector2f::ZeroVector,Size,FLinearColor::Black,0);
-                Draw(Zone==100?&West:Zone==230?&South:&North,Size*.5f-Center*Scale+Offset,FVector2f(512,512)*Scale,FLinearColor(.28f,.28f,.28f),1);
+                if(HasPage || Zone==100 || Zone==230 || Zone==231) Draw(HasPage?&PageBrush:Zone==100?&West:Zone==230?&South:&North,Size*.5f-Center*Scale+Offset,FVector2f(512,512)*Scale,FLinearColor(.28f,.28f,.28f),1);
                 if(Zone==100)
                 {
                     static FSlateBrush Circle=Art(TEXT("scancirc"),64,64);

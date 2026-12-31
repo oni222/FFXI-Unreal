@@ -43,6 +43,10 @@ def run(menu,city,p,line):
     msg=line
     menu.say_until=city.clock+6
     try:
+        if line.lower().startswith('/zone '):
+            if not re.fullmatch(r'[0-9]{1,3}',line[6:].strip()): raise ValueError('Use /zone followed by a zone number.')
+            city.travel.request(int(line[6:]))
+            return
         if line.lower().startswith(('/l ','/linkshell ')):
             shells=[int(row[2]) for row in menu.snapshot.get('shells',[]) if len(row)==3 and row[1]=='0']
             if not shells: raise ValueError('No active linkshell.')
@@ -59,6 +63,7 @@ def run(menu,city,p,line):
             msg=line.split(' ',1)[1]
         elif line.startswith('/'):
             op,value,menu.phase=resolve(line,p,menu.snapshot,city,menu.peer)
+            menu.effect_target=value%10000 if op==10 else 0
             city.talk.seq+=1
             menu.pending=city.talk.seq
             menu.until=city.clock+4

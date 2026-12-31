@@ -1,6 +1,7 @@
 """Two-pane storage browser. Each move is checked by the local map server."""
 import time
 import unreal as u
+from menu_input import page_cursor
 
 LOCATIONS=(1,9,2,4,5,6,7,8,10,11,12,13,14,15,16)
 
@@ -57,11 +58,14 @@ class Storage:
             self.intent=None
         if not self.intent:
             if key in ('Left','Right','Switch'): self.side=1-self.side
-            if key.startswith('bag'):
-                self.side=int(key[3])
-                self.cursor[self.side]=self.cursor[self.side]//10*10+int(key[4:])
+            if key.startswith('bag') and len(key)==5 and key[3] in '01' and key[4].isdecimal():
+                side=int(key[3])
+                idx=self.cursor[side]//10*10+int(key[4])
+                if idx<len(bags[side]):
+                    self.side=side
+                    self.cursor[side]=idx
             side=self.side
-            self.cursor[side]=(self.cursor[side]+(key=='Down')-(key=='Up'))%max(1,len(bags[side]))
+            self.cursor[side]=page_cursor(self.cursor[side],len(bags[side]),key)
         side=self.side
         pos=self.cursor[side]
         selected=bags[side][pos] if pos<len(bags[side]) else None

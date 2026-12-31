@@ -15,7 +15,7 @@ Run 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Shortcut.
 
 Play-Local.cmd opens /Game/Sandy/SouthernSanDoria after character selection. Play.cmd continues to run the offline training ground. Every Hume starts at the same gate approach (X 0, Z 42 in server coordinates). The movement bridge uses a separate test character inside xi_map. It does not update the saved world location or create a normal multiplayer session.
 
-The map server publishes NPCs for zones 230, 231 and 100. Unreal shows the nearest 31 modeled entities plus a reserved player slot within 35 meters. In the two new areas, the local session advances idle zones when they have no native zone timer and publishes population updates every 200 ms during movement heartbeats. Server positions, rotations, spawn state, models and HP drive the enemy display. The client projects enemies onto nearby walkable surfaces to correct spawn-height drift on slopes. Enemy labels include HP percentage. Motion uses interpolated positions and available idle, walk, run, battle and corpse clips. In West Ronfaure the selected Hume joins the native zone player list and can draw aggression.
+The local server publishes NPC and enemy snapshots for active training areas. Unreal reserves six slots for other players and can show up to 26 nearby residents and enemies with installed models. Movement, spawn status and health come from the map server. Coverage varies by area and by which DAT models are installed. See [World setup and validation](Server/World.md) for terrain, map pages, Ultra settings and coverage checks.
 
 ### Character menus
 
@@ -23,7 +23,7 @@ The map server publishes NPCs for zones 230, 231 and 100. Unreal shows the neare
 
 Use the arrow keys to navigate the 4 by 4 equipment grid. The local client reads job levels, skills, learned spells, currencies, quest and mission logs and key items at login. Inventory Auto and Manual sorting change the display order for this session.
 
-**N** opens the map. Left and Right change zoom. On a zoomed page use numpad 2, 4, 6 and 8 to pan by half a grid square. Home centers the view again. Select Markers to place or remove a session pin at your position, Wide Scan to toggle nearby actors from the local feed, or Change Map to cycle through the three loaded zones. The compass uses camera heading and the default AirSkyBoat time epoch. Map positions are estimated from local landmarks. The current grid square appears below the map header. Jaggedy-Eared Jack and Goliath Beetle are static reference annotations on the West Ronfaure map. Wide Scan uses the live actor feed. West Ronfaure uses 32 pixels per 160 world units with the outpost and city gate as reference points.
+**N** opens the map. Left and Right change zoom. On a zoomed page use numpad 2, 4, 6 and 8 to pan by half a grid square. Home centers the view again. Select Markers to place or remove a session pin at your position, Wide Scan to toggle nearby actors from the local feed, or Change Map to browse floors and connected areas. The compass uses camera heading and the default AirSkyBoat time epoch. Map positions use DAT sprite origins and calibrated landmarks. The current grid square appears below the map header. Jaggedy-Eared Jack and Goliath Beetle are static reference annotations on the West Ronfaure map. Wide Scan uses the live actor feed. West Ronfaure uses 32 pixels per 160 world units with the outpost and city gate as reference points.
 
 **V** opens the target commands. Select an enemy with Tab before using Attack in West Ronfaure. **Config** on the second Commands page toggles the compass and name labels during this session.
 
@@ -84,6 +84,8 @@ Tools/Population.json supplements NPC230.json and TravelNPCs.json with 917 spawn
 After changing the native server code, rebuild the local map executable through Server/Setup.ps1 with the local game closed. Server/check.py with the editor executable, project path and --travel exercises both delivery routes and visits a Northern crowd and a West Ronfaure enemy group on a disposable character. This test moves to each checkpoint directly.
 
 ### Zone travel
+
+**Search → Zones** lists installed destinations. Use the arrow keys or Page Up and Page Down, then press Enter twice to transfer. The local training command `/zone 35` goes directly to the Garden of Ru’Hmet. Direct travel bypasses normal quest and instance progression. Each PC needs the terrain cache for the destination.
 
 Use **G** to cycle navigation targets. The distance and direction point straight toward the target, without routing around walls. Approach the gate until **F** appears, then press it once. Travel uses the local database's paired zone entrances and loads a new Unreal map. The server checks proximity and the current training zone. Each login begins in Southern San d'Oria.
 
@@ -202,11 +204,11 @@ Open Rill.uproject and navigate to Content > HumePolished > Actions. Double-clic
 
 Tools/HumeFrames.json stores the boundaries and speed fields for this archive. Tools/hume_materials.py updates the separate smooth mesh and materials. Tools/hume_actions.py builds missing clips and checks them. Tools/check_hume.py compares the individual samples to the original in Unreal. These scripts are for the Unreal Python commandlet with this specific imported character.
 
-## Private backup and restore
+## Project recovery
 
-The main branch includes the playable Unreal project, its maps, Blueprints, character assets, source archive, processed character files, tools, and observer. To run, clone the private repository into a new folder and use Play.cmd with Unreal Engine 5.9 installed. The server setup scripts are in Server. The local database, service credentials and private key stay on this PC.
+The main branch contains the Unreal project, source, character files and tools. The full local terrain, model imports, source DAT files and test captures are separate from the Git checkout. The owner keeps a private recovery release with an archive manifest, SHA-256 checksums and a restore tool. A normal Git push does not update those files. For a fresh import using your local archive, see [World setup and validation](Server/World.md).
 
-The companion workspace snapshot is organized as independent ZIPs under Releases. To restore the extra files, verify each checksum against SHA256SUMS.txt and extract every part into the same fresh checkout, retaining relative paths. The extras include the copy of the original installation, per-user files, test artifacts and local tool dependencies. Keep this backup private. Credentials and Git authentication data are excluded. Subsequent changes in ignored folders are not picked up by ordinary Git commits.
+Service passwords, logins, pairing files and private keys stay out of the recovery release. Use the local server setup on a new computer to create an independent database and credentials.
 
 Before committing on a new clone, configure the local Git filter for the generated Unreal Android security token using Git for Windows in PowerShell.
 

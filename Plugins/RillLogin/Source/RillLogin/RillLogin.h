@@ -27,7 +27,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void MessageLine(int32 Channel, const FString& Text);
     UFUNCTION(BlueprintCallable, Category="Rill")
-    static void FieldEffect(const FString& Clip,float Seconds);
+    static void FieldEffect(const FString& Clip,float Seconds,FVector Target,bool HasTarget);
     UFUNCTION(BlueprintCallable, Category="Rill")
     static void Navigate(int32 Zone,float Zoom,FVector2D Center,const TArray<FVector>& Points,const FString& Clock,float Yaw);
     UFUNCTION(BlueprintCallable, Category="Rill")
