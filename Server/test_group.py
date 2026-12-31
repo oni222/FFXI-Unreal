@@ -41,6 +41,9 @@ def run():
             if i==1:
                 # Paladin with Cover, which can only target a party member.
                 sql(f"UPDATE char_jobs SET pld=35 WHERE charid={cid};UPDATE char_stats SET mjob=7 WHERE charid={cid}")
+            # First-login starter gil depends on the job level. Use known
+            # balances and a sale large enough to exercise whole-percent tax.
+            sql(f"UPDATE char_inventory SET quantity=1000 WHERE charid={cid} AND location=0 AND slot=0 AND itemid=65535")
             sql(f"INSERT INTO char_inventory(charid,location,slot,itemid,quantity,extra) VALUES({cid},0,22,515,1,UNHEX('{shell.to_bytes(4,'little').hex()}' ))")
             sql(f"UPDATE char_inventory SET quantity=4 WHERE charid={cid} AND slot=20 AND location=0")
             if i and '--stream' in sys.argv:
@@ -62,7 +65,19 @@ def run():
         (links[0].folder/'rill-say.txt').write_text('hello')
         pump()
         assert all(bytes.fromhex(peer(i)[10].split(':')[1])==b'hello' for i in range(1,6))
-        print(ask(0,18,320),flush=True)
+        # Exercise a remote sender and all other recipients. A made-up
+        # shell ID must leave the last delivered message unchanged.
+        before=[peer(i)[9] for i in range(5)]
+        (links[5].folder/'rill-say.txt').write_text(f'/l {shell+1} blocked')
+        pump()
+        assert before==[peer(i)[9] for i in range(5)]
+        (links[5].folder/'rill-say.txt').write_text(f'/l {shell} six seats')
+        pump()
+        assert all(bytes.fromhex(peer(i)[10].split(':')[1])==b'six seats' for i in range(5))
+        print('Six-seat Say and Linkshell delivery passed',flush=True)
+        assert [count(i,0) for i in range(2)]==[1000,1000]
+        result=ask(0,18,5020)
+        assert result=='Price set',result
         lines=(links[1].folder/'rill-market.tsv').read_text().splitlines()
         quote=int(next(r.split()[2] for r in lines if r.startswith('1 20 ')))*1000
         assert ask(1,17,quote+5)=='Invalid quantity'
@@ -73,8 +88,8 @@ def run():
         rate=int((links[1].folder/'rill-group.tsv').read_text().splitlines()[0].split()[3])
         assert rate==int(os.getenv('RILL_EXPECT_TAX','0')),rate
         balances=[count(i,0) for i in range(2)]
-        assert balances==[16,4-6*rate//10000],balances
-        print(f'Zone tax {rate/100:g}% on 6 gil, seller and buyer balances {balances}',flush=True)
+        assert balances==[1100,900-100*rate//10000],balances
+        print(f'Zone tax {rate/100:g}% on 100 gil, seller and buyer balances {balances}',flush=True)
         print('Partial sale and chat passed',flush=True)
         for link in links: link.x,link.y,link.z=-11046,-5447,208
         for i in range(6):

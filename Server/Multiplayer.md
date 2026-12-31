@@ -8,7 +8,7 @@ Run `./Test-Multiplayer.ps1` in the project directory. The host builds a guest z
 
 ## Six sessions
 
-Run `./Test-Multiplayer.ps1 -Mode Group`. This checks server state with one local session and five SSH streams on loopback. It does not render six Unreal windows. The test expects zero zone tax by default. For an existing nonzero server rate, set `RILL_EXPECT_TAX` to the configured basis points. This changes only the test assertion. The 6 gil transaction rounds tax down to whole gil.
+Run `./Test-Multiplayer.ps1 -Mode Group`. This checks server state with one local session and five SSH streams on loopback. It expects zero zone tax by default. For an existing nonzero server rate, set `RILL_EXPECT_TAX` to the configured basis points. This changes only the test assertion. Each disposable character starts with 1,000 gil. The buyer takes two of four crystals at 50 gil each and pays any tax rounded down to whole gil. The group also checks Cover before and after the Paladin joins the party.
 
 ## Two computers
 
