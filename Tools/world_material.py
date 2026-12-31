@@ -9,7 +9,19 @@ mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED)
 node=mel.create_material_expression(mat,u.MaterialExpressionTextureSampleParameter2D,-440,0)
 node.set_editor_property('parameter_name','Diffuse')
 node.set_editor_property('texture',u.load_asset('/Engine/EngineResources/DefaultTexture'))
-assert mel.connect_material_property(node,'RGB',u.MaterialProperty.MP_BASE_COLOR)
+# These textures already contain painted lighting. Retain directional light
+# and contact shadows without turning the shaded surfaces into blue mirrors.
+mat.set_editor_property('shading_model',u.MaterialShadingModel.MSM_DEFAULT_LIT)
+mp=u.MaterialProperty
+for output,strength,y in [(mp.MP_BASE_COLOR,.55,-260),(mp.MP_EMISSIVE_COLOR,.32,-100)]:
+    tint=mel.create_material_expression(mat,u.MaterialExpressionMultiply,-200,y)
+    tint.set_editor_property('const_b',strength)
+    assert mel.connect_material_expressions(node,'RGB',tint,'A')
+    assert mel.connect_material_property(tint,'',output)
+for output,value,y in [(mp.MP_SPECULAR,0.,60),(mp.MP_ROUGHNESS,1.,180)]:
+    scalar=mel.create_material_expression(mat,u.MaterialExpressionConstant,-200,y)
+    scalar.set_editor_property('r',value)
+    assert mel.connect_material_property(scalar,'',output)
 opaque=mel.create_material_expression(mat,u.MaterialExpressionScalarParameter,-440,280)
 opaque.set_editor_property('parameter_name','Opaque')
 alpha=mel.create_material_expression(mat,u.MaterialExpressionMax,-140,220)

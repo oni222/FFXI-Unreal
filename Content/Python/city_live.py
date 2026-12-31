@@ -285,7 +285,7 @@ class City:
                 # Ghrah's hover is in its idle clip, outside the imported
                 # reference bounds. Leave room above the top of the orbit.
                 if 1160<=enemy[3]<=1169:
-                    height=max(height,210)
+                    height=max(height,280)
             if not same: self.blends.pop(i,None)
             if same and (enemy or key<0):
                 pos=body.get_actor_location()
