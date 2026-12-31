@@ -1,5 +1,9 @@
 # Rill • Unreal Engine 5.9
 
+The goal of this project is to make a new client for FFXI classic style servers like HorizonXI and Phoenix.
+Raytracing and DLSS 5 support among addon support like Ashita/Windower are planned but for now focusing on making things work.
+
+
 ## Desktop client
 
 Double-click **FFXI Unreal - AirSkyBoat** on the Windows desktop. The shortcut starts the local server and opens the sign-in screen in Unreal. A cold server start can take several minutes. Launch the desktop shortcut again and sign in with a separate account to play with a second local client on this PC.
