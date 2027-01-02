@@ -26,26 +26,103 @@ class Combat:
         self.rates={row['code']:row['speed'] for row in json.loads(catalog.read_text())}
         self.phases=[]
         self.phase_end=0
+        self.burst=None
+        self.showing_effect=False
 
     def play_field(self,family,now,target=0):
         self.effect_target=target
+        self.effect_ally=None
+        self.anchor=self.burst=None
         self.phases=[f'BattleField_{family}{i}' for i in (0,1,2)]
         self.phase_end=now
+
+    def play_burst(self,city,weapon,target):
+        # Bind to the acknowledged target. A Tab change during the wind-up
+        # must never redirect the effect onto a different enemy.
+        self.phases.clear()
+        self.phase_end=0
+        self.effect_target=target
+        self.effect_ally=None
+        self.anchor=self.release_point(city)
+        self.burst='WeaponSkill' if weapon else 'JobAbility'
+        self.burst_end=city.clock+(.85 if weapon else .95)
+        if weapon:
+            self.strike=f'Battle{city.wardrobe.group}_at1'
+            if self.strike not in self.clips:
+                self.clips[self.strike]=u.load_asset('/Game/HumePolished/Combat/'+self.strike)
+            clip=self.clips[self.strike]
+            if clip:
+                # All nine imported at1 clips have unit playback speed. The
+                # packaged game can query the length without editor fields.
+                self.burst_end=city.clock+clip.get_play_length()
+                self.swing_end=self.burst_end
+                if self.mode==self.strike: self.mode=None
+
+    def craft_point(self,pawn,release):
+        # ROM/27/82's Hume rig places the palm joints 8.89 cm down each
+        # wrist. Keep the crystal in place as the hands part on release.
+        if not release or self.anchor is None:
+            left=pawn.mesh.get_socket_location('bone0067')
+            right=pawn.mesh.get_socket_location('bone0081')
+            if 0.1<(left-right).length()<170:
+                self.anchor=(left+right)*.5
+        return self.anchor
+
+    def update_effect(self,city,pawn,mode,now):
+        if mode and mode.startswith('BattleField_'):
+            if mode.startswith('BattleField_s'):
+                point=self.craft_point(pawn,mode.endswith('2'))
+            else:
+                # Hold the last valid position through a killing hit or an
+                # expiring network sample. Avoid a flash back at the caster.
+                point=self.release_point(city)
+                if point is not None: self.anchor=point
+                point=self.anchor
+            name,remaining=mode,max(0.,self.phase_end-now)
+            visible=point is not None or not self.effect_target or not mode.endswith('2')
+        elif self.burst and now<self.burst_end:
+            if not self.effect_target:
+                self.anchor=pawn.get_actor_location()
+            else:
+                point=self.release_point(city)
+                if point is not None: self.anchor=point
+            point=self.anchor
+            visible=point is not None
+            name,remaining=self.burst,self.burst_end-now
+        else:
+            self.burst=None
+            visible=False
+        if visible:
+            u.RillLogin.field_effect(name,remaining,point if point is not None else u.Vector(0,0,0),point is not None)
+        elif self.showing_effect:
+            u.RillLogin.field_effect('',0.,u.Vector(0,0,0),False)
+        self.showing_effect=visible
 
     def release_point(self,city):
         # Server sends NPC coordinates in metres; the city converts enemies
         # to centimetres at their feet. Group positions track the capsule centre.
         if self.effect_target==9999:
             peer=city.menu.peer
-            if peer.party:
+            if self.effect_ally is None and peer.party:
+                self.effect_ally=peer.party[0]
+            if self.effect_ally:
                 for row in peer.group.values():
-                    if row[1]==peer.party[0] and row[3]=='1':
+                    if row[1]==self.effect_ally and row[2:4]==['1','1']:
                         x,y,z=map(float,row[8:11])
                         return u.Vector(100*x,100*y,-100*z)
         elif self.effect_target:
             key=((4096+city.travel.zone)<<12)+self.effect_target
             entry=city.enemies.get(key)
             if entry:
+                # The live mesh already includes the terrain correction and
+                # movement blend. Its centre follows the actual enemy size.
+                for index,assigned in city.assigned.items():
+                    if key!=assigned: continue
+                    body=city.slots.get('Body'+str(index))
+                    if body:
+                        center,extent=body.get_actor_bounds(False)
+                        if extent.z>0: return center
+                    break
                 x,y,z=entry[1]
                 return u.Vector(x,y,z+85)
         return None
@@ -157,6 +234,7 @@ class Combat:
             self.phases.clear()
             self.phase_end=0
         if hp<=0:
+            self.burst=None
             mode='A_Death_ded0'
             label="KO   [Home] Return to Southern San d'Oria"
             if self.mode!=mode: pawn.character_movement.disable_movement()
@@ -174,11 +252,7 @@ class Combat:
             mode=self.phase
         elif now<self.swing_end: mode=self.strike
         elif tid and pawn.get_velocity().length()<5: mode=f'Battle{group}_btl'
-        if mode and mode.startswith('BattleField_'):
-            point=self.release_point(city)
-            u.RillLogin.field_effect(mode,max(0.,self.phase_end-now),point or u.Vector(0,0,0),point is not None)
-        elif self.mode and self.mode.startswith('BattleField_'):
-            u.RillLogin.field_effect('',0.,u.Vector(0,0,0),False)
+        self.update_effect(city,pawn,mode,now)
         if self.mode!=mode:
             if mode:
                 if mode not in self.clips:

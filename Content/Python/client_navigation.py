@@ -38,15 +38,21 @@ MEDIUM_GRID={11,12,34,35,43,54,55,56,62,63,65,66,68,69,72,73,74,75,76,77,
 
 def page_projection(zone,code):
     left,top=ORIGINS[code]
-    # Ru'Avitau's eastern chambers and the palace annexes are twice
-    # the resolution of the main ring on their respective first pages.
-    detail=17702<=code<=17709 or 17803<=code<=17805
+    # Bostaunieux's cell block (Chateau gate at x=256),
+    # Ru'Avitau's eastern chambers and the palace annexes are
+    # twice the resolution of the other pages in the same zone.
+    detail=code==16715 or 17702<=code<=17709 or 17803<=code<=17805
     scale=.8 if detail or zone in SMALL_GRID else .4 if zone in MEDIUM_GRID else .2
     return left,top,scale
 
 def has_position(zone,floor):
     pages=PAGES.get(zone,())
     return zone in BUILTIN or (floor<len(pages) and pages[floor] in ORIGINS)
+
+def on_chart(zone,world_y,px,py):
+    # The Hall artwork ends at the first Shimmering Circle. Beyond the
+    # transfer at 200 m the Ru'Aun approach has no corresponding drawing.
+    return 0<=px<512 and 0<=py<512 and not (zone==251 and world_y>=20000)
 
 # Retain coordinate lookup for the compass without local texture imports.
 LAYOUT={}
@@ -57,11 +63,66 @@ LAYOUT.update(PAGES)
 
 OPTIONS=['Markers','Wide Scan','Change Map']
 
-def map_floor(zone,x,y):
-    # Garden floors share a DAT, using four separate coordinate quadrants.
-    if zone==35: return (2 if x>0 else 0)+(1 if y<0 else 0)
+# Upward metres keyed by DAT page suffix. The server's vertical coordinate
+# has the opposite sign. Heights come from gates and spawn clusters.
+FLOOR_HEIGHTS={
+    92:{1:0,15:-24},                     # Beadeaux [S]
+    143:{1:0,2:16,3:32},                 # Palborough Mines
+    145:{1:0,15:-16},                    # Giddeus
+    147:{1:0,15:-24},                    # Beadeaux
+    155:{1:0,2:16,3:52,4:68},            # Castle Zvahl Keep [S]
+    157:{4:48,5:64,6:80,7:96,8:112,9:128},
+    158:{1:144,2:160,3:176},             # Upper Delkfutt's Tower
+    162:{1:0,2:16,3:52,4:68},            # Castle Zvahl Keep
+    167:{15:24,16:0,17:-16},             # Bostaunieux Oubliette
+    184:{1:0,2:16,3:32,15:-16},          # Lower Delkfutt's Tower
+}
+
+def section_page(zone,x,y,h):
+    """DAT suffix for areas where several maps share a height or floor plan.
+
+    Coordinates are in metres. Boundaries between measured landings are
+    approximate, particularly on stairs. Use Change Map to browse manually.
+    """
+    if zone in (26,42):  # Tavnazian Safehold and Dynamis-Tavnazia
+        # Both surface exits are on the middle page, above the bridge.
+        # The shop wings at the two ends have distinct spiral staircases.
+        if y>90 or x<-40: return 2
+        if x>40: return 1
+        return 3 if h<17 else 2 if h<30 else 1
+    if zone in (138,161):  # Castle Zvahl Baileys
+        # Entrance and keep are at opposite ends of the upper walkway.
+        # The past and present maps number their lower passages differently.
+        if h<-10: return 4 if zone==138 else 16
+        if h<12 and x<120: return 3 if zone==138 else 15
+        return 1 if x>40 else 2
+    if zone in (99,151):  # Castle Oztroja
+        # The courtyard plans are centred at (60,-140) and (-220,140).
+        if zone==151 and h<-8: return 15
+        if abs(x-60)<=60 and abs(y+140)<=60: return 5
+        if abs(x+220)<=60 and abs(y-140)<=60: return 6
+        if h<8: return 1
+        if h<28 or y>0: return 2
+        return 3 if h<56 else 4
+    if zone==204:  # Fei'Yin
+        if h<8: return 15
+        # The Strange Apparatus is behind the Cermet Door at (-66,220).
+        if -120<=x<=-25 and abs(y-220)<=20: return 14
+        return 1
+
+def map_floor(zone,x,y,z=None):
     pages=LAYOUT.get(zone,())
+    if zone==35:
+        # Garden quadrants have separate pages. A missing texture must not
+        # shift the player onto the next available quadrant in the list.
+        code=3501+(2 if x>0 else 0)+(1 if y<0 else 0)
+        return pages.index(code) if code in pages else len(pages)
     if len(pages)<=1: return 0
+    if z is not None:
+        suffix=section_page(zone,x/100,y/100,z/100)
+        if suffix is not None and zone*100+suffix in pages:
+            return pages.index(zone*100+suffix)
+    heights=FLOOR_HEIGHTS.get(zone,{})
     candidates=[]
     for floor,code in enumerate(pages):
         if code not in ORIGINS: continue
@@ -70,10 +131,17 @@ def map_floor(zone,x,y):
         # On overlapping levels a nearer page centre can still put the
         # player beyond that page's edge. Prefer a page containing the point.
         outside=not (0<=px<512 and 0<=py<512)
-        candidates.append((outside,math.hypot(px-256,py-256),floor))
-    return min(candidates,default=(True,0,0))[2]
+        vertical=0
+        if z is not None and code%100 in heights:
+            vertical=abs(z/100-heights[code%100])
+        elif z is not None and zone==158:
+            # Pages 4-6 cover the descent shafts up to the 109 m gate.
+            # Below it, their distinct XY centres identify the shaft.
+            vertical=max(0,z/100-109)
+        candidates.append((outside,vertical,math.hypot(px-256,py-256),floor))
+    return min(candidates)[-1] if candidates else 0
 
-def project(zone,x,y):
+def project(zone,x,y,z=None):
     if zone==35:
         # Warp_1F and Warp_3F are both at pixel (256,272). Ebon panels
         # on the fourth page are at (128,240), (384,240) and (256,144).
@@ -83,7 +151,7 @@ def project(zone,x,y):
         left,top,scale=PROJECTION[zone]
     else:
         pages=LAYOUT.get(zone,())
-        code=pages[map_floor(zone,x,y)] if pages else None
+        code=pages[map_floor(zone,x,y,z)] if pages else None
         left,top,scale=page_projection(zone,code) if code in ORIGINS else (256,256,.2)
     return left+x*scale/100,top-y*scale/100
 
@@ -113,6 +181,7 @@ class Navigation:
         self.view=None
         self.history=[]
         self.last_zone=None
+        self.last_floor=None
         self.floor=0
         self.offset=(0,0)
 
@@ -124,7 +193,8 @@ class Navigation:
         self.next=c.clock+.09
         zone=c.travel.zone
         at=pawn.get_actor_location()
-        here=map_floor(zone,at.x,at.y)
+        altitude=getattr(at,'z',None)
+        here=map_floor(zone,at.x,at.y,altitude)
         if self.last_zone!=zone:
             self.offset=(0,0)
             self.page=zone
@@ -133,6 +203,12 @@ class Navigation:
             self.last_zone=zone
             self.history.append('=== Area: '+names[zone]+' ===')
             self.history=self.history[-5:]
+        elif self.page==zone and self.floor==self.last_floor and here!=self.last_floor:
+            # Follow floor changes on the current page only. Browsing a
+            # different floor or a neighbouring area remains under user control.
+            self.floor=here
+            self.offset=(0,0)
+        self.last_floor=here
         if not opened or not self.view:
             self.page=zone
             self.floor=here
@@ -141,7 +217,8 @@ class Navigation:
             self.offset=(0,0)
         self.view=opened
         current=self.page==zone and self.floor==here
-        x,y=project(zone,at.x,at.y)
+        x,y=project(zone,at.x,at.y,altitude)
+        plotted=on_chart(zone,at.y,x,y)
         yaw=u.GameplayStatics.get_player_camera_manager(c.world,0).get_camera_rotation().yaw
         a=math.radians(yaw)
         available=False
@@ -167,18 +244,20 @@ class Navigation:
                         self.page=zones[(zones.index(self.page)+1)%len(zones)] if self.page in zones else zone
                     self.scan=False
                     current=self.page==zone and self.floor==here
-                elif current and has_position(zone,here):
+                elif current and plotted and has_position(zone,here):
                     if menu.index==1: self.scan=not self.scan
                     elif (zone,here) in self.pin: del self.pin[zone,here]
                     else: self.pin[zone,here]=(x,y)
             pages=PAGES.get(self.page,[])
             available=self.page in BUILTIN or self.floor<len(pages)
             positioned=has_position(self.page,self.floor)
-            current=current and positioned
+            off_chart=current and positioned and not plotted
+            current=current and positioned and plotted
             if not available:
                 action='Map unavailable. Select Change Map to browse other areas.'
             elif menu.index==2: action='Change map'
             elif not positioned: action='Route map. Position unavailable.'
+            elif off_chart: action='Current position outside this map.'
             elif not current: action='Return to the current map to use this option.'
             elif menu.index==1: action='Hide scan' if self.scan else 'Show nearby actors'
             else: action='Remove marker' if (zone,here) in self.pin else 'Mark current position'
@@ -194,11 +273,12 @@ class Navigation:
         if opened and (self.page,self.floor) in self.pin: points.append(u.Vector(*self.pin[self.page,self.floor],1))
         if current:
             if not opened or self.scan:
-                for _,ident,_,px,py,_,_ in getattr(c,'radar',[]):
+                for _,ident,_,px,py,pz,_ in getattr(c,'radar',[]):
                     dx,dy=px-at.x,py-at.y
                     if opened:
-                        if map_floor(zone,px,py)!=here: continue
-                        rx,ry=project(zone,px,py)
+                        if map_floor(zone,px,py,pz)!=here: continue
+                        rx,ry=project(zone,px,py,pz)
+                        if not on_chart(zone,py,rx,ry): continue
                     else:
                         if math.hypot(dx,dy)>3000: continue
                         rx,ry=radar_offset(dx,dy,a)
@@ -209,9 +289,9 @@ class Navigation:
         # Radar only needs world-space offsets. A grid reference also needs
         # a positioned page, even when the full map isn't installed locally.
         layout=LAYOUT.get(zone,())
-        if zone in PROJECTION or (here<len(layout) and layout[here] in ORIGINS):
+        if plotted and (zone in PROJECTION or (here<len(layout) and layout[here] in ORIGINS)):
             clock+=f' ({grid(x,y)})'
-        if not opened and (menu.tab in ('Target','Inventory','Zones') or getattr(menu,'actions_list',None)
+        if not opened and (menu.tab in ('Target','Inventory','Storage','Zones') or getattr(menu,'actions_list',None)
                            or not menu.settings['Compass']): clock=''
         if opened: clock='('+grid(x,y)+')' if current else ''
         zoom=0.

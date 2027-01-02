@@ -194,6 +194,7 @@ class City:
                 elif self.combat and self.clock-self.battle_seen>.5:
                     # Tolerate the server truncating a file during a frame.
                     self.combat=None
+                    u.RillLogin.field_effect('',0.,u.Vector(0,0,0),False)
                     u.RillLogin.message_line(2,'')
             menu_open=self.menu.tick(self)
             self.wardrobe.update(self.world,self.menu.player,self.menu.peer.folder)

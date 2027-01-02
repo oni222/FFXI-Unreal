@@ -23,6 +23,10 @@ try {
     if($LASTEXITCODE){throw 'Map extraction failed'}
     & $python Tools/ability_help.py $archivePath
     if($LASTEXITCODE){throw 'Action help extraction failed'}
+    & $python Tools/export_item_help.py $archivePath
+    if($LASTEXITCODE){throw 'Item help extraction failed'}
+    & $python Tools/export_icons.py $archivePath --extra
+    if($LASTEXITCODE){throw 'Item icon extraction failed'}
     $reference=@()
     if($AbilityReference){$reference=@('--reference',$AbilityReference)}
     if(Test-Path -LiteralPath "$env:LOCALAPPDATA\RillASB\server\scripts\enum\effect.lua") {

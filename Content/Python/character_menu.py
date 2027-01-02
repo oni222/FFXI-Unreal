@@ -5,6 +5,7 @@ from pathlib import Path
 from character_state import LocalPlayer, ATTRIBUTES, SLOTS, JOBS
 from menu_input import page_cursor, clicked_row
 from client_commands import field_requirement
+from item_help import details, flags, is_gear, short_name
 
 SIZE=10
 GRID=[0,1,2,3,4,9,11,12,5,6,13,14,15,10,7,8]
@@ -97,7 +98,7 @@ class Menu:
         self.index=self.poll=self.pending=self.until=0
         self.held=set()
         self.keys={}
-        for k in ('Home','End','PageUp','PageDown','NumPadTwo','NumPadFour','NumPadSix','NumPadEight','F6','F7','F8','F9','V','N','M','I','K','P','Q','Up','Down','Left','Right','Enter'):
+        for k in ('Home','End','PageUp','PageDown','Delete','RightMouseButton','NumPadTwo','NumPadFour','NumPadSix','NumPadEight','F6','F7','F8','F9','V','N','M','I','K','P','Q','Up','Down','Left','Right','Enter'):
             key=u.Key()
             key.import_text(k)
             self.keys[k]=key
@@ -122,16 +123,16 @@ class Menu:
     def entries_for_bag(self,p,name):
         self.order=[k for k in self.order if k in p.inventory]
         self.order.extend(k for k in p.inventory if k not in self.order)
-        return [(it.slot,name(str(it.id))+(f'  {it.count}' if it.count>1 else '')) for it in (p.inventory[k] for k in self.order)]
+        return [(it.slot,short_name(it.id,name)+(f'  {it.count}' if it.count>1 else '')) for it in (p.inventory[k] for k in self.order)]
 
     def entries(self,p,name):
         if self.tab=='Inventory':
             return self.entries_for_bag(p,name)
         if self.detail is not None:
             return [(0,'Remove current item')] * int(self.detail in p.equipment) + [
-                (it.slot,name(str(it.id))) for it in p.inventory.values()
+                (it.slot,short_name(it.id,name)) for it in p.inventory.values()
                 if self.detail in it.destinations() and p.worn(it) is None]
-        return [(i,slot+'     '+(name(str(p.equipment[i][2])) if i in p.equipment else '-'))
+        return [(i,slot+'     '+(short_name(p.equipment[i][2],name) if i in p.equipment else '-'))
                 for i,slot in enumerate(SLOTS)]
 
     def describe(self,p,key,name):
@@ -139,20 +140,26 @@ class Menu:
         if key is None: return ['No items available',*summary],''
         if self.tab=='Equipment' and self.detail is None:
             gear=p.equipment.get(key)
+            if gear:
+                info=details(gear[2],p.inventory.get(gear[1]) if gear[0]==0 else None)
+                if info: return info,'Choose equipment'
             stats=self.source.properties(gear[2]) if gear else []
             return [SLOTS[key],name(str(gear[2])) if gear else 'Empty',*stats,*summary],'Choose equipment'
         if not key:
-            return [SLOTS[self.detail],name(str(p.equipment[self.detail][2]))],'Remove'
+            return [SLOTS[self.detail],short_name(p.equipment[self.detail][2],name)],'Remove'
         it=p.inventory[key]
-        info=[name(str(it.id)),f'Inventory slot {key}     Stack {it.count} / {it.stack}']
-        info.extend(self.source.properties(it.id))
-        if not it.mask: return info+summary,''
-        info.append(f'Level {it.level}     '+', '.join(SLOTS[i] for i in it.destinations()))
-        jobs=[JOBS[i] for i in range(1,len(JOBS)) if it.jobs & (1<<(i-1))]
-        info.append('All jobs' if len(jobs)==len(JOBS)-1 else '  '.join(jobs))
+        info=details(it.id,it)
+        if not info:
+            info=[short_name(it.id,name),f'Inventory slot {key}     Stack {it.count} / {it.stack}']
+            info.extend(self.source.properties(it.id))
+            if not it.mask: return info+summary,''
+            info.append(f'Level {it.level}     '+', '.join(SLOTS[i] for i in it.destinations()))
+            jobs=[JOBS[i] for i in range(1,len(JOBS)) if it.jobs & (1<<(i-1))]
+            info.append('All jobs' if len(jobs)==len(JOBS)-1 else '  '.join(jobs))
+        if not it.mask: return info,''
         worn=p.worn(it)
         if worn is not None: return info+['Equipped   '+SLOTS[worn]],'Remove'
-        if p.level<it.level or JOBS[p.job] not in jobs: return info+['Job or level requirement not met'],''
+        if p.level<it.level or not it.jobs & (1<<(p.job-1)): return info+['Job or level requirement not met'],''
         return info,'Equip'
 
     def actions(self,c,pc,key,p):
@@ -194,7 +201,7 @@ class Menu:
         if key=='Enter' and not blocked and not (enemy and not target):
             self.phase=('mb' if self.index==1 else 'mw') if op==10 else 'sh' if op==11 else None
             target_id=9999 if target==9999 else (target or 0)&4095
-            self.effect_target=target_id if op==10 else 0
+            self.effect_target=target_id if op in (9,10,12) else 0
             choice=ident if op==11 else ident*10000+target_id
             c.talk.seq+=1
             self.pending=c.talk.seq
@@ -477,6 +484,8 @@ class Menu:
                 self.say_until=now+5
                 if self.phase and c.combat and self.notice.startswith(('Casting started','Synthesis resolved')):
                     c.combat.play_field('sf' if 'Crystal lost' in self.notice else self.phase,c.clock,self.effect_target)
+                elif c.combat and self.notice in ('Weapon skill started','Ability started'):
+                    c.combat.play_burst(c,self.notice=='Weapon skill started',self.effect_target)
                 self.phase=None
                 self.effect_target=0
                 self.pending=0
@@ -497,6 +506,7 @@ class Menu:
         if self.tab:
             click=list(u.RillLogin.consume())
             if click: key=click[0]
+            if key=='RightMouseButton' and self.tab in ('Inventory','Storage','View House'): key='Q'
         if self.tab=='Set Price':
             from client_market import price
             return price(self,c,pc,p,click)
@@ -579,10 +589,22 @@ class Menu:
             self.switch(tab,pc)
             key=''
         if not self.tab: return False
+        if self.tab=='Inventory' and key in ('Recycle','Delete') and not self.confirm and self.moving is None:
+            from client_storage import Storage
+            self.storage=Storage(None,'Recycle Bin')
+            self.storage.order[1]=list(self.order)
+            self.storage.cursor[1]=self.index
+            self.switch('Storage',pc)
+            key=''
         if self.tab=='Storage':
             if p and self.storage.tick(c,self,p,key): return True
-            self.switch('View House',pc)
-            self.index=self.storage.index
+            if self.storage.index is None:
+                self.switch('Inventory',pc)
+                self.index=self.storage.cursor[1]
+                self.order=self.storage.order[1]
+            else:
+                self.switch('View House',pc)
+                self.index=self.storage.index
             key=''
         if self.tab=='Zones':
             from city_travel import names
@@ -776,7 +798,10 @@ class Menu:
         elif self.until>now: helptext=self.notice
         title=sidebar(p,False) if self.tab=='Equipment' else f'{len(p.inventory)}/{p.capacity}'
         quantities=[str(p.inventory[k].count) if k and p.inventory[k].count>1 else '' for k,_ in shown]
-        view=(title,'Equipment' if self.tab=='Equipment' else 'Items',[name(str(p.inventory[k].id)) if self.tab=='Inventory' else text for k,text in shown],
+        if self.tab=='Inventory':
+            ident=ids[self.index-start] if ids else 0
+            worn=[len(entries),start,flags(ident) | (0x800 if is_gear(ident) else 0)]
+        view=(title,'Equipment' if self.tab=='Equipment' else 'Items',[short_name(p.inventory[k].id,name) if self.tab=='Inventory' else text for k,text in shown],
               -1 if grid else self.index-start,info,footer,action if not self.pending else '',helptext,ids,worn,
               [SLOTS[i][:4] for i in GRID] if self.tab=='Equipment' else quantities,focus)
         if self.view!=view:

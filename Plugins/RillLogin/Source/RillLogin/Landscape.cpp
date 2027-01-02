@@ -26,6 +26,9 @@ struct FZoneSection
 // cutout material for foliage, crests, smoke and sky layers in the same OBJ.
 bool UsesShadingAlpha(int32 Zone, const FString& Key)
 {
+    // Ronfaure's stone/grass atlas also appears in the eastern forest,
+    // past zones and the plateau. Its trailing spaces vary by export.
+    if (Key.StartsWith(TEXT("model   ron_wf"))) return true;
     switch (Zone)
     {
     case 131: case 183: case 287:

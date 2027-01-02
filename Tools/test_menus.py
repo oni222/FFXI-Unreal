@@ -278,6 +278,58 @@ class MenuTests(unittest.TestCase):
         self.tick('Right')
         self.ui.log.assert_called_with('RillTalk 11 17719296 19 1')
 
+    def open_bin(self,capacity=10):
+        m=self.menu
+        m.player.inventory={1:Item(1,4098,6,12,0,0,0)}
+        m.switch('Inventory',self.pc)
+        self.tick()
+        self.tick('Delete')
+        self.assertEqual(m.tab,'Storage')
+        self.assertEqual(m.storage.loc,17)
+        m.storage.contents=(capacity,[])
+        self.assertIsNone(m.storage.intent)
+        return m
+
+    def test_recycle_warning_cancel_changed_stack_and_confirm(self):
+        m=self.open_bin()
+        self.tick('Enter')
+        self.assertIn('vanish',m.view[7])
+        self.tick('RightMouseButton')
+        self.assertIsNone(m.storage.intent)
+        self.tick('Enter')
+        m.player.inventory[1]=Item(1,4098,2,12,0,0,0)
+        self.tick('Apply')
+        self.assertFalse(m.pending)
+        self.assertIsNone(m.storage.intent)
+        self.tick('bag10')
+        self.assertIn('2 x',m.view[7])
+        self.tick('Apply')
+        self.ui.log.assert_called_with('RillTalk 11 17719296 20 40980201')
+
+    def test_unavailable_and_full_bin_cannot_discard(self):
+        m=self.open_bin(0)
+        self.tick('Enter')
+        self.assertIsNone(m.storage.intent)
+        m.storage.contents=(1,[(1,688,1)])
+        self.tick('Apply')
+        self.assertIn('full',m.view[7])
+        self.assertIsNone(m.storage.intent)
+        self.assertFalse(m.pending)
+        self.tick('Q')
+        self.assertEqual(m.tab,'Inventory')
+
+    def test_scrollbar_targets_the_clicked_bag_and_stops_at_short_page(self):
+        m=self.open_bin()
+        m.storage.contents=(30,[(i,688,1) for i in range(1,24)])
+        self.tick('bagUp0')
+        self.assertEqual((m.storage.side,m.storage.cursor[0]),(0,20))
+        self.assertEqual(m.view[9][:4],[23,20,1,0])
+        self.tick('bagDown0')
+        self.assertEqual(m.storage.cursor[0],0)
+        self.tick('bagDown1')
+        self.assertEqual(m.storage.side,1)
+        self.assertFalse(m.pending)
+
     def test_storage_empty_row_does_not_wrap_to_other_item(self):
         from client_storage import Storage
         m=self.menu

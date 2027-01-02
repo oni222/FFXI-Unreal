@@ -10,11 +10,21 @@ class RouteTest:
                    (230,17719328),(230,100),(100,'enemies'),(100,17187490),(100,230),(230,17719328),(230,0)]
         self.step=0
         self.talk_attempts=0
+        if 'RillBurstTest' in u.SystemLibrary.get_command_line():
+            self.plan=[(230,100),(100,'burst'),(100,0)]
+            self.used=set()
+            self.subject=None
+            self.burst_shots=[]
         if 'RillFightTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,100),(100,'fight'),(100,230),(230,0)]
             if 'RillArmedTest' in u.SystemLibrary.get_command_line(): self.plan.insert(0,(230,'gear'))
         if 'RillGearTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,'gear'),(230,100),(100,230),(230,'verify'),(230,0)]
+        if 'RillBagTest' in u.SystemLibrary.get_command_line():
+            self.plan=[(230,'bags'),(230,0)]
+            self.bag_steps=['I','items','PageDown','page','Home','Delete','Enter','warning','Q','Enter','Enter',
+                            'Left','bin','Enter','Enter','Right','recovered','Q','M','M','Right','Down','Down',
+                            'Down','Enter',*(['Down']*9),'house','Enter','wardrobe','M']
         if 'RillFieldTest' in u.SystemLibrary.get_command_line():
             self.plan=[(230,100),(100,'field'),(100,230),(230,0)]
             self.field_steps=['N','shot','NumPadEight','shot','Home','Q','M','Down','Down','Enter','Enter','Enter','Enter','M','shot','shot','shot','shot','shot','shot',
@@ -288,6 +298,34 @@ class RouteTest:
                 u.SystemLibrary.execute_console_command(c.world,'Input.+key '+cmd)
             self.ready=now+.55
             return
+        if target=='bags':
+            m=c.menu
+            if not m.player or m.pending: return
+            if not self.bag_steps:
+                self.plan.pop(0)
+                return
+            step=self.bag_steps[0]
+            checks={'items':lambda: m.tab=='Inventory' and m.view[0]=='35/60' and m.view[8][0]==4098,
+                    'page':lambda: m.tab=='Inventory' and m.index==10,
+                    'warning':lambda: m.tab=='Storage' and m.storage.intent and 'vanish' in m.view[7],
+                    'bin':lambda: m.tab=='Storage' and m.view[8][0]==4098 and len(m.player.inventory)==34,
+                    'recovered':lambda: m.tab=='Storage' and len(m.player.inventory)==35 and not m.view[8][0],
+                    'house':lambda: m.tab=='View House' and m.index==9,
+                    'wardrobe':lambda: m.tab=='Storage' and m.view[8][0]==17858 and m.view[5].startswith('43/43')}
+            if step in checks:
+                if not m.view or not checks[step]():
+                    if now<self.ready+4: return
+                    u.log_error(f'Bag check failed at {step}, tab {m.tab} view {m.view!r}')
+                    u.SystemLibrary.execute_console_command(c.world,'quit')
+                    return
+                u.log('RouteTest bag '+step)
+                u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+            else:
+                self.key=step
+                u.SystemLibrary.execute_console_command(c.world,'Input.+key '+step)
+            self.bag_steps.pop(0)
+            self.ready=now+.45
+            return
         if target in ('gear','verify'):
             menu=c.menu
             p=menu.player
@@ -371,6 +409,79 @@ class RouteTest:
                     self.ready=float('inf')
                     u.SystemLibrary.execute_console_command(c.world,'quit')
             else: press(step)
+            return
+        if target=='burst':
+            from client_commands import run
+            b,m=c.combat,c.menu
+            if not b or not b.last or not m.player or m.pending or b.request: return
+            if m.player.vitals[0]<=0: raise RuntimeError('KO during effect test')
+            pc=u.GameplayStatics.get_player_controller(c.world,0)
+            tp=m.player.vitals[4]
+            if self.step==0:
+                if not m.snapshot or 1 not in (m.player.weapon_skills or set()): return
+                # Stand over the same G-6 rock seams on every run. The old
+                # cutout material exposed the sky under the ground here.
+                pawn.set_actor_location_and_rotation(u.Vector(-26930,28000,5100),u.Rotator(yaw=0),False,True)
+                pc.set_control_rotation(u.Rotator(yaw=34,pitch=-14))
+                self.step=1
+                self.ready=now+8
+                return
+            if self.step==1:
+                u.log('RouteTest West ground G-6 '+str(pawn.get_actor_location()))
+                u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                self.step=7
+                self.ready=now+.55
+                return
+            if self.step==7:
+                run(m,c,m.player,'/ja "Mighty Strikes" <me>')
+                self.step=3
+                return
+            if self.step in (3,5):
+                name='JobAbility' if self.step==3 else 'WeaponSkill'
+                if not self.burst_shots:
+                    if b.burst!=name:
+                        if self.step==5:
+                            self.step=4
+                            self.ready=now+.6
+                            return
+                        raise RuntimeError('Ability failed '+m.notice)
+                    self.burst_shots=[.12,.30,.42,.55,.71]
+                    self.start_time=c.clock
+                if c.clock-self.start_time<(b.burst_end-self.start_time)*self.burst_shots[0]: return
+                u.log(f'RouteTest {name} {self.burst_shots.pop(0)} TP={tp} motion={b.mode}')
+                u.SystemLibrary.execute_console_command(c.world,'Shot showui')
+                if not self.burst_shots:
+                    self.step+=1
+                    self.ready=now+.55
+                return
+            if self.step==6:
+                if tp>=self.initial_tp: return
+                u.log(f'RouteTest Combo TP {self.initial_tp} -> {tp}')
+                self.plan.pop(0)
+                self.step=0
+                return
+            if b.active:
+                if tp>=1000:
+                    self.initial_tp=tp
+                    run(m,c,m.player,'/ws Combo <t>')
+                    self.step=5
+                return
+            if not self.subject or self.subject not in c.enemies or not c.enemies[self.subject][4]:
+                choices=[k for k,v in c.enemies.items() if v[0]=='Wild_Rabbit' and v[4]==100 and k not in self.used]
+                if not choices: return
+                self.subject=min(choices)
+                self.used.add(self.subject)
+                x,y,h=c.enemies[self.subject][1]
+                pawn.set_actor_location_and_rotation(u.Vector(x-130,y,h+110),u.Rotator(yaw=0),False,True)
+                pc.set_control_rotation(u.Rotator(yaw=34,pitch=-14))
+                self.ready=now+1.3
+                return
+            if self.subject in c.assigned.values():
+                b.target=self.subject
+                b.menu_action=('Attack',self.subject)
+                u.log(f'RouteTest engage {self.subject} TP={tp}')
+            self.subject=None
+            self.ready=now+1.
             return
         if target=='fight':
             if not c.combat or not c.combat.last: return

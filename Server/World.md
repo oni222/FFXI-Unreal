@@ -21,6 +21,14 @@ Press N to open the map. Change Map cycles through floors and available neighbou
 
 Standalone games use Ultra by default. The project sets all eleven scalability groups to level 4, 100 percent screen resolution and a 1024 MiB ray tracing geometry pool. This preset is independent of whether ray tracing is supported on the GPU. Set RILL_PRESET to engine before launching to leave these overrides off. Editor sessions and import commandlets keep their own settings.
 
+### Inventory and storage
+
+Press I to inspect your inventory. Page Up and Page Down turn pages. The top and bottom halves of a scrollbar also turn pages. Choose Auto to sort by ID or Manual to pick a destination for a selected row. These orders are local to the current menu session. In View House, select a container and use Left or Right to switch panes. Select a row again or press Enter to review a move. Confirm moves with Enter. Q or right-click cancels. Some house containers are read-only in the field.
+
+Delete in Inventory opens the Recycle Bin. It does not move an item by itself. Depositing a stack requires a separate confirmation. **Retrieve any items you want to keep before the character reloads.** The server clears the bin when it loads the character. A full bin rejects deposits. A server built before the bin update needs the map rebuild below.
+
+Run Prepare-World.ps1 with -SkipTerrain to regenerate the English item text, supplementary icon sheets and Rare/Ex badges from your local DAT archive. The client uses the server names and attributes when text is unavailable. A guest needs to run the same preparation locally.
+
 ## Repeat the checks
 
 Close any local clients before using the disposable account tests. The full tour takes considerably longer than a short list of destinations.
@@ -36,11 +44,20 @@ The logs go to Saved/LiveLogs. A full audit creates Saved/LiveZones.json. Subset
     . .\Engine.ps1
     & $python Tools/check_live.py first.log retry.log --require-walk
     & $python Tools/check_population.py
+    & $python Tools/check_map_gates.py
+    & $python Server/check.py --recycle
+    & $python Server/check.py $editor $project --travel --bags --reference
     & $python Server/check.py $editor $project --travel --field --kit
+    & $python Server/check.py $editor $project --travel --burst
     & $python Server/check.py $editor $project --travel --home
+    & $python Server/test_tax.py
 
 The population audit compares saved server frames to local Unreal mesh and idle packages. Visible markers, portals, missing effects, alternate forms and unimported character looks can lack meshes. The field test checks the Cure and synthesis sequence in West Ronfaure, including the server-side crystal debit. The remaining action art and effects still need individual verification.
 
+
+The map check compares gate coordinates against the projection and page bounds. It cannot validate every landmark. The bag test uses a disposable character with 35 of 60 inventory slots and 43 of 43 Wardrobe 3 slots filled. It records seven 2560 by 1440 captures and verifies recovery of a stack of six Wind Crystals. The burst test exercises Mighty Strikes and builds TP for Combo in West Ronfaure. Weapon effects use a weapon-family attack clip with a custom trail. Save the field and burst test logs to run Tools/check_field.py and Tools/check_burst.py against their captures.
+
+The Windows Bazaar test creates temporary MariaDB and map services on loopback. It checks a 12.5% rate with two live local sessions, including rounding, insufficient funds, stale prices and remaining quantities. It leaves your normal zone tax settings alone. It does not test a second computer.
 
 The Home check uses a low-health character to test KO recovery, rejection of a different transfer and subsequent travel. The local map service uses a ten-second watchdog for world updates while Unreal is loading terrain. Login, search and world services retain their two-second timeout.
 

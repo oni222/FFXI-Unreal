@@ -10,6 +10,7 @@
 #include "Engine/Engine.h"
 #include "Engine/Texture2D.h"
 #include "ImageUtils.h"
+#include "Algo/Find.h"
 #include "Widgets/Images/SImage.h"
 #include "Brushes/SlateNoResource.h"
 #include "Engine/GameViewportClient.h"
@@ -35,9 +36,9 @@ namespace RillUI
     static TSharedPtr<SCheckBox> Materials, WhiteMage, CraftKit;
     static TArray<FString> Pending;
     static const FLinearColor Gold(.97f,.72f,.35f), Pale(.77f,.87f,.93f);
-    static FSlateBrush Art(const TCHAR* Name,int W,int H,float Margin=0)
+    static FSlateBrush Art(const TCHAR* Name,int W,int H,float Margin=0,bool Local=false)
     {
-        FString Path=FPaths::ProjectPluginsDir()/TEXT("RillLogin/Resources")/(FString(Name)+TEXT(".png"));
+        FString Path=(Local?FPaths::ProjectSavedDir():FPaths::ProjectPluginsDir()/TEXT("RillLogin/Resources"))/(FString(Name)+TEXT(".png"));
         UTexture2D* Tex=FImageUtils::ImportFileAsTexture2D(Path);
         FSlateBrush B;
         if (!Tex) return *FCoreStyle::Get().GetBrush("WhiteBrush");
@@ -57,17 +58,47 @@ namespace RillUI
         }();
         return &B;
     }
+    // The DAT's scanlines cover a translucent pane that darkens towards
+    // the bottom. The two highlights fade before reaching either corner.
+    class SClientPane final : public SLeafWidget
+    {
+    public:
+        SLATE_BEGIN_ARGS(SClientPane) {} SLATE_END_ARGS()
+        bool LogPane=false;
+        void Construct(const FArguments&,bool InLog){LogPane=InLog;SetVisibility(EVisibility::HitTestInvisible);}
+        virtual FVector2D ComputeDesiredSize(float) const override {return FVector2D::ZeroVector;}
+        virtual int32 OnPaint(const FPaintArgs&,const FGeometry& Geo,const FSlateRect&,
+                              FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle&,bool) const override
+        {
+            const FVector2f Size(Geo.GetLocalSize());
+            if(Size.X<1 || Size.Y<1) return Layer;
+            TArray<FSlateGradientStop> Stops;
+            Stops.Emplace(FVector2f::ZeroVector,FLinearColor(.007f,.004f,.017f,LogPane?.03f:.15f));
+            Stops.Emplace(FVector2f(0,Size.Y),FLinearColor(.009f,.002f,.055f,.94f));
+            FSlateDrawElement::MakeGradient(Out,Layer,Geo.ToPaintGeometry(),MoveTemp(Stops),Orient_Horizontal);
+            FSlateDrawElement::MakeBox(Out,Layer+1,Geo.ToPaintGeometry(),Paper(),ESlateDrawEffect::None,
+                FLinearColor(.42f,.39f,.78f,LogPane?.43f:.57f));
+            const float Fade=FMath::Min(Size.X*.18f,32.f);
+            for(int I=0;I<2;++I)
+            {
+                const FLinearColor Color=I?FLinearColor(.58f,.49f,.95f,.84f):FLinearColor(1,.95f,.87f,.87f);
+                const auto Clear=Color.CopyWithNewOpacity(0);
+                TArray<FSlateGradientStop> Edge;
+                Edge.Emplace(FVector2f(0,0),Clear);
+                Edge.Emplace(FVector2f(Fade,0),Color);
+                Edge.Emplace(FVector2f(Size.X-Fade,0),Color);
+                Edge.Emplace(FVector2f(Size.X,0),Clear);
+                auto Strip=Geo.ToPaintGeometry(FVector2f(Size.X,1.6f),FSlateLayoutTransform(FVector2f(0,I?Size.Y-2.2f:.6f)));
+                FSlateDrawElement::MakeGradient(Out,Layer+2,Strip,MoveTemp(Edge),Orient_Vertical);
+            }
+            return Layer+2;
+        }
+    };
     static TSharedRef<SWidget> Window(TSharedRef<SWidget> Contents,FMargin Padding,bool IsLog=false)
     {
         auto Frame=SNew(SOverlay);
-        Frame->AddSlot()[SNew(SBorder).BorderImage(Paper()).BorderBackgroundColor(IsLog?FLinearColor(.29f,.25f,.57f,.58f):FLinearColor(.34f,.31f,.68f,.80f)).Padding(Padding)[Contents]];
-        for(int I=0;I<2;++I)
-        {
-            Frame->AddSlot().VAlign(I?VAlign_Bottom:VAlign_Top).Padding(3,0)
-                [SNew(SBox).HeightOverride(1.6f).Visibility(EVisibility::HitTestInvisible)
-                    [SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush"))
-                     .ColorAndOpacity(I?FLinearColor(.53,.46,.88,.85):FLinearColor(1,.95,.87,.82))]];
-        }
+        Frame->AddSlot()[SNew(SClientPane,IsLog)];
+        Frame->AddSlot().Padding(Padding)[Contents];
         return Frame;
     }
     static const FButtonStyle* Controls(bool Row=false,bool Selected=false)
@@ -393,7 +424,7 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values, const 
         +SHorizontalBox::Slot().FillWidth(.376f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(108)[Label(TEXT("Window 1-Say"),9,Pale,true)]],FMargin(8,0),true)]
         +SHorizontalBox::Slot().FillWidth(.624f)[Window(SNew(SBox).HAlign(HAlign_Right)[SNew(SBox).WidthOverride(90)[Label(TEXT("Window 2"),9,Pale,true)]],FMargin(8,0),true)];
     auto Bottom=SNew(SOverlay);
-    Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(16,0,170,16)[SNew(SBox).HeightOverride(133)[Log]];
+    Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(16,0,187,16)[SNew(SBox).HeightOverride(133)[Log]];
     auto Solo=SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom)
         .Padding(FMargin(16))[SNew(SBox).WidthOverride(112)
         [Window(Bars,FMargin(5,1))]];
@@ -407,7 +438,7 @@ void URillLogin::Vitals(const FString& Name, const TArray<int32>& Values, const 
     auto Row=SNew(SHorizontalBox)
         +SHorizontalBox::Slot().FillWidth(.376f)[History]
         +SHorizontalBox::Slot().FillWidth(.624f)[SNullWidget::NullWidget];
-    Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(21,0,170,19)[Row];
+    Bottom->AddSlot().VAlign(VAlign_Bottom).Padding(21,0,187,19)[Row];
     Hud=Bottom;
     Hud->SetVisibility(EVisibility::HitTestInvisible);
     View->AddViewportWidgetContent(Hud.ToSharedRef(),180);
@@ -446,10 +477,25 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                 Tiles.Add(Id,Tile);
                 return SNew(SBox).WidthOverride(Size).HeightOverride(Size)[SNew(SImage).Image(Tiles[Id].Get())];
             }
-            int Base=Id>=16384?16384:Id>=10240?10240:Id>=4096?4096:0;
-            int Height=Base==16384?6656:Base==10240?6144:4096;
-            if (Id<=0 || Id>=Base+Height) return SNew(SBox).WidthOverride(Size).HeightOverride(Size);
-            if (!Sheets.Contains(Base)) Sheets.Add(Base,Art(*FString::Printf(TEXT("Icons%d"),Base),1024,Height));
+            // Tables are indexed by item ID. Each sheet has 32 square tiles
+            // per row, so its pixel height also equals its item capacity.
+            struct FItemSheet { int Base,Height; bool Local; };
+            static constexpr FItemSheet Ranges[]={
+                {0,4096,false},{4096,4096,false},{8192,512,true},{8704,1536,true},
+                {10240,6144,false},{16384,6656,false},{23040,5632,true},{29696,1024,true}
+            };
+            const auto* Range=Algo::FindByPredicate(Ranges,[Id](const FItemSheet& R){
+                return Id>0 && Id>=R.Base && Id<R.Base+R.Height;
+            });
+            if(!Range) return SNew(SBox).WidthOverride(Size).HeightOverride(Size);
+            const int Base=Range->Base,Height=Range->Height;
+            if (!Sheets.Contains(Base))
+            {
+                const FString Name=FString::Printf(TEXT("Icons%d"),Base);
+                if(Range->Local && !FPaths::FileExists(FPaths::ProjectSavedDir()/(Name+TEXT(".png"))))
+                    return SNew(SBox).WidthOverride(Size).HeightOverride(Size);
+                Sheets.Add(Base,Art(*Name,1024,Height,0,Range->Local));
+            }
             auto Tile=MakeShared<FSlateBrush>(Sheets[Base]);
             int N=Id-Base;
             FVector2f UV((N%32)/32.f,(N/32)*32.f/Height);
@@ -459,7 +505,7 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         return SNew(SBox).WidthOverride(Size).HeightOverride(Size)[SNew(SImage).Image(Tiles[Id].Get())];
     };
     static FSlateBrush Cursor=[](){
-        auto B=Art(TEXT("anc"),15,19);
+        auto B=Art(TEXT("anc"),17,20);
         B.SetUVRegion(FBox2f(FVector2f(.21f,0),FVector2f(.5f,.32f)));
         return B;
     }();
@@ -479,18 +525,28 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
     const bool Commands=Heading==TEXT("Linkshell") || Heading==TEXT("Bazaar") || Heading==TEXT("Party") || Heading==TEXT("Help Desk") || Heading==TEXT("Zones") || Heading==TEXT("Search") || Heading==TEXT("Macros") || Heading==TEXT("Trade") || Heading==TEXT("Synthesis") || Target || Heading==TEXT("Magic") || Heading==TEXT("Config") || Heading==TEXT("Commands") || Heading==TEXT("Status") || Heading==TEXT("Quests") || Heading==TEXT("Key Items") || Heading==TEXT("Abilities") || Heading==TEXT("Map") || Heading==TEXT("Missions") || Heading==TEXT("View House");
     const bool Gear=Heading==TEXT("Equipment"), Items=Heading==TEXT("Items");
     Screen->AddSlot().VAlign(VAlign_Top).Padding(130,16,130,0)
-        [SNew(SBox).HeightOverride(31)[Window(Label(Help,12,FLinearColor::White),FMargin(6,7))]];
-    Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,11,175,0)
+        [SNew(SBox).HeightOverride(31)[Window(Label(Help,12,FLinearColor::White),FMargin(6,9,6,5))]];
+    Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,13,175,0)
         [Label(TEXT("Help"),9,Pale,true)];
-    Panel(SNew(SBox).HAlign(HAlign_Center)[Label(Selected<0 && !Gear?TEXT("Offline"):TEXT("LAN"),10,Pale)],16,16,112,true);
-    Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,11,46,0)
+    Panel(SNew(SBox).HAlign(HAlign_Center)[Label(Selected<0 && !Gear && !Storage && !Items?TEXT("Offline"):TEXT("LAN"),10,Pale)],16,16,112,true);
+    Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,13,46,0)
         [Label(TEXT("Network"),9,Pale,true)];
     auto CountedIcon=[&](int Index,int Size)->TSharedRef<SWidget>{
         auto Box=SNew(SOverlay);
+        if(Items || Storage)
+        {
+            static auto Tile=Art(TEXT("itemslot"),32,32,.18f);
+            Box->AddSlot()[SNew(SImage).Image(&Tile).ColorAndOpacity(FLinearColor(1,1,1,.76f))];
+        }
         Box->AddSlot()[Icon(Ids.IsValidIndex(Index)?Ids[Index]:0,Size)];
+        if((Items || Storage) && Index==Selected)
+        {
+            static auto Outline=Art(TEXT("corner"),32,32,.2f);
+            Box->AddSlot().Padding(-1)[SNew(SImage).Image(&Outline).ColorAndOpacity(FLinearColor(1,.5f,.1f))];
+        }
         if((Items || Storage) && Slots.IsValidIndex(Index) && !Slots[Index].IsEmpty())
             Box->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)[Label(Slots[Index],9,FLinearColor::White)];
-        return Box;
+        return SNew(SBox).WidthOverride(Size).HeightOverride(Size)[Box];
     };
     if(Items || Storage)
     {
@@ -500,9 +556,15 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
             FString L,R;
             if(Footer.Split(TEXT("    "),&L,&R)) Count=Focus==0?L:R;
         }
-        Panel(SNew(SHorizontalBox)
-            +SHorizontalBox::Slot().FillWidth(1)[Label(Items || Focus==1?TEXT("Items"):Title,12,Pale)]
-            +SHorizontalBox::Slot().AutoWidth()[Label(Count,10,Pale)],16,16,112);
+        FString Used,Capacity;
+        Count.Split(TEXT("/"),&Used,&Capacity);
+        Screen->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(16,16,0,0)
+            [SNew(SBox).WidthOverride(112).HeightOverride(31)
+                [Window(SNew(SOverlay)
+                    +SOverlay::Slot().VAlign(VAlign_Center).Padding(5,2,0,0)[Label(Items || Focus==1?TEXT("Items"):Title,12,FLinearColor::White)]
+                    +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,3,14,0)[Label(Used,10,Pale)]
+                    +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0,0,11,0)[Label(TEXT("/"),10,Pale)]
+                    +SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0,0,1,4)[Label(Capacity,10,Pale)],FMargin(0))]];
     }
     else if (Heading!=TEXT("Status"))
         Panel(Label(Target?TEXT("Commands"):Heading,12,Pale,true),16,16,112);
@@ -517,7 +579,7 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
             bool Active=i==Selected;
             if(ActionList)
             {
-                Buttons->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(17)
+                Buttons->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(16)
                     [SNew(SHorizontalBox)
                     +SHorizontalBox::Slot().AutoWidth()[Arrow(Active)]
                     +SHorizontalBox::Slot().AutoWidth()[Icon(Ids.IsValidIndex(i)?Ids[i]:0,Ids.IsValidIndex(i)?16:0)]
@@ -526,17 +588,20 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
                         [Label(Rows[i],11,Active?Gold:FLinearColor::White)]]]];
                 continue;
             }
-            Buttons->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(17)
+            Buttons->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(16)
                 [SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().AutoWidth()[Arrow(Active)]
                 +SHorizontalBox::Slot().FillWidth(1)[SNew(SButton).ButtonStyle(Controls()).ContentPadding(FMargin(4,0))
                     .ButtonColorAndOpacity(Active?FLinearColor(.21f,.14f,.09f):FLinearColor(.46f,.53f,1))
                     .OnClicked_Lambda([i](){return Submit(FString::Printf(TEXT("cmd%d"),i));})
-                    [Label(Rows[i],Rows[i].Len()>11?8:10,Active?Gold:FLinearColor::White,true)]]]];
+                    [Label(Rows[i],10,Active?FLinearColor(1,.45f,.09f):FLinearColor::White)]]]];
         }
         if(Heading==TEXT("Bazaar")) Panel(SNew(SBox).MinDesiredHeight(181)[Buttons],16,48,184);
         else if(ActionList) Panel(SNew(SBox).MinDesiredHeight(190)[Buttons],16,151,182,false,true);
         else if(Target) Panel(Buttons,16,151,112,false,true);
+        else if(Heading==TEXT("View House"))
+            Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,48,16,0)
+                [SNew(SBox).WidthOverride(112)[Window(Buttons,FMargin(-1,6,7,4))]];
         else Panel(Buttons,16,48,112,true);
         if(Heading==TEXT("Status") && Info.Num()>8 && Selected>=1 && Selected<=5)
         {
@@ -579,32 +644,110 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
         Grid->AddSlot().AutoHeight().Padding(0,4)[Label(Footer,10,Pale)];
         Panel(SNew(SBox).HeightOverride(181)[Grid],130,48,184);
     }
-    if(Storage && Rows.Num()==20 && Ids.Num()==20)
+    if(Items || Storage)
     {
-        for(int Side=0;Side<2;++Side)
+        // Inventory and storage carry a (total, first visible) pair per
+        // column and the selected item's DAT flags after those pairs.
+        const int Columns=Storage?2:1;
+        for(int Side=0;Side<Columns;++Side)
         {
+            const float X=16+185*Side;
+            const int First=10*Side;
             auto List=SNew(SVerticalBox);
             for(int J=0;J<10;++J)
             {
-                int I=Side*10+J;
+                const int I=First+J;
+                if(!Rows.IsValidIndex(I) || !Ids.IsValidIndex(I) || !Ids[I]) continue;
+                const FString Key=Storage?FString::Printf(TEXT("bag%d%d"),Side,J):FString::FromInt(J);
+                auto Color=Items?FLinearColor(1,1,.5f):Side==Focus?FLinearColor::White:FLinearColor(.43f,.43f,.49f);
                 List->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(18)
                     [SNew(SButton).ButtonStyle(Controls(true,I==Selected)).ContentPadding(0)
-                        .OnClicked_Lambda([Side,J](){return Submit(FString::Printf(TEXT("bag%d%d"),Side,J));})
+                        .OnClicked_Lambda([Key](){return Submit(Key);})
                         [SNew(SHorizontalBox)
-                            +SHorizontalBox::Slot().AutoWidth()[Arrow(I==Selected)]
-                            +SHorizontalBox::Slot().AutoWidth()[CountedIcon(I,16)]
-                            +SHorizontalBox::Slot().FillWidth(1)[Label(Rows[I],11,I==Selected?Gold:Side==Focus?Pale:FLinearColor(.46f,.46f,.54f))]]]];
+                            +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[CountedIcon(I,16)]
+                            +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(2,3,0,0)[Label(Rows[I],12,Color)]]]];
             }
-            Panel(List,16+185*Side,48,184);
+            Screen->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(X,48,0,0)
+                [SNew(SBox).WidthOverride(183).HeightOverride(190)[Window(List,FMargin(3,4,8,6))]];
+            int Total=GearIds.IsValidIndex(2*Side)?GearIds[2*Side]:0;
+            int Offset=GearIds.IsValidIndex(2*Side+1)?GearIds[2*Side+1]:0;
+            if(Total>10)
+            {
+                const float Thumb=1800.f/Total;
+                const float Top=FMath::Min(180.f-Thumb,180.f*Offset/Total);
+                auto Rail=SNew(SOverlay);
+                const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
+                Rail->AddSlot()[SNew(SImage).Image(White).ColorAndOpacity(FLinearColor(.32f,.40f,.76f,.48f))];
+                Rail->AddSlot().VAlign(VAlign_Top).Padding(0,Top,0,0)
+                    [SNew(SBox).HeightOverride(Thumb)[SNew(SImage).Image(White).ColorAndOpacity(FLinearColor(1,.78f,.85f))]];
+                auto Pages=SNew(SVerticalBox);
+                for(int Dir=0;Dir<2;++Dir)
+                {
+                    const FString Key=Storage?(FString(Dir?TEXT("bagDown"):TEXT("bagUp"))+FString::FromInt(Side)):FString(Dir?TEXT("PageDown"):TEXT("PageUp"));
+                    Pages->AddSlot().FillHeight(1)[SNew(SButton).ButtonStyle(Controls(true)).ContentPadding(0)
+                        .OnClicked_Lambda([Key](){return Submit(Key);})];
+                }
+                Rail->AddSlot()[Pages];
+                Screen->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(X+177,52,0,0)
+                    [SNew(SBox).WidthOverride(6).HeightOverride(180)[Rail]];
+            }
+            if(Selected>=First && Selected<First+10)
+                Screen->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(X-13,52+18*(Selected-First),0,0)[Arrow(true)];
         }
-        auto Details=SNew(SHorizontalBox);
-        Details->AddSlot().AutoWidth().VAlign(VAlign_Top).Padding(5,0)[Icon(Ids.IsValidIndex(Selected)?Ids[Selected]:0,32)];
-        Details->AddSlot().FillWidth(1)[Label(FString::Join(Info,TEXT("\n"))+TEXT("\n")+Footer,11,Pale)];
-        Panel(Details,16,241,369);
+        if(!Info.IsEmpty())
+        {
+            int Flags=GearIds.IsValidIndex(2*Columns)?GearIds[2*Columns]:0;
+            auto Detail=SNew(SVerticalBox);
+            for(int I=0;I<Info.Num();++I)
+            {
+                // Preserve the supplied line breaks. Split overlong job lists
+                // at a slash before reaching the right edge of the window.
+                FString Line=Info[I];
+                do
+                {
+                    const int Limit=I==0 && (Flags&0xc000)?32:37;
+                    int End=FMath::Min(Line.Len(),Limit);
+                    if(End<Line.Len())
+                    {
+                        int Break=End;
+                        while(Break>0 && Line[Break-1]!=' ' && Line[Break-1]!='/') --Break;
+                        if(Break>0) End=Break;
+                    }
+                    Detail->AddSlot().AutoHeight()[Label(Line.Left(End),12,I==0 && (Flags&0x800)?FLinearColor(.60f,1,.5f):FLinearColor::White)];
+                    Line=Line.Mid(End).TrimStart();
+                } while(!Line.IsEmpty());
+            }
+            auto Content=SNew(SOverlay);
+            Content->AddSlot()[SNew(SHorizontalBox)
+                +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(2,7,11,0)
+                    [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(.45f,.45f,.45f,.65f)).Padding(0)
+                        [Icon(Ids.IsValidIndex(Selected)?Ids[Selected]:0,32)]]
+                +SHorizontalBox::Slot().FillWidth(1)[Detail]];
+            if((Flags&0xc000) && FPaths::FileExists(FPaths::ProjectSavedDir()/TEXT("ItemBadges.png")))
+            {
+                static const auto Badges=[](){
+                    TArray<FSlateBrush> UVs;
+                    for(int I=0;I<2;++I)
+                    {
+                        auto Badge=I?UVs[0]:Art(TEXT("ItemBadges"),32,32,0,true);
+                        FVector2f Corner=I?FVector2f(0,.5f):FVector2f(.5f,0);
+                        Badge.SetUVRegion(FBox2f(Corner,Corner+FVector2f(.5f,.5f)));
+                        UVs.Add(Badge);
+                    }
+                    return UVs;
+                }();
+                for(int I=0;I<2;++I)
+                    if(Flags & (0x8000>>I))
+                        Content->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,0,!I && (Flags&0x4000)?30:14,0)
+                            [SNew(SBox).WidthOverride(16).HeightOverride(16)[SNew(SImage).Image(&Badges[I])]];
+            }
+            if(Items) Panel(SNew(SBox).MinDesiredHeight(46)[Content],16,152,366,false,true);
+            else Panel(Content,16,240,366);
+        }
     }
     if (!Commands)
     {
-        if(!Storage)
+        if(!Storage && !Items)
         {
         auto List=SNew(SVerticalBox);
         if(Gear) List->AddSlot().AutoHeight()[Label(TEXT("Storage Options"),11,Pale,true)];
@@ -628,26 +771,40 @@ void URillLogin::CharacterPanel(const FString& Title, const FString& Heading, co
             +SHorizontalBox::Slot().FillWidth(1)[Detail],Gear?130:16,Gear?243:155,370,false,Items);
         }
         auto Options=SNew(SVerticalBox);
-        Options->AddSlot().AutoHeight()[Label(TEXT("Options"),10,Pale)];
-        auto Option=[](FString Caption,FString Key){
-            return SNew(SBox).HeightOverride(17)[SNew(SButton).ButtonStyle(Controls())
-                .ButtonColorAndOpacity(FLinearColor(.46f,.53f,1)).ContentPadding(FMargin(6,0))
-                .OnClicked_Lambda([Key](){return Submit(Key);})[Label(Caption,10,Pale)]];
+        auto AddOption=[&](FString Caption,FString Key){
+            Options->AddSlot().AutoHeight().Padding(Items || Storage?10:0,0,0,0)
+                [SNew(SBox).HeightOverride(16)[SNew(SButton).ButtonStyle(Controls())
+                    .ButtonColorAndOpacity(FLinearColor(.46f,.53f,1)).ContentPadding(FMargin(6,0))
+                    .OnClicked_Lambda([Key](){return Submit(Key);})[Label(Caption,10,FLinearColor::White)]]];
         };
-        if((Items || Storage) && Action!=TEXT("Confirm") && Action!=TEXT("Move"))
+        if(Items || Storage)
         {
-            Options->AddSlot().AutoHeight()[Label(TEXT("+ :Sort"),10,Pale)];
-            Options->AddSlot().AutoHeight()[Option(TEXT("Auto"),TEXT("Auto"))];
-            Options->AddSlot().AutoHeight()[Option(TEXT("Manual"),TEXT("Manual"))];
+            if(Action!=TEXT("Confirm") && Action!=TEXT("Move"))
+            {
+                Options->AddSlot().AutoHeight()[Label(TEXT("+ :Sort"),10,Pale)];
+                AddOption(TEXT("Auto"),TEXT("Auto"));
+                AddOption(TEXT("Manual"),TEXT("Manual"));
+                if(Items) AddOption(TEXT("Recycle Bin"),TEXT("Recycle"));
+                if(Storage) AddOption(TEXT("Switch"),TEXT("Switch"));
+            }
+            if(!Action.IsEmpty() && Action!=TEXT("Store") && Action!=TEXT("Retrieve")) AddOption(Action,TEXT("Apply"));
+            Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,48,16,0)
+                [SNew(SBox).WidthOverride(112)[Window(Options,FMargin(6,9,7,7))]];
+            Screen->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,44,49,0)
+                [Label(TEXT("Options"),9,Pale,true)];
         }
-        if(!Action.IsEmpty()) Options->AddSlot().AutoHeight()[Option(Action,TEXT("Apply"))];
-        if(Storage) Options->AddSlot().AutoHeight()[Option(TEXT("Switch"),TEXT("Switch"))];
-        if(Items || Focus<0){
-            Options->AddSlot().AutoHeight()[Option(TEXT("Previous"),TEXT("Prev"))];
-            Options->AddSlot().AutoHeight()[Option(TEXT("Next"),TEXT("Next"))];
+        else
+        {
+            Options->AddSlot().AutoHeight()[Label(TEXT("Options"),10,Pale)];
+            if(!Action.IsEmpty()) AddOption(Action,TEXT("Apply"));
+            if(Focus<0)
+            {
+                AddOption(TEXT("Previous"),TEXT("Prev"));
+                AddOption(TEXT("Next"),TEXT("Next"));
+            }
+            AddOption(TEXT("Back"),TEXT("Q"));
+            Panel(Options,16,48,112,true);
         }
-        Options->AddSlot().AutoHeight()[Option(TEXT("Back"),TEXT("Q"))];
-        Panel(Options,16,48,112,true);
     }
     Root=Screen;
     View->AddViewportWidgetContent(Root.ToSharedRef(),5000);
@@ -736,12 +893,12 @@ void URillLogin::MessageLine(int32 Channel,const FString& Text)
     {
         auto Line=SAssignNew(Entry.Line,SBox);
         auto Half=SNew(SHorizontalBox);
-        if(Channel!=0) Half->AddSlot().FillWidth(.37f)[SNullWidget::NullWidget];
-        Half->AddSlot().FillWidth(Channel==0?.37f:.63f)[Line];
-        if(Channel==0) Half->AddSlot().FillWidth(.63f)[SNullWidget::NullWidget];
+        if(Channel!=0) Half->AddSlot().FillWidth(.376f)[SNullWidget::NullWidget];
+        Half->AddSlot().FillWidth(Channel==0?.376f:.624f)[Line];
+        if(Channel==0) Half->AddSlot().FillWidth(.624f)[SNullWidget::NullWidget];
         Entry.Frame=SNew(SBox).HAlign(HAlign_Fill)
             .VAlign(VAlign_Bottom)
-            .Padding(FMargin(24,0,178,Channel==2?62:22))
+            .Padding(FMargin(21,0,192,Channel==2?62:19))
             .Visibility_Lambda([Channel](){return FPlatformTime::Seconds()<Messages[Channel].Expiry?
                 EVisibility::HitTestInvisible:EVisibility::Collapsed;})
             [Half];

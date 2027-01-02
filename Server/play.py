@@ -222,7 +222,7 @@ class Link:
 
     def update(self,line):
         if "RillTalk " in line:
-            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1[67][0-9]{6} [45] 0|17719296 (?:[6789]|10|12) [0-9]{5,9}|17719296 (?:11|1[3456789]) [0-9]{1,9}))$",line.strip())
+            match=re.search(r"LogPython: RillTalk ([0-9]{1,9} (?:(?:177[0-9]{5}|17187490) [0123] [0-9]{1,3}|1[67][0-9]{6} [45] 0|17719296 (?:[6789]|10|12|20) [0-9]{5,9}|17719296 (?:11|1[3456789]) [0-9]{1,9}))$",line.strip())
             if match:
                 self.request=match[1]
                 self.deadline=time.monotonic()+2
@@ -307,7 +307,9 @@ def play(editor,project,account,char,test=False):
     if route_test and "--kit" in sys.argv: args.append("-RillKitTest")
     if route_test and "--armed" in sys.argv: args.append("-RillArmedTest")
     if route_test and "--fight" in sys.argv: args.append("-RillFightTest")
+    if route_test and "--burst" in sys.argv: args.append("-RillBurstTest")
     if route_test and "--gear" in sys.argv: args.append("-RillGearTest")
+    if route_test and "--bags" in sys.argv: args.append("-RillBagTest")
     field_clips=[]
     travelled=False
     start=time.monotonic()
@@ -317,11 +319,20 @@ def play(editor,project,account,char,test=False):
             try:
                 for line in game.stdout:
                     if route_test:
-                        if 'LogPython: Error' in line: raise RuntimeError(line.strip())
+                        if 'LogPython: Error' in line:
+                            lines=[line.strip()]
+                            # The first line of a UE Python exception is often
+                            # only "Traceback". Preserve the offending frame.
+                            if 'Traceback' in line:
+                                for detail in game.stdout:
+                                    if 'LogPython: Error' not in detail: break
+                                    lines.append(detail.strip())
+                                    if len(lines)>=24: break
+                            raise RuntimeError('\n'.join(lines))
                         if 'LogPython: RillField ' in line: field_clips.append(line.split()[-1])
                         if 'RouteTest complete' in line: travelled=True
                         if 'World entry' in line or 'Tracing Screenshot' in line or 'No floor at entry' in line or 'Rill Ultra' in line or 'RillField ' in line or 'RillPanel ' in line or 'RillGear ' in line or 'RillBattle ' in line or 'LogPython: RouteTest ' in line or 'RillArrival ' in line: print(line.strip(),flush=True)
-                        if time.monotonic()-start>(7200 if "--world" in sys.argv else 180): raise TimeoutError("Route test timed out")
+                        if time.monotonic()-start>(7200 if "--world" in sys.argv else 270 if "--burst" in sys.argv else 180): raise TimeoutError("Route test timed out")
                     if dialogue_test and "LogPython: RillDisplayed 17719298 582" in line: displayed=True
                     if test and ("LogPython: Error" in line or "RillTalk " in line): print(line.strip())
                     link.update(line)

@@ -2,8 +2,10 @@
 import time
 import unreal as u
 from menu_input import page_cursor
+from item_help import details, flags, is_gear, short_name
 
 LOCATIONS=(1,9,2,4,5,6,7,8,10,11,12,13,14,15,16)
+RECYCLE=17
 
 def read_storage(path,owner):
     if time.time()-path.stat().st_mtime>6: raise ValueError('Old storage data')
@@ -20,9 +22,9 @@ def read_storage(path,owner):
 class Storage:
     def __init__(self,index,title):
         self.index=index
-        self.loc=LOCATIONS[index]
+        self.loc=RECYCLE if index is None else LOCATIONS[index]
         self.title=title
-        self.side=0
+        self.side=1 if self.loc==RECYCLE else 0
         self.cursor=[0,0]
         self.intent=None
         self.next=0
@@ -58,10 +60,15 @@ class Storage:
             self.intent=None
         if not self.intent:
             if key in ('Left','Right','Switch'): self.side=1-self.side
+            if key in ('bagUp0','bagDown0','bagUp1','bagDown1'):
+                self.side=int(key[-1])
+                key='PageUp' if key.startswith('bagUp') else 'PageDown'
             if key.startswith('bag') and len(key)==5 and key[3] in '01' and key[4].isdecimal():
                 side=int(key[3])
                 idx=self.cursor[side]//10*10+int(key[4])
                 if idx<len(bags[side]):
+                    if self.side==side and idx==self.cursor[side]: key='Enter'
+                    if self.side!=side: self.moving=None
                     self.side=side
                     self.cursor[side]=idx
             side=self.side
@@ -81,15 +88,16 @@ class Storage:
             key=''
         info=[]
         action=''
-        helptext='Left / Right   Switch container'
+        helptext='Bin items vanish on character reload. Switch to move items.' if self.loc==RECYCLE else 'Left / Right   Switch container'
         if selected:
             slot,item,qty=selected
-            name=c.talk.item(str(item))
-            info=[name,*menu.source.properties(item),f'Quantity   {qty}']
+            name=short_name(item,c.talk.item)
+            info=details(item,p.inventory[slot] if side else None) or [name,*menu.source.properties(item),f'Quantity   {qty}']
             if self.loc in (1,2,4,9): helptext='View only outside the Mog House.'
             elif not cap: helptext='Container unavailable.'
             elif side and p.worn(p.inventory[slot]) is not None: helptext='Remove equipment first.'
-            elif side and self.loc>=8 and not p.inventory[slot].mask: helptext='Wardrobes hold equipment only.'
+            elif side and 8<=self.loc<=16 and not p.inventory[slot].mask: helptext='Wardrobes hold equipment only.'
+            elif side and self.loc==RECYCLE and (qty>99 or len(items)>=cap): helptext='Stack too large.' if qty>99 else 'Recycle Bin full.'
             elif slot>99: helptext='Slot cannot be moved.'
             else:
                 action='Store' if side else 'Retrieve'
@@ -105,11 +113,17 @@ class Storage:
                         menu.pending=c.talk.seq
                         menu.until=now+4
                         self.intent=None
-                        u.log(f'RillTalk {menu.pending} 17719296 {7 if side else 8} {item*10000+self.loc*100+slot}')
+                        recycle=side and self.loc==RECYCLE
+                        op=20 if recycle else 7 if side else 8
+                        u.log(f'RillTalk {menu.pending} 17719296 {op} {item*10000+(qty if recycle else self.loc)*100+slot}')
                     else: self.intent=intent
                 if self.intent:
                     action='Confirm'
-                    helptext+='   Enter to confirm the entire stack, Q to cancel.'
+                    if side and self.loc==RECYCLE:
+                        helptext=f'Recycle {qty} x {name}? Items left in the bin vanish on character reload. Enter to confirm, Q to cancel.'
+                    else: helptext+='   Enter to confirm the entire stack, Q to cancel.'
+                elif side and self.loc==RECYCLE:
+                    helptext='Move a stack to the Recycle Bin. Items left there vanish on character reload.'
         if self.moving:
             action='Move'
             helptext='Select a destination and press Enter. Q cancels.'
@@ -124,12 +138,15 @@ class Storage:
             for j in range(first,first+10):
                 if j<len(bag):
                     _,item,qty=bag[j]
-                    labels.append(c.talk.item(str(item)))
+                    labels.append(short_name(item,c.talk.item))
                     quantities.append(str(qty) if qty>1 else '')
                     ids.append(item)
                 else: labels.append('');ids.append(0);quantities.append('')
         title=self.title.replace('Mog Wardrobe','M.Ward.')
-        panel=(title,'Storage',labels,10*side+pos%10,info,f'{len(items)}/{cap}    {len(p.inventory)}/{p.capacity}',action,helptext,ids,[],quantities,side)
+        pages=[v for i,bag in enumerate(bags) for v in (len(bag),self.cursor[i]//10*10)]
+        ident=selected[1] if selected else 0
+        pages.append(flags(ident) | (0x800 if is_gear(ident) else 0))
+        panel=(title,'Storage',labels,10*side+pos%10 if selected else -1,info,f'{len(items)}/{cap}    {len(p.inventory)}/{p.capacity}',action,helptext,ids,pages,quantities,side)
         if panel!=menu.view:
             u.RillLogin.character_panel(*panel)
             menu.view=panel

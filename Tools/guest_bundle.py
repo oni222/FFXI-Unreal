@@ -7,7 +7,8 @@ target=root/'Saved/RillGuest.zip'
 files=subprocess.check_output(['git','ls-files','-z','Tools/*.json','Content','Plugins/RillLogin','Config','Rill.uproject','Engine.ps1','Play-Remote.ps1','Server/desktop.py','Server/play.py','Server/local.py','Server/remote.py'],cwd=root)
 with zipfile.ZipFile(target,'w',allowZip64=True) as bundle:
     for name in ('Server/test_pair.py','Server/lan_guest.py','Test-Guest.cmd','Test-Guest.sh',
-                 'Prepare-World.ps1','Tools/zones.py','Tools/map_pages.py','Tools/ability_help.py','Tools/ability_icons.py'):
+                 'Prepare-World.ps1','Tools/zones.py','Tools/map_pages.py','Tools/ability_help.py','Tools/ability_icons.py',
+                 'Tools/export_item_help.py','Tools/export_icons.py'):
         bundle.write(root/name,name)
     if '--pair' in sys.argv:
         bundle.write(root/'Saved/pair.json','pair.json')

@@ -73,7 +73,7 @@ def run(menu,city,p,line):
             msg=line.split(' ',1)[1]
         elif line.startswith('/'):
             op,value,menu.phase=resolve(line,p,menu.snapshot,city,menu.peer)
-            menu.effect_target=value%10000 if op==10 else 0
+            menu.effect_target=value%10000
             city.talk.seq+=1
             menu.pending=city.talk.seq
             menu.until=city.clock+4

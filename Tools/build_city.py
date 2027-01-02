@@ -10,7 +10,8 @@ actors=u.get_editor_subsystem(u.EditorActorSubsystem)
 lib=u.EditorAssetLibrary
 prefix='Zone'+dict(Sandy='230',Northern='231',West='100')[region]+'_'
 level='/Game/'+region+'/'+dict(Sandy='SouthernSanDoria',Northern='NorthernSanDoria',West='WestRonfaure')[region]
-materials_only=os.getenv('RILL_TREES_ONLY')=='1'
+west_ground=region=='West' and os.getenv('RILL_WEST_GROUND_ONLY')=='1'
+materials_only=west_ground or os.getenv('RILL_TREES_ONLY')=='1'
 if materials_only:
     assert levels.load_level(level)
 elif lib.does_asset_exist(level):
@@ -41,7 +42,10 @@ if not materials_only:
 mel=u.MaterialEditingLibrary
 surfaces={}
 for part in range(len(parts)):
-    if materials_only and region!='Sandy' and parts[part].split()[-1] not in ('sh_w01c','ron_w01c'): continue
+    if west_ground:
+        if parts[part].split()[-1]!='ron_wf': continue
+        if surfaces: break
+    elif materials_only and region!='Sandy' and parts[part].split()[-1] not in ('sh_w01c','ron_w01c'): continue
     city=None if materials_only else spawn(u.StaticMeshActor,'City'+str(part))
     mesh=u.load_asset('/Game/'+region+'/District/StaticMeshes/Part_'+str(part))
     if city: city.static_mesh_component.set_static_mesh(mesh)
@@ -71,7 +75,9 @@ for part in range(len(parts)):
     mel.connect_material_property(mul,'',mp.MP_EMISSIVE_COLOR)
     mat.set_editor_property('blend_mode',u.BlendMode.BLEND_OPAQUE)
     surface=parts[part].split()[-1] if parts[part] else key
-    if surface in ('ron_wf','sek_r01c','ron_w01c','ron_w03c','ron_k01c','tak_w01c','ron_mark','san_hata','hata1','sh_w01c','guard_fl','uwa06a','san_mrk0','san_mrk1') or key in ('hata','mark_01','ron_w01c','san_w01c'):
+    # ron_wf contains solid ground, including rocks with zero alpha.
+    # Treating those texels as cutouts exposes the sky below West Ronfaure.
+    if surface in ('sek_r01c','ron_w01c','ron_w03c','ron_k01c','tak_w01c','ron_mark','san_hata','hata1','sh_w01c','guard_fl','uwa06a','san_mrk0','san_mrk1') or key in ('hata','mark_01','ron_w01c','san_w01c'):
         mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED)
         assert mel.connect_material_property(tex,'A',mp.MP_OPACITY_MASK)
         if surface in ('ron_w01c','ron_w03c','ron_k01c','tak_w01c','sh_w01c') or key in ('ron_w01c','san_w01c'):
@@ -84,9 +90,11 @@ for part in range(len(parts)):
             assert mel.connect_material_expressions(uv,'',add,'A')
             assert mel.connect_material_expressions(shift,'',add,'B')
             assert mel.connect_material_expressions(add,'',tex,'UVs')
-    lib.save_loaded_asset(mat,False)
+    assert lib.save_loaded_asset(mat,False),asset
+    if west_ground: u.log('West ground material '+asset+' '+str(mat.get_editor_property('blend_mode')))
     surfaces[key]=mat
     if city: city.static_mesh_component.set_material(i,mat)
+if west_ground: assert 'ZoneTex0' in surfaces
 if not materials_only:
     for i in range(32):
         for prefix,typ in [('Body',u.SkeletalMeshActor),('Name',u.TextRenderActor)]:

@@ -88,7 +88,7 @@ struct RillPlayer : CCharEntity
     {
         std::ofstream file(rillFile("rill-storage.tsv"),std::ios::trunc);
         file<<"RILLBAG "<<id<<" "<<frame<<"\n";
-        for (uint8 locId=1;locId<=LOC_WARDROBE8;++locId)
+        for (uint8 locId=1;locId<=LOC_RECYCLEBIN;++locId)
         {
             if (locId==LOC_TEMPITEMS) continue;
             auto* bag=getStorage(locId);
@@ -100,11 +100,15 @@ struct RillPlayer : CCharEntity
         }
         file<<"END "<<frame<<"\n";
     }
-    std::string transfer(unsigned code,bool store)
+    std::string transfer(unsigned code,bool store,bool recycle=false)
     {
         const unsigned expected=code/10000;
-        const uint8 location=(code/100)%100, slot=code%100;
-        if (location<LOC_MOGSATCHEL || location>LOC_WARDROBE8 || location==LOC_MOGSAFE2)
+        // The bin is emptied when the character loads. A deposit requires a
+        // separate confirmation with the exact quantity seen in the viewport.
+        const uint8 detail=(code/100)%100, slot=code%100;
+        const uint8 location=recycle?uint8(LOC_RECYCLEBIN):detail;
+        if (location<LOC_MOGSATCHEL || location>LOC_RECYCLEBIN || location==LOC_MOGSAFE2 ||
+            (store && location==LOC_RECYCLEBIN && !recycle))
             return "This container is not available here";
         if (health.hp<=0 || status!=STATUS_TYPE::NORMAL || hookedFish || GetBattleTargetID())
             return "Cannot move items now";
@@ -118,7 +122,8 @@ struct RillPlayer : CCharEntity
             return "Item changed or locked";
         for (int i=0;i<16;++i)
             if (equip[i]==slot && equipLoc[i]==from) return "Remove equipment first";
-        if (store && location>=LOC_WARDROBE && !dynamic_cast<CItemEquipment*>(item))
+        if (recycle && (!detail || item->getQuantity()!=detail)) return "Stack changed";
+        if (store && location>=LOC_WARDROBE && location<=LOC_WARDROBE8 && !dynamic_cast<CItemEquipment*>(item))
             return "Wardrobes hold equipment only";
         const uint8 next=dest->InsertItem(item);
         if (next==ERROR_SLOTID) return "Container full";
@@ -426,7 +431,7 @@ template<unsigned Slot> static int32 rillSeat()
           std::abs(yaw) <= 360) || motion < 1 || motion > 4)
         return 0;
     unsigned seq=0, npc=0, op=0, choice=0;
-    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=19) && npc==17719296) || ((op==4 || op==5) && player && (npc>>12)==4096+player->area) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
+    bool action = (input >> seq >> npc >> op >> choice) && seq > handled && (((op>=6 && op<=20) && npc==17719296) || ((op==4 || op==5) && player && (npc>>12)==4096+player->area) || (op <= 3 && ((npc >> 12) == 4326 || npc == 17723397 || npc == 17187490)));
     if (session==key && frame<=last) return 0;
     if (session != key || now - checked > 10s || action)
     {
@@ -587,7 +592,8 @@ template<unsigned Slot> static int32 rillSeat()
         handled=seq;
         sol::protected_function interact = lua["RillInteract"];
         std::string reply="Server interaction unavailable";
-        if(op==19)
+        if(op==20) reply=player->transfer(choice,true,true);
+        else if(op==19)
         {
             if(choice>=seatCount || choice==rillSlot || !seats[choice] || !tradeDesk.inRange(35,choice)) reply="Player unavailable";
             else

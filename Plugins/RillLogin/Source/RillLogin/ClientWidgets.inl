@@ -94,14 +94,14 @@
                 if(Ch>32 && Ch<=126)
                 {
                     // The fixed atlas cells include a gutter on either side of each stroke.
-                    const FVector2f Cell(Step*(Caption?1.12f:1.32f),Height*(Caption?1.f:.96f));
+                    const FVector2f Cell(Step*(Caption?1.06f:1.22f),Height*(Caption?1.f:.93f));
                     const FVector2f At(X-(Cell.X-Step)*.5f,Y+(Height-Cell.Y)*.5f);
                     auto G=Geo.ToPaintGeometry(Cell,FSlateLayoutTransform(At));
                     const auto Shadow=Geo.ToPaintGeometry(Cell,FSlateLayoutTransform(At+FVector2f(.78f,.92f)));
                     FSlateDrawElement::MakeBox(Out,Layer,Shadow,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
-                        FLinearColor(0,0,.025f,.82f)*Style.GetColorAndOpacityTint());
+                        FLinearColor(0,0,.025f,.58f)*Style.GetColorAndOpacityTint());
                     FSlateDrawElement::MakeBox(Out,Layer+1,G,&Glyphs[Ch-32],ESlateDrawEffect::NoPixelSnapping,
-                        Tint*Style.GetColorAndOpacityTint());
+                        Tint*FLinearColor(1.28f,1.28f,1.28f,1)*Style.GetColorAndOpacityTint());
                     if(!Caption && Step>=6.5f)
                     {
                         const auto Edge=Geo.ToPaintGeometry(Cell,FSlateLayoutTransform(At+FVector2f(.42f,0)));

@@ -38,6 +38,21 @@ def interactions(account,char):
         assert response[:2]==['travel',str(end)]
         assert list(map(float,response[2:5]))==gates[start,end]
     try:
+        if '--recycle' in sys.argv:
+            coords[17719296]=[0,0,0]
+            def stack():
+                return tuple(map(int,sql(f"SELECT location,slot,quantity FROM char_inventory WHERE charid={char} AND itemid=4098").split()))
+            assert stack()==(0,20,1)
+            assert ask(17719296,7,40981720)==['This container is not available here']
+            assert ask(17719296,20,40980220)==['Stack changed']
+            assert stack()==(0,20,1)
+            assert ask(17719296,20,40980120)==['Stored']
+            loc,slot,count=stack()
+            assert loc==17 and count==1
+            assert ask(17719296,8,40981700+slot)==['Retrieved']
+            assert stack()[::2]==(0,1)
+            print('Recycle Bin alternate path and stale quantity rejected, crystal recovered')
+            return
         if '--destinations' in sys.argv:
             coords[17719296]=[0,0,0]
             assert ask(17719296,3,586)[0]=='Destination unavailable'
@@ -269,7 +284,7 @@ def check():
                 assert menu.link is None
             return
         for initial in ("A","B"):
-            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A", "--cure" in sys.argv or "--field" in sys.argv, "--actions" in sys.argv or "--kit" in sys.argv)
+            character(account,initial+"test"+''.join(secrets.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(6)),initial=="A", "--cure" in sys.argv or "--field" in sys.argv, any(a in sys.argv for a in ('--actions','--kit','--recycle')))
         choices=roster(account)
         assert len(choices)==2
         char=max(choices)
@@ -281,8 +296,12 @@ def check():
                 sql(f"REPLACE INTO char_skills(charid,skillid,value) VALUES({char},1,60)")
             interactions(account,char)
         elif any(arg in sys.argv for arg in ('--aggro','--actions','--cure')): interactions(account,char)
-        elif '--talk' in sys.argv: interactions(account,char)
+        elif '--talk' in sys.argv or '--recycle' in sys.argv: interactions(account,char)
         elif len(sys.argv)>2:
+            if "--burst" in sys.argv:
+                # Grant the same starter skill as --combo. Earn TP in combat.
+                sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
+                sql(f"REPLACE INTO char_skills(charid,skillid,value) VALUES({char},1,60)")
             if "--fight" in sys.argv: sql(f"UPDATE char_jobs SET war=5 WHERE charid={char}")
             if "--home" in sys.argv:
                 sql(f"UPDATE char_stats SET hp=1 WHERE charid={char}")
@@ -293,7 +312,19 @@ def check():
                 sql(f"UPDATE char_stats SET hp=9999 WHERE charid={char}")
             # AirSkyBoat raises an empty first-login wallet to START_GIL.
             # Seed only the quest test above that floor to check the exact reward.
-            quest_route='--travel' in sys.argv and not any(arg in sys.argv for arg in ('--fight','--gear','--world','--field','--home'))
+            if '--bags' in sys.argv:
+                # Match the visible stacks and container sizes in the 1440p references.
+                # Only the new, disposable test character receives these items.
+                items=[(4098,6),(4099,9),(4155,11),(4164,11),(4165,11),(4172,1),
+                       (4357,2),(4373,3),(5148,5),(5166,10)]+[(688,1)]*25
+                gear=[17858,18746,18254,15602,14821,13952,14303,13361,15266,13054]+list(range(12432,12465))
+                values=[f'({char},0,{i},{item},{count})' for i,(item,count) in enumerate(items,1)]
+                values.extend(f'({char},11,{i},{item},1)' for i,item in enumerate(gear,1))
+                sql(f"UPDATE chars SET playtime=1 WHERE charid={char}; "
+                    f"INSERT INTO char_storage(charid,inventory,wardrobe3) VALUES({char},60,43) "
+                    "ON DUPLICATE KEY UPDATE inventory=60,wardrobe3=43; "
+                    "INSERT INTO char_inventory(charid,location,slot,itemid,quantity) VALUES "+','.join(values))
+            quest_route='--travel' in sys.argv and not any(arg in sys.argv for arg in ('--fight','--gear','--world','--field','--home','--bags','--burst'))
             if quest_route:
                 sql(f"UPDATE char_inventory SET quantity=1000 WHERE charid={char} AND location=0 AND slot=0 AND itemid=65535")
             states=play(sys.argv[1],sys.argv[2],account,char,True)
@@ -305,6 +336,11 @@ def check():
                 print("Returned from KO with HP restored")
             elif "--field" in sys.argv:
                 assert not sql(f"SELECT itemid FROM char_inventory WHERE charid={char} AND itemid=4098")
+            elif "--bags" in sys.argv:
+                assert sql(f"SELECT quantity FROM char_inventory WHERE charid={char} AND location=0 AND itemid=4098")=='6'
+                assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND location=11")=='43'
+                assert not sql(f"SELECT itemid FROM char_inventory WHERE charid={char} AND location=17")
+                print('Inventory, Recycle Bin and Wardrobe 3 verified')
             elif "--gear" in sys.argv:
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534 AND location=0 AND quantity=1")=='1'
                 assert sql(f"SELECT COUNT(*) FROM char_inventory WHERE charid={char} AND itemid=16534")=='1'
@@ -331,7 +367,7 @@ def check():
                 assert len(link.actions)==4
             finally: link.close()
     finally:
-        if any(arg in sys.argv for arg in ("--destinations","--world","--home","--actions","--cure","--combat","--aggro","--fight","--gear")): time.sleep(5)
+        if any(arg in sys.argv for arg in ("--destinations","--world","--home","--actions","--cure","--combat","--aggro","--fight","--gear","--bags","--recycle","--burst")): time.sleep(5)
         # Remove only rows created for this randomly named test account.
         aid=sql(f"SELECT id FROM accounts WHERE login='{name}'")
         if aid.isdigit():
