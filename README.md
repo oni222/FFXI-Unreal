@@ -218,3 +218,19 @@ Before committing on a new clone, configure the local Git filter for the generat
 
     git config --local filter.strip-ue-token.clean "sed '/^SecurityToken=/d'"
     git config --local filter.strip-ue-token.required true
+
+## Working with a second development PC
+
+Run `python Tools/check_worker.py` in each checkout to check for the editor, UnrealBuildTool, Git, the game plugin, terrain files, maps and item help. Use Python 3.11 or newer. Set `UE59_ROOT` to the folder containing `Engine` for a custom installation. The Windows SDK check looks for headers. A successful build and a live zone run are separate tests. A source checkout can be used for code review while generated data is missing.
+
+For local Qwen reviews, use an authorized loopback connection to Ollama. With RustDesk, the example uses temporary local port `21434` forwarded to `localhost` port `11434` on the other PC. Keep the forwarding window open during review. Close the tunnel when finished. To use a local Ollama instance directly, add `--port 11434`.
+
+    python Tools/qwen_review.py "Review missing floor handling and propose a regression test." Content/Python/client_navigation.py Tools/test_map_pages.py
+
+The review tool sends the task and the selected source files to `qwen4:latest`. Use only files you have checked for sensitive data. It prints a proposal and leaves both checkouts unchanged. Review the proposal, apply the changes locally, verify the relevant tests, then send the next assignment. If a reply is truncated, narrow the task or increase `--max-tokens`.
+
+For an eight-hour batch, review the fixed source lists in `Tools/qwen_queue.py` and run the following from the project root.
+
+    python Tools/qwen_queue.py ../RillReviews --hours 8
+
+The queue snapshots the selected source in memory, sends one task at a time and saves Markdown drafts and a `status.json` file. Keep both computers awake and the tunnel open. Create an empty file named `STOP` in the results directory to pause after the current request. Remove that file and rerun the command to resume. Use one process per results directory. A changed source set gets a new identifier. Treat drafts as unverified until reviewed and tested.

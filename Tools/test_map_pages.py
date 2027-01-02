@@ -202,6 +202,33 @@ class MapTests(unittest.TestCase):
             c.clock+=1
             self.assertEqual(press(None),(28403,0))
 
+    def test_missing_garden_page_menu(self):
+        ui=nav.u
+        loc=NS(x=-42000,y=-34000,z=0)
+        ui.GameplayStatics.get_player_pawn.return_value.get_actor_location.return_value=loc
+        ui.GameplayStatics.get_player_camera_manager.return_value.get_camera_rotation.return_value.yaw=0
+        c=NS(clock=0,world=None,travel=NS(zone=35,routes={(35,230):()}),enemies={})
+        menu=NS(tab='Map',index=0,view=None,settings={'Compass':True})
+        navigation=nav.Navigation()
+        pages={35:[3501,3503,3504]}
+        with patch.multiple(nav,PAGES=pages,LAYOUT=pages,NO_MAP=True):
+            def press(key):
+                navigation.update(c,None,menu,key)
+                return ui.RillLogin.navigate.call_args.args
+            self.assertEqual(press('cmd0')[0],23900)
+            self.assertFalse(navigation.pin)
+            helptext=ui.RillLogin.character_panel.call_args.args[7]
+            self.assertIn('Map unavailable',helptext)
+            self.assertNotIn('4/3',helptext)
+            for expected in (13501,13503,13504,230,231,100,23900,13501):
+                args=press('cmd2')
+                self.assertEqual(args[0],expected)
+                self.assertFalse(args[3])
+            menu.tab=None
+            radar=press(None)
+            self.assertRegex(radar[4],r'^\d\d:\d\d$')
+            self.assertEqual(len(radar[3]),1)
+
     def test_menu(self):
         ui=nav.u
         loc=NS(x=-42000,y=38000)

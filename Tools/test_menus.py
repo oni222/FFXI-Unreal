@@ -330,6 +330,39 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(m.storage.side,1)
         self.assertFalse(m.pending)
 
+    def test_manual_move_cancels_on_opposite_side_paging(self):
+        m=self.open_bin(20)
+        m.storage.contents=(20,[(i,688,1) for i in range(1,14)])
+        self.tick('Switch')
+        self.tick('Manual')
+        self.assertEqual(m.storage.moving,(0,(1,688,1)))
+        self.tick('bagDown0')
+        self.assertEqual(m.view[6],'Move')
+        self.assertEqual(m.storage.cursor[0],10)
+        self.tick('bagDown1')
+        self.assertIsNone(m.storage.moving)
+        self.assertNotEqual(m.view[6],'Move')
+        self.tick('Manual')
+        self.assertEqual(m.storage.moving,(1,(1,4098,6)))
+        self.tick('bagUp0')
+        self.assertIsNone(m.storage.moving)
+        self.assertEqual(m.storage.side,0)
+        self.assertFalse(m.pending)
+
+    def test_first_confirm_shows_store_or_retrieve_help(self):
+        from client_storage import Storage
+        m=self.open_bin()
+        m.storage=Storage(4,'Mog Satchel')
+        m.storage.contents=(10,[(1,688,1)])
+        for action in ('Retrieve','Store'):
+            self.tick('Enter')
+            self.assertEqual(m.view[6],'Confirm')
+            self.assertTrue(m.view[7].startswith(action+' '),m.view[7])
+            self.assertIn('? Enter to confirm the entire stack',m.view[7])
+            self.assertFalse(m.pending)
+            self.tick('Q')
+            self.tick('Switch')
+
     def test_storage_empty_row_does_not_wrap_to_other_item(self):
         from client_storage import Storage
         m=self.menu

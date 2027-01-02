@@ -47,7 +47,7 @@ def page_projection(zone,code):
 
 def has_position(zone,floor):
     pages=PAGES.get(zone,())
-    return zone in BUILTIN or (floor<len(pages) and pages[floor] in ORIGINS)
+    return 0<=floor and (zone in BUILTIN or (floor<len(pages) and pages[floor] in ORIGINS))
 
 def on_chart(zone,world_y,px,py):
     # The Hall artwork ends at the first Shimmering Circle. Beyond the
@@ -238,10 +238,16 @@ class Navigation:
                 if menu.index==2:
                     zones=map_choices(zone,getattr(c.travel,'routes',{}))
                     self.offset=(0,0)
-                    self.floor+=1
-                    if self.floor>=len(PAGES.get(self.page,())):
+                    pages=PAGES.get(self.page,())
+                    # A missing Garden quadrant has a sentinel after the last
+                    # page. Let the player browse the remaining artwork first.
+                    if current and pages and here==len(pages):
                         self.floor=0
+                    elif self.floor+1<len(pages):
+                        self.floor+=1
+                    else:
                         self.page=zones[(zones.index(self.page)+1)%len(zones)] if self.page in zones else zone
+                        self.floor=here if self.page==zone and here>=len(PAGES.get(zone,())) else 0
                     self.scan=False
                     current=self.page==zone and self.floor==here
                 elif current and plotted and has_position(zone,here):
@@ -262,7 +268,7 @@ class Navigation:
             elif menu.index==1: action='Hide scan' if self.scan else 'Show nearby actors'
             else: action='Remove marker' if (zone,here) in self.pin else 'Mark current position'
             helptext=names[self.page]+'    '+action
-            if len(pages)>1: helptext+=f'    {self.floor+1}/{len(pages)}'
+            if available and len(pages)>1: helptext+=f'    {self.floor+1}/{len(pages)}'
             if current and zone not in PROJECTION and zone not in (35,48,101,232,244,245,246):
                 helptext+='    Approximate position'
             panel=('Map','Map',OPTIONS,menu.index,[],'','',helptext,[],[],[],-1)

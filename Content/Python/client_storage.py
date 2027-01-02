@@ -61,7 +61,9 @@ class Storage:
         if not self.intent:
             if key in ('Left','Right','Switch'): self.side=1-self.side
             if key in ('bagUp0','bagDown0','bagUp1','bagDown1'):
-                self.side=int(key[-1])
+                new_side=int(key[-1])
+                if new_side!=self.side: self.moving=None
+                self.side=new_side
                 key='PageUp' if key.startswith('bagUp') else 'PageDown'
             if key.startswith('bag') and len(key)==5 and key[3] in '01' and key[4].isdecimal():
                 side=int(key[3])
@@ -101,8 +103,7 @@ class Storage:
             elif slot>99: helptext='Slot cannot be moved.'
             else:
                 action='Store' if side else 'Retrieve'
-                helptext=(action+' '+name+'?' if self.intent else
-                          'Move an item into storage.' if side else 'Move an item to your inventory.')
+                helptext='Move an item into storage.' if side else 'Move an item to your inventory.'
                 intent=(side,slot,item,qty)
                 if self.intent and self.intent!=intent:
                     self.intent=None
@@ -118,10 +119,10 @@ class Storage:
                         u.log(f'RillTalk {menu.pending} 17719296 {op} {item*10000+(qty if recycle else self.loc)*100+slot}')
                     else: self.intent=intent
                 if self.intent:
-                    action='Confirm'
                     if side and self.loc==RECYCLE:
                         helptext=f'Recycle {qty} x {name}? Items left in the bin vanish on character reload. Enter to confirm, Q to cancel.'
-                    else: helptext+='   Enter to confirm the entire stack, Q to cancel.'
+                    else: helptext=f'{action} {name}? Enter to confirm the entire stack, Q to cancel.'
+                    action='Confirm'
                 elif side and self.loc==RECYCLE:
                     helptext='Move a stack to the Recycle Bin. Items left there vanish on character reload.'
         if self.moving:
