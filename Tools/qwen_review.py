@@ -53,14 +53,14 @@ def source_text(root, paths):
     return '\n'.join(chunks)
 
 
-def ask(prompt, source, port=21434, max_tokens=1600):
+def ask(prompt, source, port=21434, max_tokens=1600, on_text=None):
     if not (1024 <= port <= 65535 and 1 <= max_tokens <= 8192):
         raise ValueError('Invalid port or output size')
     content = source + '\n\nTASK\n' + prompt
     if SENSITIVE.search(content) or len(content.encode()) > MAX_INPUT:
         raise ValueError('Check input size and remove any credentials')
     body = json.dumps({
-        'model': MODEL, 'think': False, 'stream': False,
+        'model': MODEL, 'think': False, 'stream': on_text is not None,
         'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': content}],
         'options': {'num_predict': max_tokens, 'temperature': .1},
     }).encode()
@@ -68,7 +68,25 @@ def ask(prompt, source, port=21434, max_tokens=1600):
     request = urllib.request.Request(f'http://127.0.0.1:{port}/api/chat', data=body,
                                      headers={'Content-Type': 'application/json'})
     with opener.open(request, timeout=480) as response:
-        data = json.loads(response.read(1024 * 1024))
+        if on_text is None:
+            data = json.loads(response.read(1024 * 1024))
+        else:
+            chunks = []
+            data = {}
+            for line in response:
+                if not line.strip():
+                    continue
+                data = json.loads(line)
+                if data.get('model') != MODEL or data.get('error'):
+                    raise ValueError('Unexpected worker stream')
+                text = data.get('message', {}).get('content', '')
+                clean = ''.join(c for c in text if c.isprintable() or c in '\n\t')
+                if clean:
+                    chunks.append(clean)
+                    on_text(clean)
+                if data.get('done'):
+                    break
+            data['message'] = {'content': ''.join(chunks)}
     if (data.get('model') != MODEL or not data.get('done')
             or data.get('done_reason') != 'stop' or not data.get('message', {}).get('content')):
         raise ValueError('Worker answer missing, truncated or from another model')

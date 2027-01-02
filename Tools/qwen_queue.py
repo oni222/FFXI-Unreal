@@ -148,9 +148,14 @@ def run(out, hours, port):
                 if stop.exists() or time.time() >= deadline:
                     report('paused', job)
                     return
-                report('working', job)
                 try:
-                    reply = ask(prompt, context, port, (3000, 4200, 5100)[attempt])
+                    with (out / 'live.txt').open('w', encoding='utf-8', newline='\n') as live:
+                        def emit(text):
+                            live.write(text)
+                            live.flush()
+                        emit(f'{job}   |   Attempt {attempt+1}\n{task}\n\n')
+                        report('working', job)
+                        reply = ask(prompt, context, port, (3000, 4200, 5100)[attempt], on_text=emit)
                     temp = dest.with_suffix('.tmp')
                     temp.write_text('# ' + task + '\n\n' + reply + '\n', encoding='utf-8')
                     temp.replace(dest)
